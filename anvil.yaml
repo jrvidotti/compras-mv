@@ -6,10 +6,11 @@ services:
 - source: /runtime/services/tables.yml
   client_config: {}
   server_config: {}
-startup: {type: module, module: startup}
+startup: {type: form, module: MainForm}
 package_name: M3_App_2
 allow_embedding: false
 name: M3 App 2
 runtime_options: {version: 2, client_version: '3', server_version: python3-full, server_spec: null}
 startup_form: null
+uplink_visible: true
 renamed: true

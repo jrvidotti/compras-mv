@@ -1,11 +1,13 @@
 from ._anvil_designer import MainFormTemplate
 from anvil import *
+import anvil.server
+from anvil_extras import routing
 from anvil_extras import routing
 
-from ..Fornecedor.ListForm import ListForm as FornecedorListForm
-# from ..FornecedorForm import FornecedorForm
-# from ..ErrorForm import ErrorForm
 from ..HomeForm import HomeForm
+from ..ErrorForm import ErrorForm
+from ..Fornecedor.ListForm import ListForm as FornecedorListForm
+from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 
 @routing.main_router
 class MainForm(MainFormTemplate):
@@ -23,3 +25,6 @@ class MainForm(MainFormTemplate):
     def btn_refresh_click(self, **event_args):
         routing.reload_page()
 
+routing.logger.debug = True  # Toggle this setting for logging print statements
+routing.clear_cache()
+routing.launch()

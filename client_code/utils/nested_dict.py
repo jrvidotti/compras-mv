@@ -1,3 +1,4 @@
+import anvil.server
 class nested_dict(dict):
     def set_value(self, path: str, value: any):
         path_keys = path.split(".")
