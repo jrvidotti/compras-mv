@@ -56,7 +56,7 @@ inputs_fornecedor = [
         "type": "form_list",
         "label": "Contatos",
         "key": "contatos",
-        "rows": [
+        "content": [
             [
                 {
                     "key": "nome",

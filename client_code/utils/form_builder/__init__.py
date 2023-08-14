@@ -5,9 +5,10 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 # from .Input import Input
 from ..nested_dict import nested_dict
-from .build_input import build_input
+from .FormInput import FormInput
+from .RowTemplate import RowTemplate
 
-def form_builder(container, inputs, validate_event, initial_data = {}):
+def form_builder(container, inputs, validate_event, initial_data = {}, parent_key = ""):
     output_fields = []
     initial_data = nested_dict(initial_data)
     for entry in inputs:
@@ -23,16 +24,24 @@ def form_builder(container, inputs, validate_event, initial_data = {}):
                         inputs=entry["content"],
                         validate_event=validate_event,
                         initial_data=initial_data,
+                        parent_key=parent_key,
                     )
-                # else: # section
-                #   x = RepeatingPanel()
-
+                else: 
+                    form_list = ColumnPanel()
+                    for i, data_row in enumerate(initial_data.get_value(entry["key"])):
+                        output_fields += form_builder(
+                            container=form_list, 
+                            inputs=entry["content"],
+                            validate_event=validate_event,
+                            initial_data=nested_dict(data_row),
+                            parent_key=f"{entry['key']}.{i}",
+                        )
+                    section_card.add_component(form_list)
                 container.add_component(section_card)
             else:
-                # input = Input(**entry)
-                input = build_input(**entry)
-                # input.add_event_handler("validate", validate_event)
-                # input.value = initial_data.get_value(entry['key'])
+                input = FormInput(**{**entry, 'key': f"{parent_key}{entry['key']}"})
+                input.add_event_handler("validate", validate_event)
+                input.value = initial_data.get_value(entry['key'])
                 output_fields.append(input)
                 container.add_component(input)
         elif type(entry) == list:
@@ -40,10 +49,9 @@ def form_builder(container, inputs, validate_event, initial_data = {}):
             for sub_entry in entry:
                 if type(sub_entry) != dict:
                     raise Exception(f"Input em fornecedor invalido: {sub_entry}")
-                # input = Input(**sub_entry)
-                input = build_input(**sub_entry)
-                # input.add_event_handler("validate", validate_event)
-                # input.value = initial_data.get_value(sub_entry['key'])
+                input = FormInput(**{**sub_entry, 'key': f"{parent_key}{sub_entry['key']}"})
+                input.add_event_handler("validate", validate_event)
+                input.value = initial_data.get_value(sub_entry['key'])
                 output_fields.append(input)
                 row_container.add_component(input, expand=True)
             container.add_component(row_container)

@@ -81,7 +81,11 @@ class EditForm(EditFormTemplate):
         # handle composite keys like "section.title"
         schema = schema_fornecedor
         for k in key_path:
-            schema = schema.shape[k]
+            if schema.__class__.__name__ == "ZodList":
+                print(list(schema))
+                return
+            else:
+                schema = schema.shape[k]
 
         result = schema.safe_parse(sender.value)
         self.item.set_value(sender.key, result.data)
