@@ -2,6 +2,12 @@ from ._anvil_designer import MainFormTemplate
 from anvil import *
 from anvil_extras import routing
 
+from ..Fornecedor.ListForm import ListForm as FornecedorListForm
+# from ..FornecedorForm import FornecedorForm
+# from ..ErrorForm import ErrorForm
+from ..HomeForm import HomeForm
+
+@routing.main_router
 class MainForm(MainFormTemplate):
     def __init__(self, **properties):
         # Set Form properties and Data Bindings.
