@@ -19,13 +19,10 @@ class nested_dict(dict):
         curr_item = self
         for i, key in enumerate(path_keys):
             if i < len(path_keys) - 1:
+                # workaround, remove
                 if type(curr_item) == list:
-                    curr_item = curr_item[int(key)]
-                else:
-                    curr_item = curr_item.get(key, {})
+                    curr_item = {}
+                curr_item = curr_item.get(key, {})
             else:
-                if type(curr_item) == list:
-                    return curr_item[int(key)]
-                else:
-                    return curr_item.get(key, None)
+                return curr_item.get(key, None)
         return None

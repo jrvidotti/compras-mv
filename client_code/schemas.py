@@ -53,29 +53,29 @@ inputs_fornecedor = [
         },
     ],
     {
-        "type": "form_list",
+        "type": "section",
         "label": "Contatos",
         "key": "contatos",
         "content": [
             [
                 {
-                    "key": "nome",
+                    "key": "contatos.1.nome",
                     "type": "text",
                     "label": "Nome",
                 },
                 {
-                    "key": "telefone",
+                    "key": "contatos.1.telefone",
                     "type": "tel",
                     "label": "Telefone",
                     "mask": "00 00000-0000",
                 },
                 {
-                    "key": "email",
+                    "key": "contatos.1.email",
                     "type": "email",
                     "label": "E-mail",
                 },
                 {
-                    "key": "obs",
+                    "key": "contatos.1.obs",
                     "type": "text",
                     "label": "Obs",
                 },
@@ -205,6 +205,13 @@ inputs_fornecedor = [
     },
 ]
 
+schema_contato = z.typed_dict({
+    "nome": z.string().optional(),
+    "telefone": z.string().optional(),
+    "email": z.string().optional(),
+    "obs": z.string().optional(),
+})
+
 schema_fornecedor = z.typed_dict(
     {
         # "_id": "64cfa6874c135d921d12bb29",
@@ -218,16 +225,11 @@ schema_fornecedor = z.typed_dict(
         "tags": z.list(z.string()).optional(),
         "marcas": z.list(z.string()).min(1, message="É necessário ao menos uma marca"),
         "divisoes": z.list(z.enum(divisoes, invalid_type_error="Opção inválida")),
-        "contatos": z.list(
-            z.typed_dict(
-                {
-                    "nome": z.string(required_error="Campo obrigatório"),
-                    "telefone": z.string().optional(),
-                    "email": z.string().optional(),
-                    "obs": z.string().optional(),
-                }
-            )
-        ),
+        "contatos": z.typed_dict({
+            "1": schema_contato.optional(),
+            "2": schema_contato.optional(),
+            "3": schema_contato.optional(),
+        }).optional(),
         "condicoes": z.typed_dict(
             {
                 "prazo_pagto": z.list(
