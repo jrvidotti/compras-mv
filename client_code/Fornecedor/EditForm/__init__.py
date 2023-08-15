@@ -2,8 +2,9 @@ from ._anvil_designer import EditFormTemplate
 from anvil import *
 import anvil.server
 from anvil_extras import routing
-from ...utils.nested_dict import nested_dict
-from ...schemas import schema_fornecedor, inputs_fornecedor
+from ...utils.nested_dict import NestedDict
+from ..schemas import schemas
+from ..form_configs import form_configs
 from ...utils.form_builder import form_builder
 
 @routing.route(
@@ -25,18 +26,17 @@ class EditForm(EditFormTemplate):
                     "fornecedores", replace_current_url=True, load_from_cache=False
                 )
                 return
-        self.item = nested_dict(self.item)
+        self.item = NestedDict(self.item)
         self.init_components(**properties)
 
         # build form and store output fields in self.inputs
         self.inputs = form_builder(
             container=self.fields_panel,
-            inputs=inputs_fornecedor,
+            form_config=form_configs['fornecedor'],
             validate_event=self.validate_field,
             initial_data=self.item,
         )
         self.validation_errors = {}
-        # print(self.inputs)
 
     def before_unload(self):
         if self.changed:
@@ -76,21 +76,28 @@ class EditForm(EditFormTemplate):
 
     def validate_field(self, **event_args):
         sender = event_args["sender"]
-        key_path = sender.key.split(".")
 
-        # handle composite keys like "section.title"
-        schema = schema_fornecedor
+        # handle nested schemas like in "section.title"
+        key_path = sender.key.split(".")
+        schema = schemas['fornecedor']
         for k in key_path:
             schema = schema.shape[k]
 
+        # validate value against schema
         result = schema.safe_parse(sender.value)
+
+        # set item value with cleaned data
         self.item.set_value(sender.key, result.data)
 
+        # remember validation errors to prevent saving
         if result.error:
             self.validation_errors[sender.key] = result.error
         else:
             if sender.key in self.validation_errors:
                 del self.validation_errors[sender.key]
+
+        # display error message in field
         sender.error = result.error
+
         self.changed = True
 
