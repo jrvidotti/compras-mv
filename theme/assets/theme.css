@@ -1084,9 +1084,13 @@ div.plot-container.plotly svg.main-svg {
 }
 
 .anvil-role-outlined-card {
-  overflow: hidden;
-  border-radius: 12px;
-/*   background-color: %color:Surface%; */
-  border: solid 1px #888;
-  padding: 15px;
+    overflow: hidden;
+    border-radius: 12px;
+    /*   background-color: %color:Surface%; */
+    border: solid 1px #888;
+    padding: 15px;
+}
+
+.flow-panel>.flow-panel-gutter {
+  align-items:center;
 }

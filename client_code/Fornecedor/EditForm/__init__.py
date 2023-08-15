@@ -82,8 +82,7 @@ class EditForm(EditFormTemplate):
         schema = schema_fornecedor
         for k in key_path:
             if schema.__class__.__name__ == "ZodList":
-                print(list(schema))
-                return
+                schema = schema.element
             else:
                 schema = schema.shape[k]
 

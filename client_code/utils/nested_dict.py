@@ -5,8 +5,11 @@ class nested_dict(dict):
         curr_item = self
         for i, key in enumerate(path_keys):
             if i < len(path_keys) - 1:
-                curr_item.setdefault(key, {})
-                curr_item = curr_item[key]
+                if type(curr_item) == list:
+                    curr_item = curr_item[int(key)]
+                else:
+                    curr_item.setdefault(key, {})
+                    curr_item = curr_item[key]
             else:
                 curr_item[key] = value
         return self
@@ -16,7 +19,13 @@ class nested_dict(dict):
         curr_item = self
         for i, key in enumerate(path_keys):
             if i < len(path_keys) - 1:
-                curr_item = curr_item.get(key, {})
+                if type(curr_item) == list:
+                    curr_item = curr_item[int(key)]
+                else:
+                    curr_item = curr_item.get(key, {})
             else:
-                return curr_item.get(key, None)
+                if type(curr_item) == list:
+                    return curr_item[int(key)]
+                else:
+                    return curr_item.get(key, None)
         return None
