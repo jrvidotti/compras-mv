@@ -14,7 +14,8 @@ unique_ids:
     utils: '1692034458749298295302036.6179'
     utils.form_builder: '1692044896319648699013561.0349'
     utils.nested_dict: '1692034485069405085547127.61224'
-  server_modules: {}
+  server_modules:
+    ServerModule1: '1692148488391546989544499.87225'
   assets:
     standard-page.html: EYWOCLXJHYWBVRJLPMQO5JC4JV4XFWA5
     theme.css: R6CWWAZI7SDWNB62TNSTZKGUPAU2LJB3
