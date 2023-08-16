@@ -72,7 +72,7 @@ class FormInput(FormInputTemplate):
             self.input.add_event_handler("change", self.validate)
         elif self.type == "select":
             self.input = DropDown(
-                role="form-input", items=self.options, placeholder="Selecione..."
+                role="form-input", items=self.options, placeholder="Selecione...", include_placeholder=True
             )
             self.input.add_event_handler("change", self.validate)
         elif self.type == "checkbox":

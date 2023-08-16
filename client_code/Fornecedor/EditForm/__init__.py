@@ -12,41 +12,48 @@ from ...utils.nested_dict import NestedDict
 from ..schemas import schemas
 from ..form_configs import form_configs
 from ...utils.form_builder import form_builder
+from ...utils.auth import NotAuthorisedException, NotLoggedInException
+from ...utils.exceptions import NotFoundException
+from ...utils import consts
 
 @routing.route(
-    "fornecedor", url_keys=["id", routing.ANY], title="Fornecedor | Compras MV"
+    consts.fornecedor_edit, url_keys=["id", routing.ANY], title="Fornecedor | Compras MV"
 )
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
         self.item_id = self.url_dict["id"]
-        if self.item_id:
-            self.item = dict(anvil.server.call('get_client_fornecedores').get_by_id(self.item_id))
-            if not self.item:
-                Notification(f"Fornecedor não encontrado!", style="danger")
-                routing.set_url_hash(
-                    "fornecedores", replace_current_url=True, load_from_cache=False
-                )
-                return
-        else: 
-            self.item = {}
+        self.get_data()
         self.init_components(**properties)
 
+    def get_data(self):
+        self.item = {}
+        try:
+            if self.item_id:
+                self.item = anvil.server.call('get_fornecedor_by_id', id=self.item_id)
+        except (NotAuthorisedException, NotLoggedInException) as e:
+            Notification(str(e), style="danger").show()
+            routing.go_back()
+        except NotFoundException as e:
+            Notification(str(e), style="warning").show()
+            routing.set_url_hash(consts.fornecedor_list)
+
+    def form_show(self, **event_args):
         # build form and store output fields in self.inputs
         self.inputs = form_builder(
             container=self.fields_panel,
-            form_config=form_configs['fornecedor'],
+            form_config=form_configs[consts.fornecedor],
             validate_event=self.validate_field,
             initial_data=self.item,
         )
         self.validation_errors = {}
-
+    
     def validate_field(self, **event_args):
         sender = event_args["sender"]
 
         # handle nested schemas like in "section.title"
         key_path = sender.key.split(".")
-        schema = schemas['fornecedor']
+        schema = schemas[consts.fornecedor]
         for k in key_path:
             schema = schema.shape[k]
 
@@ -85,9 +92,8 @@ class EditForm(EditFormTemplate):
 
         anvil.server.call('upsert_fornecedor', item=self.item, id=self.item_id)
         self.changed = False
-        self.btn_back_click()
+        routing.set_url_hash(consts.fornecedor_list, load_from_cache=False)
 
-    
     def before_unload(self):
         if self.changed:
             r = confirm(
@@ -103,6 +109,5 @@ class EditForm(EditFormTemplate):
                 self.btn_back_click()
                 
     def btn_back_click(self, **event_args):
-        url = "fornecedores"
-        routing.set_url_hash(url, load_from_cache=False)
+        routing.set_url_hash(consts.fornecedor_list)
 

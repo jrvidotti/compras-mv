@@ -4,10 +4,9 @@ import anvil.users
 import anvil.server
 from datetime import datetime
 import os
-from .TagOneModule import AuthenticationFailed, TagoneClient
+from .tagone import AuthenticationFailed, TagoneClient
 
 DEBUG = True
-
 
 @anvil.server.callable
 def do_login_with_tagone(username, password):
@@ -20,7 +19,7 @@ def do_login_with_tagone(username, password):
         password = anvil.secrets.get_secret('TEST_PASSWORD')
         
     print('do_login_with_tagone called with username="{}"'.format(username))
-    client = TagoneClient()
+    client = TagoneClient(False)
     try:
         user_data = client.do_login(username, password)
     except Exception as e:

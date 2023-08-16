@@ -1,7 +1,9 @@
 import anvil.secrets
+import anvil.users
 import os
 import requests
-from .utils import check_email
+from ..utils import check_email
+from ..utils import auth
 
 DEBUG = False
 
@@ -25,12 +27,16 @@ class ApiException(Exception):
 class TagoneClient:
     BASE_URL = anvil.secrets.get_secret("TAGONE_BASE_URL")
     
-    def __init__(self, cookie: str = None):
+    def __init__(self, use_user_cookie=True):
         if DEBUG:
             print("init called")
         self.session = requests.Session()
-        self.set_cookie(cookie)
-
+        if use_user_cookie:
+            user = anvil.users.get_user()
+            cookie = anvil.secrets.decrypt_with_key('COOKIE_KEY', user['tagone_cookie'])
+            if cookie:
+                self.set_cookie(cookie)
+        
     def set_cookie(self, cookie):
         if DEBUG:
             print("_update_cookie called: cookie set?", cookie is not None)

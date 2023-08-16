@@ -6,18 +6,19 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from ..utils import form_config_prefix_key as prefix_key
+from ..utils import consts
 from .schemas import enums, schemas
 
 form_configs = {}
 
-form_configs["contato"] = [
+form_configs[consts.contato] = [
     {"key": "nome", "type": "text", "label": "Nome"},
     {"key": "telefone", "type": "tel", "label": "Telefone", "mask": "00 00000-0000"},
     {"key": "email", "type": "email", "label": "E-mail"},
     {"key": "obs", "type": "text", "label": "Obs"},
 ]
 
-form_configs["fornecedor"] = [
+form_configs[consts.fornecedor] = [
     {
         "type": "section",
         "label": "Fornecedor",
@@ -52,9 +53,9 @@ form_configs["fornecedor"] = [
         "type": "section",
         "label": "Contatos",
         "content": [
-            prefix_key(form_configs["contato"], "contato_1."),
-            prefix_key(form_configs["contato"], "contato_2."),
-            prefix_key(form_configs["contato"], "contato_3."),
+            prefix_key(form_configs[consts.contato], "contato_1."),
+            prefix_key(form_configs[consts.contato], "contato_2."),
+            prefix_key(form_configs[consts.contato], "contato_3."),
         ],
     },
     {

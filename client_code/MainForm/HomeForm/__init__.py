@@ -7,8 +7,8 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
-
 from anvil_extras import routing
+from ...utils import consts
 
 @routing.route('home', title='Compras MV')  #multiple decorators allowed
 @routing.route('', title='Compras MV')
@@ -16,9 +16,12 @@ class HomeForm(HomeFormTemplate):
     def __init__(self, **properties):
         self.user = anvil.users.get_user()
         self.init_components(**properties)
-        self.btn_fornecedor.tag.url_hash = "fornecedores"
+        self.btn_fornecedor.tag.url_hash = consts.fornecedor_list
 
     def nav_button_click(self, **event_args):
         url_hash = event_args["sender"].tag.url_hash
         routing.set_url_hash(url_hash, load_from_cache=False)
+
+    def form_show(self, **event_args):
+        print(anvil.server.call('get_departamentos'))
 

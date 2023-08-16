@@ -8,14 +8,14 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
+from ....utils import consts
 
 class ItemTemplate1(ItemTemplate1Template):
     def __init__(self, **properties):
         self.init_components(**properties)
 
     def title_link_click(self, **event_args):
-        url = f"fornecedor?id={self.item.get_id()}"
-        routing.set_url_hash(url, load_from_cache=False)
+        routing.set_url_hash(f"{consts.fornecedor_edit}?id={self.item.get_id()}", load_from_cache=False)
     
 
 

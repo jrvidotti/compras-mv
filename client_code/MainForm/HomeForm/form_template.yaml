@@ -1,4 +1,7 @@
-container: {type: ColumnPanel}
+container:
+  type: ColumnPanel
+  properties: {col_widths: '{}'}
+  event_bindings: {show: form_show}
 components:
 - type: Button
   properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
@@ -10,4 +13,8 @@ components:
     col_widths: {}
     grid_position: ZTNNFN,CANIWS
   event_bindings: {click: nav_button_click}
+- type: Label
+  properties: {}
+  name: label_1
+  layout_properties: {grid_position: 'OMZPQI,MBAHLY'}
 is_package: true

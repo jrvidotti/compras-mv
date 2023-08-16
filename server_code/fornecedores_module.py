@@ -6,15 +6,28 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
+from .utils.auth import NotAuthorisedException, NotLoggedInException, check_user_authorisation
+from .utils.exceptions import NotFoundException
+
 
 @anvil.server.callable
 def get_client_fornecedores():
-    # if user_is_authorised():
+    check_user_authorisation()
     return app_tables.fornecedores.client_readable()
-      
+
+
+@anvil.server.callable
+def get_fornecedor_by_id(id):
+    check_user_authorisation()
+    item = app_tables.fornecedores.get_by_id(id)
+    if not item:
+        raise NotFoundException()
+    return item
+
+
 @anvil.server.callable
 def upsert_fornecedor(item, id):
-    # if user_is_authorised():
+    check_user_authorisation()
     if id:
         row = app_tables.fornecedores.get_by_id(id)
         if not row:

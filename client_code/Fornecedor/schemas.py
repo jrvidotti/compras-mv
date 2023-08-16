@@ -8,19 +8,21 @@ import anvil.server
 from anvil_extras import zod as z
 from datetime import date, timedelta
 from ..utils import validateCnpj, to_upper
+from ..utils import consts
 
 enums = {}
 enums['divisoes'] = ["MASC", "FEM", "INF", "CMB", "ORP", "BAGAGEM", "ESPORT"]
-enums['tipos_frete'] = ["", "CIF", "FOB", "Dividido"]
+enums['tipos_frete'] = ["CIF", "FOB", "Dividido"]
 
 schemas = {}
-schemas['contato'] = z.typed_dict({
+schemas[consts.contato] = z.typed_dict({
     "nome": z.string().optional(),
     "telefone": z.string().optional(),
     "email": z.string().optional(),
     "obs": z.string().optional(),
 })
-schemas['fornecedor'] = z.typed_dict(
+
+schemas[consts.fornecedor] = z.typed_dict(
     {
         "_id": z.string().min(24).max(24).optional(),
         "razao_social": (z.string()
@@ -33,9 +35,9 @@ schemas['fornecedor'] = z.typed_dict(
         "tags": z.list(z.string()).optional(),
         "marcas": z.list(z.string()).min(1, message="É necessário ao menos uma marca"),
         "divisoes": z.list(z.enum(enums['divisoes'], invalid_type_error="Opção inválida")),
-        "contato_1": schemas['contato'],
-        "contato_2": schemas['contato'],
-        "contato_3": schemas['contato'],
+        "contato_1": schemas[consts.contato],
+        "contato_2": schemas[consts.contato],
+        "contato_3": schemas[consts.contato],
         "condicoes": z.typed_dict({
             "prazo_pagto": z.list(
                 z.coerce.integer(invalid_type_error="Prazos devem ser dias")

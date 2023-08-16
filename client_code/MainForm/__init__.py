@@ -15,6 +15,7 @@ from .ErrorForm import ErrorForm
 from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from .LoginDialog import LoginDialog
+from ..utils import consts
 
 @routing.main_router
 class MainForm(MainFormTemplate):
@@ -25,8 +26,8 @@ class MainForm(MainFormTemplate):
             
         self.init_components(**properties)
         self.links = [self.link_fornecedores]
-        self.link_home.tag.url_hash = "home"
-        self.link_fornecedores.tag.url_hash = "fornecedores"
+        self.link_home.tag.url_hash = consts.home_page
+        self.link_fornecedores.tag.url_hash = consts.fornecedor_list
 
     def form_show(self, **event_args):
         pass

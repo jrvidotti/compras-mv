@@ -177,6 +177,11 @@ db_schema:
       admin_ui: {}
       type: string
     title: Users
+  cache:
+    client: none
+    server: full
+    columns: []
+    title: Cache
 secrets:
   TAGONE_BASE_URL:
     value: {34CEGQPX7VZHHI4L: x1Nxo0G7JAVbls5kMVvaub6RZwagHaLv0Zryk+8qgP0H5YuJfjMui2yr+oNbgqknVqBfkfVUWzlPJ7nMjSGZjnmIUIleNCQmtqPUCh9wOq59DdEWHpKJWlrmCJICmybQl/0iVuqTwGEzLpaaw+O1sWVA/1xMyuiRq9D382qU8tJJV0NSXEsA}
