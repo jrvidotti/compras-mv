@@ -19,7 +19,118 @@ db_schema:
   fornecedores:
     client: none
     server: full
-    columns: []
+    columns:
+    - name: cnpj
+      admin_ui: {}
+      type: string
+    - name: codigo_tagone
+      admin_ui: {}
+      type: string
+    - name: condicoes.desconto_com
+      admin_ui: {}
+      type: simpleObject
+    - name: condicoes.desconto_financ
+      admin_ui: {}
+      type: number
+    - name: condicoes.frete
+      admin_ui: {}
+      type: string
+    - name: condicoes.obs
+      admin_ui: {}
+      type: string
+    - name: condicoes.perc_frete
+      admin_ui: {}
+      type: number
+    - name: condicoes.prazo_pagto
+      admin_ui: {}
+      type: simpleObject
+    - name: condicoes.taxa_divisao
+      admin_ui: {}
+      type: number
+    - name: contato_1.email
+      admin_ui: {}
+      type: string
+    - name: contato_1.nome
+      admin_ui: {}
+      type: string
+    - name: contato_1.obs
+      admin_ui: {}
+      type: string
+    - name: contato_1.telefone
+      admin_ui: {}
+      type: string
+    - name: contato_2.email
+      admin_ui: {}
+      type: string
+    - name: contato_2.nome
+      admin_ui: {}
+      type: string
+    - name: contato_2.obs
+      admin_ui: {}
+      type: string
+    - name: contato_2.telefone
+      admin_ui: {}
+      type: string
+    - name: contato_3.email
+      admin_ui: {}
+      type: string
+    - name: contato_3.nome
+      admin_ui: {}
+      type: string
+    - name: contato_3.obs
+      admin_ui: {}
+      type: string
+    - name: contato_3.telefone
+      admin_ui: {}
+      type: string
+    - name: divisoes
+      admin_ui: {}
+      type: simpleObject
+    - name: marcas
+      admin_ui: {}
+      type: simpleObject
+    - name: obs
+      admin_ui: {}
+      type: string
+    - name: outras_informacoes.eh_pronta_entrega
+      admin_ui: {}
+      type: bool
+    - name: outras_informacoes.eh_simples_nacional
+      admin_ui: {}
+      type: bool
+    - name: outras_informacoes.envia_etiquetado
+      admin_ui: {}
+      type: bool
+    - name: outras_informacoes.etiqueta_com_referencia
+      admin_ui: {}
+      type: bool
+    - name: outras_informacoes.fatura_por_sku
+      admin_ui: {}
+      type: bool
+    - name: outras_informacoes.markup_padrao
+      admin_ui: {}
+      type: number
+    - name: outras_informacoes.perc_cred_icms
+      admin_ui: {}
+      type: number
+    - name: outras_informacoes.politica_desconto_titulo
+      admin_ui: {}
+      type: string
+    - name: outras_informacoes.tempo_entrega
+      admin_ui: {}
+      type: number
+    - name: outras_informacoes.tempo_faturamento
+      admin_ui: {}
+      type: number
+    - name: outras_informacoes.utiliza_getin
+      admin_ui: {}
+      type: bool
+    - name: razao_social
+      admin_ui: {}
+      type: string
+    - name: tags
+      admin_ui: {}
+      type: simpleObject
     title: Fornecedores
 uplink_visible: true
 renamed: true
