@@ -14,6 +14,7 @@ from .HomeForm import HomeForm
 from .ErrorForm import ErrorForm
 from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
+from ..Produtos.ListForm import ListForm as ProdutoListForm
 from .LoginDialog import LoginDialog
 from ..utils import consts
 
@@ -28,6 +29,7 @@ class MainForm(MainFormTemplate):
         self.links = [self.link_fornecedores]
         self.link_home.tag.url_hash = consts.home_page
         self.link_fornecedores.tag.url_hash = consts.fornecedor_list
+        self.link_produtos.tag.url_hash = consts.produto_list
 
     def form_show(self, **event_args):
         pass
@@ -71,10 +73,6 @@ class MainForm(MainFormTemplate):
                     print(type(e))
                     d.login_err_lbl.text = str(e.args[0])
                     d.login_err_lbl.visible = True
-
-    
-    
-    
 
 
 routing.logger.debug = True  # Toggle this setting for logging print statements

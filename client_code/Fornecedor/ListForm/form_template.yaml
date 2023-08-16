@@ -4,7 +4,7 @@ container:
   event_bindings: {show: form_show}
 components:
 - type: Button
-  properties: {role: primary-color, align: left, tooltip: '', border: '', enabled: true,
+  properties: {role: filled-button, align: right, tooltip: '', border: '', enabled: true,
     foreground: '', visible: true, text: Adicionar fornecedor, font_size: null, font: '',
     spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
     bold: false, underline: false, icon: 'fa:plus'}

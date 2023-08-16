@@ -49,6 +49,10 @@ roles:
   components: [TextBox, TextArea, DatePicker, DropDown]
 - name: input-error
   components: [TextBox, TextArea, DatePicker, DropDown]
+- name: form-label
+  components: [Label]
+- name: form-input
+  components: [TextBox, TextArea, DropDown, MultiSelectDropDown, DatePicker]
 color_scheme:
   preset_groups:
   - name: Colour Scheme

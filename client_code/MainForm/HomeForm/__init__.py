@@ -23,5 +23,5 @@ class HomeForm(HomeFormTemplate):
         routing.set_url_hash(url_hash, load_from_cache=False)
 
     def form_show(self, **event_args):
-        print(anvil.server.call('get_departamentos'))
+        pass
 

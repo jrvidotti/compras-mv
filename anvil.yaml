@@ -16,7 +16,7 @@ services:
 - source: /runtime/services/anvil/secrets.yml
   client_config: {}
   server_config: {}
-startup: {type: form, module: MainForm}
+startup: {type: form, module: Produtos.Form1}
 package_name: Compras_MV___M3
 allow_embedding: false
 name: Compras MV - M3
@@ -180,7 +180,16 @@ db_schema:
   cache:
     client: none
     server: full
-    columns: []
+    columns:
+    - name: key
+      admin_ui: {order: 0, width: 200}
+      type: string
+    - name: expires_at
+      admin_ui: {order: 1, width: 200}
+      type: datetime
+    - name: data
+      admin_ui: {order: 2, width: 200}
+      type: simpleObject
     title: Cache
 secrets:
   TAGONE_BASE_URL:

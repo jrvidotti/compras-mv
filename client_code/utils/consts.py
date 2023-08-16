@@ -1,4 +1,7 @@
 import anvil.server
+
+app_name = "Compras MV"
+
 home_page = "home"
 
 fornecedor_list = 'fornecedor/list'
@@ -8,3 +11,8 @@ fornecedor_plural = 'Fornecedores'
 
 contato = 'Contato'
 contato_plural = 'Contatos'
+
+produto_list = 'produto/list'
+produto_edit = 'produto/edit'
+produto = 'Produto'
+produto_plural = 'Produtos'
