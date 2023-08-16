@@ -10,26 +10,71 @@ import anvil.server
 from anvil_extras import routing
 from anvil_extras import routing
 
-from ..HomeForm import HomeForm
-from ..ErrorForm import ErrorForm
+from .HomeForm import HomeForm
+from .ErrorForm import ErrorForm
 from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
+from .LoginDialog import LoginDialog
 
 @routing.main_router
 class MainForm(MainFormTemplate):
     def __init__(self, **properties):
-        # Set Form properties and Data Bindings.
+        self.user = anvil.users.get_user(allow_remembered=True)
+        while not self.user:
+            self.open_login_dialog()
+            
         self.init_components(**properties)
         self.links = [self.link_fornecedores]
         self.link_home.tag.url_hash = "home"
         self.link_fornecedores.tag.url_hash = "fornecedores"
 
+    def form_show(self, **event_args):
+        pass
+    
     def nav_link_click(self, **event_args):
         url_hash = event_args["sender"].tag.url_hash
         routing.set_url_hash(url_hash, load_from_cache=False)
 
     def btn_refresh_click(self, **event_args):
         routing.reload_page()
+
+    def btn_logout_click(self, **event_args):
+        anvil.server.call('do_logout')
+        routing.reload_page(True)
+
+    def open_login_dialog(self, **event_args):
+        """Log in by popping up the custom LoginDialog"""
+        d = LoginDialog()
+        d.username_box.text = "TEST"
+        d.password_box.text = "TEST"
+    
+        while True:
+            choice = alert(
+                d, title="Login TagOne", dismissible=False, buttons=[("Login", "login", "primary")]
+            )
+    
+            if choice == "login":
+                try:    
+                    result = anvil.server.call(
+                        "do_login_with_tagone", 
+                        username=d.username_box.text, 
+                        password=d.password_box.text,
+                    )
+                    self.user = anvil.users.get_user(allow_remembered=True)
+                    d.username_box.text = ""
+                    d.password_box.text = ""
+                    d.close_alert()
+                    return
+                except Exception as e:
+                    print(e.__class__.__name__, e.args[0])
+                    print(type(e))
+                    d.login_err_lbl.text = str(e.args[0])
+                    d.login_err_lbl.visible = True
+
+    
+    
+    
+
 
 routing.logger.debug = True  # Toggle this setting for logging print statements
 routing.clear_cache()

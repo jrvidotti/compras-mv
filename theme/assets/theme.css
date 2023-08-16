@@ -1071,8 +1071,9 @@ div.plot-container.plotly svg.main-svg {
 }
 
 .anvil-role-form-input {
-  padding: 0 !important;
-  margin: 0 !important;
+/*     padding: 0 !important; */
+    padding: 5px 10px !important;
+    margin: 0 !important;
 }
 
 .anvil-role-error-label span {

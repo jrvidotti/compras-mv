@@ -13,6 +13,9 @@ services:
 - source: /runtime/services/google.yml
   client_config: {}
   server_config: {}
+- source: /runtime/services/anvil/secrets.yml
+  client_config: {}
+  server_config: {}
 startup: {type: form, module: MainForm}
 package_name: Compras_MV___M3
 allow_embedding: false
@@ -152,15 +155,40 @@ db_schema:
     - name: last_login
       type: datetime
       admin_ui: {order: 2, width: 200}
-    - name: password_hash
+    - name: username
+      admin_ui: {order: 6, width: 200}
       type: string
-      admin_ui: {order: 3, width: 200}
-    - name: n_password_failures
+    - name: codigo_perfil
+      admin_ui: {}
+      type: string
+    - name: empresa_padrao
+      admin_ui: {}
       type: number
-      admin_ui: {order: 4, width: 200}
-    - name: confirmed_email
-      type: bool
-      admin_ui: {order: 5, width: 200}
+    - name: empresas
+      admin_ui: {width: 328}
+      type: simpleObject
+    - name: nome
+      admin_ui: {}
+      type: string
+    - name: signed_up
+      admin_ui: {}
+      type: datetime
+    - name: tagone_cookie
+      admin_ui: {}
+      type: string
     title: Users
+secrets:
+  TAGONE_BASE_URL:
+    value: {34CEGQPX7VZHHI4L: x1Nxo0G7JAVbls5kMVvaub6RZwagHaLv0Zryk+8qgP0H5YuJfjMui2yr+oNbgqknVqBfkfVUWzlPJ7nMjSGZjnmIUIleNCQmtqPUCh9wOq59DdEWHpKJWlrmCJICmybQl/0iVuqTwGEzLpaaw+O1sWVA/1xMyuiRq9D382qU8tJJV0NSXEsA}
+    type: secret
+  COOKIE_KEY:
+    type: key
+    value: {34CEGQPX7VZHHI4L: 2dhYouNujZ1+De3oE7Xum74xlb9UttZ8c2mEA0gSN8St/K3nG+V24OKFGmB6HH3ZVDSCeTvszFU0g+kN2vfTQ1SUfxzKoATNv37sBHQNwSIulLAZknApSln+hrhxloOkIfNbXJA6ku8SP+KpvMxCNaJZCRne0vw=}
+  TEST_USER:
+    value: {34CEGQPX7VZHHI4L: obs1oVmqDy3ViBzMnSDlmi4fVlUdk/je8e13nhzWUnuIt4c14sH30ZN4ysxxnE6Q/tAPL2fOQcnOSu00x1H0FRrKj7sZgc7wgN8W9k5yWkSQlCiigfQ01jfbD/LTk9bAF+ONzkrr50dlG6yPmQ==}
+    type: secret
+  TEST_PASSWORD:
+    value: {34CEGQPX7VZHHI4L: YM/wkdm1/Pg9VxCvAUUmWKWJxVGeU9rDUUACEsT6oyZ+pQ8Qt3poeUQyDz/LdRJXxpTFe3vjz33npigIg906WTaK8yVuWOtpFFhnNUXxXaRd4gX+qqIcVx/NZkPNR84uz7WPhLZuTA==}
+    type: secret
 uplink_visible: true
 renamed: true

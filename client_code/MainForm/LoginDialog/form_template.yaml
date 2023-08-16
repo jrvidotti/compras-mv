@@ -1,0 +1,50 @@
+container: {type: ColumnPanel}
+components:
+- type: Label
+  properties: {role: null, align: left, tooltip: '', border: '', foreground: '', visible: true,
+    text: 'Usuário TagOne:', font_size: null, font: '', spacing_above: small, icon_align: left,
+    spacing_below: none, italic: false, background: '', bold: false, underline: false,
+    icon: ''}
+  name: label_3
+  layout_properties:
+    col_widths: {}
+    grid_position: RLEUGJ,GZONHY
+- type: TextBox
+  properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
+    border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+    font: '', spacing_above: none, type: text, spacing_below: small, italic: false,
+    background: '', bold: false, underline: false}
+  name: username_box
+  layout_properties:
+    col_widths: {}
+    grid_position: GZMRUJ,CZJJVN
+  event_bindings: {pressed_enter: focus_password}
+- type: Label
+  properties: {role: null, align: left, tooltip: '', border: '', foreground: '', visible: true,
+    text: 'Senha:', font_size: null, font: '', spacing_above: small, icon_align: left,
+    spacing_below: none, italic: false, background: '', bold: false, underline: false,
+    icon: ''}
+  name: label_4
+  layout_properties:
+    col_widths: {}
+    grid_position: BEMWSW,ZBBFMM
+- type: TextBox
+  properties: {role: null, align: left, hide_text: true, tooltip: '', placeholder: '',
+    border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+    font: '', spacing_above: none, type: text, spacing_below: small, italic: false,
+    background: '', bold: false, underline: false}
+  name: password_box
+  layout_properties:
+    col_widths: {}
+    grid_position: QZZEVE,SZFXBY
+  event_bindings: {}
+- type: Label
+  properties: {role: null, width: default, align: left, border: '', foreground: '#dd0000',
+    visible: false, text: '', font_size: null, font: '', spacing_above: small, icon_align: left,
+    spacing_below: small, italic: false, background: '', bold: true, underline: false,
+    icon: ''}
+  name: login_err_lbl
+  layout_properties:
+    col_widths: {}
+    grid_position: UCYGTO,JBLRDC
+is_package: true

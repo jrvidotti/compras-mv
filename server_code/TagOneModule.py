@@ -1,0 +1,107 @@
+import anvil.secrets
+import os
+import requests
+from .utils import check_email
+
+DEBUG = False
+
+
+class AuthenticationFailed(Exception):
+    pass
+
+
+class NotFoundException(Exception):
+    pass
+
+
+class InvalidCpfException(Exception):
+    pass
+
+
+class ApiException(Exception):
+    pass
+
+
+class TagoneClient:
+    BASE_URL = anvil.secrets.get_secret("TAGONE_BASE_URL")
+    
+    def __init__(self, cookie: str = None):
+        if DEBUG:
+            print("init called")
+        self.session = requests.Session()
+        self.set_cookie(cookie)
+
+    def set_cookie(self, cookie):
+        if DEBUG:
+            print("_update_cookie called: cookie set?", cookie is not None)
+        if cookie:
+            self.session.cookies.set("TagOneCookie", cookie)
+        else:
+            self.session.cookies.clear()
+
+    def get_cookie(self):
+        return self.session.cookies.get("TagOneCookie")
+
+    def do_login(self, username, password):
+        """
+        Faz login com TagOne
+        Se usuário não existe, é incluído ao fazer login.
+        """
+        if DEBUG:
+            print('do_login called with username="{}"'.format(username))
+        username = username.upper()
+        url = f"{self.BASE_URL}/Usuario/Login(UserName='{username}',PassWord='{password}',Remember=true)"
+        if DEBUG:
+            print("url:", url)
+        resp = self.session.get(url)
+        if resp.status_code != 200:
+            # try:
+            #     self.cookie = (
+            #         resp.headers["Set-Cookie"].split("TagOneCookie=")[1].split(";")[0]
+            #     )
+            # except Exception as e:
+            print("auth failed, status_code:", resp.status_code)
+            raise AuthenticationFailed(f"Usuário ou senha inválidos!")
+
+        return self.get_user_data()
+
+    def get_user_data(self):
+        if DEBUG:
+            print("get_user_data called")
+        url = f"{self.BASE_URL}/Usuario/GetLoggedClaims"
+        claims = {
+            "username": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name",
+            "empresas": "Empresas",
+            "empresa_padrao": "EmpresaPadrao",
+            "nome": "FullName",
+            "email": "Email",
+            "codigo_perfil": "Perfil",
+        }
+        try:
+            resp = self.session.get(url)
+            if resp.status_code != 200:
+                raise Exception("Erro")
+        except:
+            self.set_cookie(None)
+            raise AuthenticationFailed("Erro ao autenticar no TagOne")
+
+        logged_claims = resp.json()
+
+        # usa claims do tagone e converte em um dict
+        self.user_data = dict([
+            (field, logged_claims["Values"][logged_claims["Keys"].index(key)])
+            for field, key in claims.items()
+        ])
+        self.user_data["username"] = self.user_data["username"].upper()
+        self.user_data["empresa_padrao"] = int(self.user_data["empresa_padrao"])
+        self.user_data["empresas"] = [
+            int(e) for e in self.user_data["empresas"].split(",")
+        ]
+        if not check_email(self.user_data["email"]):
+            self.user_data["email"] = None
+
+        return self.user_data
+
+    def do_logout(self):
+        self.set_cookie(None)
+        self.user_data = None

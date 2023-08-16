@@ -7,6 +7,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import functools
 from itertools import cycle
+import re
 
 def parseNumberList(str, sep):
   # raises value ValueError
@@ -53,6 +54,14 @@ def validateCnpj(cnpj: str) -> bool:
 
   return True
 
+
+def format_as_cpf(text):
+    cpf = "".join(re.findall("\d+", text))
+    if len(cpf) == 11:
+        return "".join([cpf[0:3], ".", cpf[3:6], ".", cpf[6:9], "-", cpf[9:11]])
+    return None
+
+
 def to_upper(x):
     try:
         return x.strip().upper()
@@ -74,3 +83,27 @@ def form_config_prefix_key(form_config: list, prefix: str):
         raise Exception("form_config must be a list or dict")
 
     return list(map(map_fn, [*form_config]))
+
+
+# @anvil.server.callable
+# def report_error(err, form):
+#     print("error reported on form: ", str(form).strip())
+#     print("error: ", str(err).strip())
+#     ## TODO: use Anvil send_mail
+#     # send_email(
+#     #     to="junior@modaverao.com.br",
+#     #     subject=f"Erro: Controle RMA - form {form}",
+#     #     text=f"Erro no form {form}:\n{err}",
+#     #     from_name="Controle de RMA",
+#     # )
+
+# Define a function for
+# for validating an Email
+def check_email(email):
+    # Make a regular expression
+    # for validating an Email
+    if not email:
+        return False
+    email_regex = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b"
+    return bool(re.fullmatch(email_regex, email))
+

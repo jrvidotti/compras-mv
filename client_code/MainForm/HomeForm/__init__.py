@@ -14,6 +14,7 @@ from anvil_extras import routing
 @routing.route('', title='Compras MV')
 class HomeForm(HomeFormTemplate):
     def __init__(self, **properties):
+        self.user = anvil.users.get_user()
         self.init_components(**properties)
         self.btn_fornecedor.tag.url_hash = "fornecedores"
 
