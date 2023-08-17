@@ -86,9 +86,7 @@ class TagoneProdutosClient(TagoneClient):
         url += '&$orderby=CodigoProduto desc'
         url += '&$top=100'
         url += f'&$filter=Situacao eq true{filters}'
-        print(url)
         resp = self.session.get(url)
-        print(resp)
         return resp.json()['value']
 
     def get_pedido(self, codigo_pedido):
@@ -103,7 +101,6 @@ class TagoneProdutosClient(TagoneClient):
         url += f',PedidoFilhos($select=CodigoPedido,CodigoEmpresa;$expand=Empresa($select=Pessoa;$expand=Pessoa($select=NomePessoa,CpfCnpj)),{qry_pedido_produto})'
         url += '&$select=CodigoPedido,DataPedido,NumeroPedido,DataPrevisao'
         url += f'&$filter=CodigoPedido eq {codigo_pedido}'
-        print(url)
         resp = self.session.get(url)
         pedidos = resp.json()['value']
         if not len(pedidos):
