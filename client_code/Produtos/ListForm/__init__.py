@@ -47,6 +47,8 @@ class ListForm(ListFormTemplate):
             self.multiselect_materiais.selected = []
 
     def btn_search_click(self, **event_args):
+        self.show_filters = False
+        self.card_filters.visible = False
         filters = {
             'CodigoDepartamento': self.multiselect_departamentos.selected, 
             'CodigoClassificacao': self.multiselect_classificacoes.selected, 
@@ -59,6 +61,8 @@ class ListForm(ListFormTemplate):
         }
         # store filters for user
         produtos = anvil.server.call('get_produtos', filters=filters)
+        # self.repeating_panel_produtos.items = produtos
+        
         print(produtos)
 
     def btn_show_filters_click(self, **event_args):

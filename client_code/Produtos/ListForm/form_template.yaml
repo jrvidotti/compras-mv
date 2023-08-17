@@ -112,4 +112,33 @@ components:
     name: btn_search
     layout_properties: {grid_position: 'EKLMSR,DDRYLV'}
     event_bindings: {click: btn_search_click}
+- type: DataGrid
+  properties:
+    role: null
+    columns:
+    - {id: RUCQZS, title: Departamento, data_key: departamento, $$hashKey: 'object:6453'}
+    - {id: HAXWRU, title: Classificação, data_key: column_2, $$hashKey: 'object:6454'}
+    - {id: PZZJUW, title: 'Grupo, modelo e material', data_key: grupo_modelo_material,
+      $$hashKey: 'object:6455'}
+    - {id: TKGQIB, title: Marca, data_key: marca, $$hashKey: 'object:6495'}
+    - {id: GEBXOK, title: Referência, data_key: referencia, $$hashKey: 'object:6497'}
+    - {id: TMXWIE, title: Complemento, data_key: complemento, $$hashKey: 'object:6499'}
+    auto_header: true
+    tooltip: ''
+    border: ''
+    foreground: ''
+    rows_per_page: 20
+    visible: true
+    wrap_on: never
+    show_page_controls: true
+    spacing_above: small
+    spacing_below: small
+    background: ''
+  name: data_grid_produtos
+  layout_properties: {grid_position: 'TIAKIO,LUNUYY'}
+  components:
+  - type: RepeatingPanel
+    properties: {spacing_above: none, spacing_below: none, item_template: Produtos.ListForm.RowTemplate1}
+    name: repeating_panel_produtos
+    layout_properties: {}
 is_package: true
