@@ -16,12 +16,15 @@ from ...utils.exceptions import NotAuthorisedException, NotLoggedInException, No
 class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
+        self.btn_gerar_arquivo_master.tag.tipo = 'master'
+        self.btn_gerar_arquivo_filhos.tag.tipo = 'filhos'
 
     def btn_gerar_arquivo_click(self, **event_args):
+        print(event_args['sender'].tag)
         try:
-            pedido = anvil.server.call('get_pedido', codigo_pedido=int(self.inp_codigo_pedido.text))
-            result = anvil.server.call("export_to_excel", data=0, columns=0)
+            result = anvil.server.call('get_pedido', 
+                                       codigo_pedido=int(self.inp_codigo_pedido.text), 
+                                       tipo=event_args['sender'].tag.tipo)
             anvil.media.download(result)
         except NotFoundException:
-            self.rich_text_1.content = ''
             Notification('Pedido não encontrado', style="warning").show()

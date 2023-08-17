@@ -96,7 +96,7 @@ class TagoneProdutosClient(TagoneClient):
         url = f'{self.BASE_URL}/Pedido'
         url += '?$expand=Pessoa($select=NomePessoa,CpfCnpj)'
         url += ',Comprador($select=NomePessoa)'
-        qry_pedido_produto = 'PedidoProduto($select=Quantidade,ValorVenda;$expand=Produto($select=CodigoProduto,NomeCompleto,ReferenciaFabricante),PedidoProdutoEstoque($select=Quantidade;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho),ProdutoCor($select=NomeProdutoCor))))'
+        qry_pedido_produto = 'PedidoProduto($select=Quantidade,ValorVenda;$expand=Produto($select=CodigoProduto,NomeCompleto,ReferenciaFabricante),PedidoProdutoEstoque($select=CodigoProdutoEstoque,Quantidade;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho),ProdutoCor($select=NomeProdutoCor))))'
         url += f',{qry_pedido_produto}'
         url += f',PedidoFilhos($select=CodigoPedido,CodigoEmpresa;$expand=Empresa($select=Pessoa;$expand=Pessoa($select=NomePessoa,CpfCnpj)),{qry_pedido_produto})'
         url += '&$select=CodigoPedido,DataPedido,NumeroPedido,DataPrevisao'
@@ -106,6 +106,6 @@ class TagoneProdutosClient(TagoneClient):
         pedidos = resp.json()['value']
         if not len(pedidos):
             raise NotFoundException()
-        return pedidos
+        return pedidos[0]
         
         

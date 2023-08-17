@@ -50,7 +50,3 @@ def get_produtos_modelos_materiais(codigo_grupo: int, force_reload: bool = False
         'materiais': materiais,
     }
 
-@anvil.server.callable
-def get_pedido(codigo_pedido: int):
-    client = TagoneProdutosClient()
-    return client.get_pedido(codigo_pedido)
