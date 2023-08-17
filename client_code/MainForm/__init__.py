@@ -17,6 +17,7 @@ from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from ..Produtos.ListForm import ListForm as ProdutoListForm
 from .LoginDialog import LoginDialog
 from ..utils import consts
+from ..utils.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
 
 @routing.main_router
 class MainForm(MainFormTemplate):
@@ -57,7 +58,7 @@ class MainForm(MainFormTemplate):
             )
     
             if choice == "login":
-                try:    
+                try:
                     result = anvil.server.call(
                         "do_login_with_tagone", 
                         username=d.username_box.text, 
@@ -68,11 +69,15 @@ class MainForm(MainFormTemplate):
                     d.password_box.text = ""
                     d.close_alert()
                     return
-                except Exception as e:
+                except (AuthenticationFailed, NotLoggedInException) as e:
+                    d.login_err_lbl.text = str(e.args[0])
+                    d.login_err_lbl.visible = True
+                except ApiException as e:
                     print(e.__class__.__name__, e.args[0])
                     print(type(e))
                     d.login_err_lbl.text = str(e.args[0])
                     d.login_err_lbl.visible = True
+                
 
 
 routing.logger.debug = True  # Toggle this setting for logging print statements

@@ -8,7 +8,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
-from ...utils.auth import NotAuthorisedException, NotLoggedInException
+from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 
 

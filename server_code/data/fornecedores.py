@@ -6,8 +6,8 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
-from .utils.auth import NotAuthorisedException, NotLoggedInException, check_user_authorisation
-from .utils.exceptions import NotFoundException
+from ..utils.auth import check_user_authorisation
+from ..utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 
 
 @anvil.server.callable

@@ -17,6 +17,7 @@ class HomeForm(HomeFormTemplate):
         self.user = anvil.users.get_user()
         self.init_components(**properties)
         self.btn_fornecedor.tag.url_hash = consts.fornecedor_list
+        self.btn_produtos.tag.url_hash = consts.produto_list
 
     def nav_button_click(self, **event_args):
         url_hash = event_args["sender"].tag.url_hash

@@ -16,3 +16,5 @@ produto_list = 'produto/list'
 produto_edit = 'produto/edit'
 produto = 'Produto'
 produto_plural = 'Produtos'
+
+cache_expiration_minutes = 20

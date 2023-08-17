@@ -13,8 +13,14 @@ components:
     col_widths: {}
     grid_position: ZTNNFN,CANIWS
   event_bindings: {click: nav_button_click}
-- type: Label
-  properties: {}
-  name: label_1
-  layout_properties: {grid_position: 'OMZPQI,MBAHLY'}
+- type: Button
+  properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+    foreground: '', visible: true, text: Produtos, font_size: null, font: '', spacing_above: small,
+    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+    underline: false, icon: ''}
+  name: btn_produtos
+  layout_properties:
+    col_widths: {}
+    grid_position: XWMLJI,NQFEGN
+  event_bindings: {click: nav_button_click}
 is_package: true

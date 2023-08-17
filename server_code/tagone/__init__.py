@@ -4,25 +4,9 @@ import os
 import requests
 from ..utils import check_email
 from ..utils import auth
+from ..utils.exceptions import AuthenticationFailed, NotLoggedInException, ApiException
 
 DEBUG = False
-
-
-class AuthenticationFailed(Exception):
-    pass
-
-
-class NotFoundException(Exception):
-    pass
-
-
-class InvalidCpfException(Exception):
-    pass
-
-
-class ApiException(Exception):
-    pass
-
 
 class TagoneClient:
     BASE_URL = anvil.secrets.get_secret("TAGONE_BASE_URL")
@@ -60,14 +44,13 @@ class TagoneClient:
         if DEBUG:
             print("url:", url)
         resp = self.session.get(url)
-        if resp.status_code != 200:
-            # try:
-            #     self.cookie = (
-            #         resp.headers["Set-Cookie"].split("TagOneCookie=")[1].split(";")[0]
-            #     )
-            # except Exception as e:
+        if resp.status_code == 400:
             print("auth failed, status_code:", resp.status_code)
             raise AuthenticationFailed(f"Usuário ou senha inválidos!")
+        if resp.status_code != 200:
+            print("auth failed, status_code:", resp.status_code)
+            print(resp.text)
+            raise ApiException("Erro desconhecido ao autenticar no TagOne")
 
         return self.get_user_data()
 
@@ -83,13 +66,14 @@ class TagoneClient:
             "email": "Email",
             "codigo_perfil": "Perfil",
         }
-        try:
-            resp = self.session.get(url)
-            if resp.status_code != 200:
-                raise Exception("Erro")
-        except:
+        resp = self.session.get(url)
+        if resp.status_code == 401:
             self.set_cookie(None)
-            raise AuthenticationFailed("Erro ao autenticar no TagOne")
+            raise NotLoggedInException("Autorização negada, faça login no TagOne")
+        if resp.status_code != 200:
+            print("auth failed, status_code:", resp.status_code)
+            print(resp.text)
+            raise ApiException("Erro desconhecido ao consultar no TagOne")
 
         logged_claims = resp.json()
 
