@@ -18,7 +18,7 @@ schemas = {}
 schemas[consts.contato] = z.typed_dict({
     "nome": z.string().optional(),
     "telefone": z.string().optional(),
-    "email": z.string().optional(),
+    "email": z.string().email().or_(z.literal('')).optional(),
     "obs": z.string().optional(),
 })
 

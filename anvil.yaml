@@ -16,7 +16,7 @@ services:
 - source: /runtime/services/anvil/secrets.yml
   client_config: {}
   server_config: {}
-startup: {type: form, module: Produtos.Form1}
+startup: {type: form, module: MainForm}
 package_name: Compras_MV___M3
 allow_embedding: false
 name: Compras MV - M3
