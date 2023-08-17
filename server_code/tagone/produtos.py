@@ -86,7 +86,9 @@ class TagoneProdutosClient(TagoneClient):
         url += '&$orderby=CodigoProduto desc'
         url += '&$top=100'
         url += f'&$filter=Situacao eq true{filters}'
+        print(url)
         resp = self.session.get(url)
+        print(resp)
         return resp.json()['value']
 
     def get_pedido(self, codigo_pedido):

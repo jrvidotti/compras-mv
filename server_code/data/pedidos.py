@@ -12,7 +12,7 @@ import pandas as pd
 import itertools
 from ..tagone.produtos import TagoneProdutosClient
 from ..utils.exceptions import NotFoundException
-
+from ..utils import auth
 
 # reduce complexity of pedido_produto
 def fit_pedido_produto(pedido_produto: dict) -> dict:
@@ -43,7 +43,7 @@ def fit_pedido(pedido: dict) -> dict:
     return {
         "CodigoPedido": pedido["CodigoPedido"],
         "DataPedido": pedido["DataPedido"],
-        "NroPedidoFornecedor": pedido["NumeroPedido"],
+        "PedidoFornecedor": pedido["NumeroPedido"],
         "DataPrevisao": pedido["DataPrevisao"],
         "Fornecedor_Nome": pedido["Pessoa"]["NomePessoa"],
         "Fornecedor_Cnpj": pedido["Pessoa"]["CpfCnpj"],
@@ -74,21 +74,20 @@ def flat_pedido_master(pedido):
         [
             {
                 "CodigoPedido": pedido["CodigoPedido"],
-                "DataPedido": pedido["DataPedido"],
-                "NroPedidoFornecedor": pedido["NroPedidoFornecedor"],
-                "DataPrevisao": pedido["DataPrevisao"],
+                "PedidoFornecedor": pedido["PedidoFornecedor"],
+                "DataPedido": str(pedido["DataPedido"])[:10],
+                "DataPrevisao": str(pedido["DataPrevisao"])[:10],
                 "Fornecedor_Nome": pedido["Fornecedor_Nome"],
                 "Fornecedor_Cnpj": pedido["Fornecedor_Cnpj"],
-                "Comprador_Nome": pedido["Comprador_Nome"],
+                "CodPed": f'{str(pedido["DataPrevisao"])[2:7].replace("-","")}/{pedido["CodigoPedido"]}',
                 "Produto_Codigo": ped_prod["Produto_Codigo"],
                 "Produto_Nome": ped_prod["Produto_Nome"],
                 "Produto_Referencia": ped_prod["Produto_Referencia"],
-                "Produto_Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
-                "Produto_Sku_Tamanho": ped_prod_est["Tamanho"],
-                "Produto_Sku_Cor": ped_prod_est["Cor"],
-                "Produto_Sku_Qtde": ped_prod_est["Qtde"],
-                "Produto_Qtde": ped_prod["Qtde"],
                 "Produto_Preco": ped_prod["Preco"],
+                "Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
+                "Sku_Tamanho": ped_prod_est["Tamanho"],
+                "Sku_Cor": ped_prod_est["Cor"],
+                "Sku_Qtde": ped_prod_est["Qtde"],
             }
             for ped_prod_est in ped_prod["PedidoProdutoEstoque"]
         ]
@@ -103,36 +102,36 @@ def flat_pedido_filhos(pedido):
             [
                 {
                     "CodigoPedido": pedido["CodigoPedido"],
-                    "DataPedido": pedido["DataPedido"],
-                    "NroPedidoFornecedor": pedido["NroPedidoFornecedor"],
-                    "DataPrevisao": pedido["DataPrevisao"],
-                    "Fornecedor_Nome": pedido["Fornecedor_Nome"],
-                    "Fornecedor_Cnpj": pedido["Fornecedor_Cnpj"],
-                    "Comprador_Nome": pedido["Comprador_Nome"],
                     "CodigoPedidoFilho": ped_filho["Codigo"],
+                    "PedidoFornecedor": pedido["PedidoFornecedor"],
                     "Empresa_Codigo": ped_filho["Empresa_Codigo"],
                     "Empresa_Nome": ped_filho["Empresa_Nome"],
                     "Empresa_Cnpj": ped_filho["Empresa_Cnpj"],
+                    "DataPedido": str(pedido["DataPedido"])[:10],
+                    "DataPrevisao": str(pedido["DataPrevisao"])[:10],
+                    "Fornecedor_Nome": pedido["Fornecedor_Nome"],
+                    "Fornecedor_Cnpj": pedido["Fornecedor_Cnpj"],
+                    "CodPed": f'{str(pedido["DataPrevisao"])[2:7].replace("-","")}/{pedido["CodigoPedido"]}',
                     "Produto_Codigo": ped_prod["Produto_Codigo"],
                     "Produto_Nome": ped_prod["Produto_Nome"],
                     "Produto_Referencia": ped_prod["Produto_Referencia"],
-                    "Produto_Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
-                    "Produto_Sku_Tamanho": ped_prod_est["Tamanho"],
-                    "Produto_Sku_Cor": ped_prod_est["Cor"],
-                    "Produto_Sku_Qtde": ped_prod_est["Qtde"],
-                    "Produto_Qtde": ped_prod["Qtde"],
                     "Produto_Preco": ped_prod["Preco"],
+                    "Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
+                    "Sku_Tamanho": ped_prod_est["Tamanho"],
+                    "Sku_Cor": ped_prod_est["Cor"],
+                    "Sku_Qtde": ped_prod_est["Qtde"],
                 }
                 for ped_prod_est in ped_prod["PedidoProdutoEstoque"]
             ]
-            for ped_prod in pedido["PedidoProdutos"]
+            for ped_prod in ped_filho["PedidoProdutos"]
         ]
         for ped_filho in pedido["PedidoFilhos"]
     ])))
 
 
 @anvil.server.callable
-def get_pedido(codigo_pedido: int, tipo: str):
+def get_pedido_arquivo(codigo_pedido: int, tipo: str):
+    auth.check_user_authorisation('pedidos.read')
     if tipo != 'master' and tipo != 'filhos':
         raise Exception('Tipo deve ser master ou filhos')
     client = TagoneProdutosClient()
@@ -140,13 +139,15 @@ def get_pedido(codigo_pedido: int, tipo: str):
     pedido_fitted = fit_pedido(pedido_raw)
     if tipo == 'filhos':
         pedido_flatened = flat_pedido_filhos(pedido_fitted)
+        sort_by = ['CodigoPedido', 'Empresa_Codigo', 'Sku_CodigoBarra']
     else: 
         pedido_flatened = flat_pedido_master(pedido_fitted)
-    df = pd.DataFrame(pedido_flatened, columns=pedido_flatened[0].keys())
+        sort_by = ['CodigoPedido', 'Sku_CodigoBarra']
+    df = pd.DataFrame(pedido_flatened, columns=pedido_flatened[0].keys()).sort_values(by=sort_by)
     content = io.BytesIO()
     df.to_excel(content, index=False)
     content.seek(0, 0)
     return anvil.BlobMedia(content=content.read(), 
                            content_type="application/vnd.ms-excel", 
-                           name=f"pedido-{codigo_pedido}-{tipo}")
+                           name=f"pedido-{codigo_pedido}-{tipo}.xlsx")
     

@@ -12,13 +12,13 @@ from ..utils.exceptions import NotFoundException, NotAuthorisedException, NotLog
 
 @anvil.server.callable
 def get_client_fornecedores():
-    check_user_authorisation()
+    check_user_authorisation('fornecedores.read')
     return app_tables.fornecedores.client_readable()
 
 
 @anvil.server.callable
 def get_fornecedor_by_id(id):
-    check_user_authorisation()
+    check_user_authorisation('fornecedores.read')
     item = app_tables.fornecedores.get_by_id(id)
     if not item:
         raise NotFoundException()
@@ -27,7 +27,7 @@ def get_fornecedor_by_id(id):
 
 @anvil.server.callable
 def upsert_fornecedor(item, id):
-    check_user_authorisation()
+    check_user_authorisation('fornecedores.upsert')
     if id:
         row = app_tables.fornecedores.get_by_id(id)
         if not row:

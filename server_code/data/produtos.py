@@ -10,9 +10,12 @@ from datetime import datetime, timedelta
 from ..data import cached_query, delete_expired_cache
 from ..tagone.produtos import TagoneProdutosClient
 from ..utils.exceptions import NotFoundException
+from ..utils import auth
+
 
 @anvil.server.callable
 def get_produtos_atributos(force_reload: bool = False):
+    auth.check_user_authorisation('produtos.read')
     client = TagoneProdutosClient()
     print(f'now: {datetime.now()}')
     delete_expired_cache()
@@ -27,6 +30,7 @@ def get_produtos_atributos(force_reload: bool = False):
 
 @anvil.server.callable
 def get_produtos_modelos_materiais(codigo_grupo: int, force_reload: bool = False):
+    auth.check_user_authorisation('produtos.read')
     client = TagoneProdutosClient()
     cache_prefix = 'produtos'
     atributo = 'grupos'
@@ -50,3 +54,21 @@ def get_produtos_modelos_materiais(codigo_grupo: int, force_reload: bool = False
         'materiais': materiais,
     }
 
+@anvil.server.callable
+def get_produtos(filters: dict):
+    auth.check_user_authorisation('produtos.read')
+    client = TagoneProdutosClient()
+    filterStr = ''
+    lists = ['CodigoDepartamento', 'CodigoClassificacao', 'CodigoGrupo', 'CodigoModelo', 'CodigoMaterial', 'CodigoMarca']
+    for key in [k for k in filters.keys() if k in lists]:
+        if len(filters[key]) > 0:
+            filterStr += f' and {key} in ({','.join(filters[key])})'
+    if 'RefComplemento' in filters and filters['RefComplemento']:
+        filterStr += f" and (contains(ReferenciaFabricante,'{filters['RefComplemento']}')"
+        filterStr += f" or Referencias/any(ref: contains(ref/ReferenciaProduto,'{filters['RefComplemento']}'))"
+        filterStr += f" or (contains(Complemento,'{filters['RefComplemento']}')))"
+    if 'MaxDiasProduto' in filters and filters['MaxDiasProduto']:
+        max_data = str(datetime.now() - timedelta(days = int(filters['MaxDiasProduto'])))[:10]
+        filterStr += f" and (DataCriacao ge {max_data} or ProdutoCompra/DataUltimaCompra ge {max_data})"
+    return client.get_produtos(filters=filterStr)
+    

@@ -10,7 +10,7 @@ from anvil.tables import app_tables
 from anvil_extras import routing
 from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
-
+from datetime import datetime, timedelta
 
 @routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}")
 class ListForm(ListFormTemplate):
@@ -19,6 +19,7 @@ class ListForm(ListFormTemplate):
             "departamentos": []
         }
         self.data = anvil.server.call('get_produtos_atributos')
+        self.show_filters = True
         self.init_components(**properties)
 
     def form_show(self, **event_args):
@@ -53,20 +54,15 @@ class ListForm(ListFormTemplate):
             'CodigoModelo': self.multiselect_modelos.selected, 
             'CodigoMaterial': self.multiselect_materiais.selected, 
             'CodigoMarca': self.multiselect_marcas.selected, 
+            'RefComplemento': self.inp_ref_complemento.text.strip(),
+            'MaxDiasProduto': self.select_max_dias_produto.selected_value,            
         }
-        # storeValue('filtersConsultaProduto', filters)
-        filterStr = ''
-        for key in filters.keys():
-            if len(filters[key]) > 0:
-                filterStr += f' and {key} in (${filters["key"]})'
-        search_text = self.inp_ref_complemento.text.strip()
-        if search_text:
-        	filterStr += f" and (contains(ReferenciaFabricante,'{search_text}') "
-        	filterStr += f"or Referencias/any(ref: contains(ref/ReferenciaProduto,'{search_text}')) "
-        	filterStr += f"or (contains(Complemento,'{search_text}')))"
-        # if (filters.MaxDiasProduto) {
-        # 	let maxData = moment().add(-filters.MaxDiasProduto, 'days').toISOString().split('T')[0]
-        # 	filterStr += " and (DataCriacao ge ${maxData} or ProdutoCompra/DataUltimaCompra ge ${maxData})"
-        # }
-        # return listProduto.run({filters: filterStr})
+        # store filters for user
+        produtos = anvil.server.call('get_produtos', filters=filters)
+        print(produtos)
+
+    def btn_show_filters_click(self, **event_args):
+        self.show_filters = not self.show_filters
+        self.card_filters.visible = self.show_filters
+
 

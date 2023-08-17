@@ -20,11 +20,11 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
         self.btn_gerar_arquivo_filhos.tag.tipo = 'filhos'
 
     def btn_gerar_arquivo_click(self, **event_args):
-        print(event_args['sender'].tag)
         try:
-            result = anvil.server.call('get_pedido', 
+            result = anvil.server.call('get_pedido_arquivo', 
                                        codigo_pedido=int(self.inp_codigo_pedido.text), 
                                        tipo=event_args['sender'].tag.tipo)
             anvil.media.download(result)
         except NotFoundException:
             Notification('Pedido não encontrado', style="warning").show()
+
