@@ -12,7 +12,7 @@ from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from datetime import datetime, timedelta
 
-@routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}")
+@routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.items = {
@@ -45,7 +45,31 @@ class ListForm(ListFormTemplate):
             self.multiselect_materiais.items = []
             self.multiselect_modelos.selected = []
             self.multiselect_materiais.selected = []
-
+    
+    def remap_produto(self, produto):
+        grupo_modelo_material = produto["Grupo"]["NomeGrupo"]
+        if produto["Modelo"]:
+            grupo_modelo_material += " " + produto["Modelo"]["NomeModelo"]
+        if produto["Material"]:
+            grupo_modelo_material += " " + produto["Material"]["NomeMaterial"]
+        refs = produto["ReferenciaFabricante"]
+        if produto["Referencias"] and len(produto["Referencias"]):
+            for ref in produto["Referencias"]:
+                refs += " " + ref["ReferenciaProduto"]
+        anexo_padrao = [a for a in produto["Anexo"] if a["Padrao"]]
+        imagem = anexo_padrao[0]["Thumb"] if len(anexo_padrao) else None
+        return {
+            "CodigoProduto": produto["CodigoProduto"],
+            "Departamento": produto["Departamento"]["NomeDepartamento"],
+            "Classificacao": produto["Classificacao"]["NomeClassificacao"],
+            "GrupoModeloMaterial": grupo_modelo_material,
+            "Marca": produto["Marca"]["NomeMarca"],
+            "Referencias": refs,
+            "Complemento": produto["Complemento"],
+            "Imagem": imagem,
+            "ProdutoCompleto": produto
+        }
+    
     def btn_search_click(self, **event_args):
         self.show_filters = False
         self.card_filters.visible = False
@@ -61,9 +85,8 @@ class ListForm(ListFormTemplate):
         }
         # store filters for user
         produtos = anvil.server.call('get_produtos', filters=filters)
-        # self.repeating_panel_produtos.items = produtos
-        
-        print(produtos)
+        self.repeating_panel_produtos.items = list(map(self.remap_produto, produtos))
+        print(self.repeating_panel_produtos.items)
 
     def btn_show_filters_click(self, **event_args):
         self.show_filters = not self.show_filters

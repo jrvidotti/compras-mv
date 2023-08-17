@@ -1,3 +1,11 @@
 container: {type: DataRowPanel}
-components: []
+components:
+- type: Image
+  properties: {role: null, vertical_align: center, height: '80', tooltip: '', border: '',
+    foreground: '', visible: true, display_mode: shrink_to_fit, spacing_above: small,
+    source: '', spacing_below: small, background: '', horizontal_align: center}
+  name: image_1
+  layout_properties: {column: PMOMGS}
+  data_bindings:
+  - {property: source, code: 'self.item[''Imagem'']'}
 is_package: true
