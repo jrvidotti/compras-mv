@@ -17,4 +17,4 @@ produto_edit = 'produto/edit'
 produto = 'Produto'
 produto_plural = 'Produtos'
 
-cache_expiration_minutes = 20
+cache_expiration_minutes = 60 * 24 # 1 day
