@@ -78,6 +78,17 @@ components:
       col_widths: {}
       grid_position: EAFPYZ,AYBYRL
     event_bindings: {click: nav_link_click}
+  - type: Link
+    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Arquivo de pedido, font_size: null, wrap_on: mobile, font: '',
+      col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '',
+      spacing_below: small, italic: false, background: '', bold: false, underline: false,
+      icon: 'fa:file'}
+    name: link_arquivo_pedido
+    layout_properties:
+      col_widths: {}
+      grid_position: LBWQMY,MMHMKJ
+    event_bindings: {click: nav_link_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Atualizar, font_size: null, font: '', spacing_above: small,

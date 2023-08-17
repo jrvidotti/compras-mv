@@ -8,13 +8,13 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
-from anvil_extras import routing
 
 from .HomeForm import HomeForm
 from .ErrorForm import ErrorForm
 from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from ..Produtos.ListForm import ListForm as ProdutoListForm
+from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
 from ..utils import consts
 from ..utils.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
@@ -31,6 +31,7 @@ class MainForm(MainFormTemplate):
         self.link_home.tag.url_hash = consts.home_page
         self.link_fornecedores.tag.url_hash = consts.fornecedor_list
         self.link_produtos.tag.url_hash = consts.produto_list
+        self.link_arquivo_pedido.tag.url_hash = consts.pedido_arquivo_form
 
     def form_show(self, **event_args):
         pass

@@ -18,6 +18,7 @@ class HomeForm(HomeFormTemplate):
         self.init_components(**properties)
         self.btn_fornecedor.tag.url_hash = consts.fornecedor_list
         self.btn_produtos.tag.url_hash = consts.produto_list
+        self.btn_arquivo_pedido.tag.url_hash = consts.pedido_arquivo_form
 
     def nav_button_click(self, **event_args):
         url_hash = event_args["sender"].tag.url_hash

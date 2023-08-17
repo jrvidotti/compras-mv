@@ -17,4 +17,6 @@ produto_edit = 'produto/edit'
 produto = 'Produto'
 produto_plural = 'Produtos'
 
+pedido_arquivo_form = 'pedido/arquivo'
+
 cache_expiration_minutes = 60 * 24 # 1 day
