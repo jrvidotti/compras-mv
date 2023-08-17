@@ -27,9 +27,25 @@ class ListForm(ListFormTemplate):
         self.multiselect_marcas.items = [(i['NomeMarca'], i['CodigoMarca']) for i in self.data['marcas']]
         self.multiselect_grupos.items = [(i['NomeGrupo'], i['CodigoGrupo']) for i in self.data['grupos']]
 
-    def multiselect_marcas_change(self, **event_args):
-        pass
-        # anvil.server.call('get_produtos_atributos')
+    def multiselect_grupos_change(self, **event_args):
+        codigos = self.multiselect_grupos.selected
+        print(codigos)
+        if len(codigos) == 1:
+            self.data2 = anvil.server.call('get_produtos_modelos_materiais', codigo_grupo=codigos[0])
+            modelos = [(i['NomeModelo'], i['CodigoModelo']) for i in self.data2['modelos']]
+            materiais = [(i['NomeMaterial'], i['CodigoMaterial']) for i in self.data2['materiais']]
+            self.multiselect_modelos.enabled = True
+            self.multiselect_materiais.enabled = True
+            self.multiselect_modelos.items = modelos # [('<EM BRANCO>', None), *modelos]
+            self.multiselect_materiais.items = materiais #[('<EM BRANCO>', None), *materiais]
+        else:
+            self.multiselect_modelos.enabled = False
+            self.multiselect_materiais.enabled = False
+            self.multiselect_modelos.items = []
+            self.multiselect_materiais.items = []
+            self.multiselect_modelos.selected = []
+            self.multiselect_materiais.selected = []
+
 
 
 

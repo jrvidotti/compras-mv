@@ -31,15 +31,22 @@ def get_produtos_modelos_materiais(codigo_grupo: int, force_reload: bool = False
     cache_prefix = 'produtos'
     atributo = 'grupos'
     data = cached_query(client, atributo, cache_prefix, force_reload)
-    grupo = [i for i in data if data['CodigoGrupo'] == codigo_grupo]
+    grupo = [i for i in data if i['CodigoGrupo'] == codigo_grupo]
     if not len(grupo):
         raise NotFoundException()
-    modelos = grupo[0]['ModeloGrupo']
-    
-    data = [{
-        'CodigoGrupo': i['CodigoGrupo'],
-        'NomeGrupo': i['NomeGrupo'],
-    } for i in data]
-    return data  
-    
+
+    modelos = [{
+        'CodigoModelo': i['Modelo']['CodigoModelo'],
+        'NomeModelo': i['Modelo']['NomeModelo'],
+    } for i in grupo[0]['ModeloGrupo'] if i['Modelo']['Situacao']]
+
+    materiais = [{
+        'CodigoMaterial': i['Material']['CodigoMaterial'],
+        'NomeMaterial': i['Material']['NomeMaterial'],
+    } for i in grupo[0]['MaterialGrupo'] if i['Material']['Situacao']]
+
+    return {
+        'modelos': modelos,
+        'materiais': materiais,
+    }
 
