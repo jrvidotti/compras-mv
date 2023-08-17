@@ -54,23 +54,19 @@ class ListForm(ListFormTemplate):
             'CodigoMaterial': self.multiselect_materiais.selected, 
             'CodigoMarca': self.multiselect_marcas.selected, 
         }
-		# storeValue('filtersConsultaProduto', filters)
-		filterStr = ''
-		# if len(self.multiselect_departamentos.selected) > 0:
-        # filterStr += f' and CodigoDepartamento eq ${filters.CodigoDepartamento}'
-		# if (filters.CodigoClassificacao) filterStr += " and CodigoClassificacao eq ${filters.CodigoClassificacao}"
-		# if (filters.CodigoGrupo) filterStr += " and CodigoGrupo eq ${filters.CodigoGrupo}"
-		# if (filters.CodigoModelo) filterStr += " and CodigoModelo eq ${filters.CodigoModelo}"
-		# if (filters.CodigoMaterial) filterStr += " and CodigoMaterial eq ${filters.CodigoMaterial}"
-		# if (filters.CodigoMarca) filterStr += " and CodigoMarca eq ${filters.CodigoMarca}"
-		# if (filters.ReferenciaComplemento) {
-		# 	filterStr += " and (contains(ReferenciaFabricante,'${filters.ReferenciaComplemento}') "
-		# 	filterStr += "or Referencias/any(ref: contains(ref/ReferenciaProduto,'${filters.ReferenciaComplemento}')) "
-		# 	filterStr += "or (contains(Complemento,'${filters.ReferenciaComplemento}')))"
-		# }
-		# if (filters.MaxDiasProduto) {
-		# 	let maxData = moment().add(-filters.MaxDiasProduto, 'days').toISOString().split('T')[0]
-		# 	filterStr += " and (DataCriacao ge ${maxData} or ProdutoCompra/DataUltimaCompra ge ${maxData})"
-		# }
-		# return listProduto.run({filters: filterStr})
+        # storeValue('filtersConsultaProduto', filters)
+        filterStr = ''
+        for key in filters.keys():
+            if len(filters[key]) > 0:
+                filterStr += f' and {key} in (${filters["key"]})'
+        search_text = self.inp_ref_complemento.text.strip()
+        if search_text:
+        	filterStr += f" and (contains(ReferenciaFabricante,'{search_text}') "
+        	filterStr += f"or Referencias/any(ref: contains(ref/ReferenciaProduto,'{search_text}')) "
+        	filterStr += f"or (contains(Complemento,'{search_text}')))"
+        # if (filters.MaxDiasProduto) {
+        # 	let maxData = moment().add(-filters.MaxDiasProduto, 'days').toISOString().split('T')[0]
+        # 	filterStr += " and (DataCriacao ge ${maxData} or ProdutoCompra/DataUltimaCompra ge ${maxData})"
+        # }
+        # return listProduto.run({filters: filterStr})
 
