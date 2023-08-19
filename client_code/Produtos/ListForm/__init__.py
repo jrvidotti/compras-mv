@@ -19,10 +19,26 @@ class ListForm(ListFormTemplate):
             "departamentos": []
         }
         self.data = anvil.server.call('get_produtos_atributos')
-        user_prefs = anvil.server.call('get_user_prefs')
         self.show_filters = True
         self.init_components(**properties)
 
+    def get_filters(self):
+        user_prefs = anvil.server.call('get_user_prefs')
+        key = consts.produto_list + "_filters"
+        self.filters = user_prefs.get(Key=key)
+        if not self.filters:
+            user_prefs.add_row(Key=key, Value={
+                'CodigoDepartamento': None, 
+                'CodigoClassificacao': None, 
+                'CodigoGrupo': None, 
+                'CodigoModelo': None, 
+                'CodigoMaterial': None, 
+                'CodigoMarca': None, 
+                'RefComplemento': '',
+                'MaxDiasProduto': None,
+            })
+        
+    
     def form_show(self, **event_args):
         self.multiselect_departamentos.items = [(i['NomeDepartamento'], i['CodigoDepartamento']) for i in self.data['departamentos']]
         self.multiselect_classificacoes.items = [(i['NomeClassificacao'], i['CodigoClassificacao']) for i in self.data['classificacoes']]
