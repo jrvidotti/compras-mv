@@ -12,6 +12,7 @@ from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from datetime import datetime, timedelta
 
+
 @routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
