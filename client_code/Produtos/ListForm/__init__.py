@@ -19,6 +19,7 @@ class ListForm(ListFormTemplate):
             "departamentos": []
         }
         self.data = anvil.server.call('get_produtos_atributos')
+        user_prefs = anvil.server.call('get_user_prefs')
         self.show_filters = True
         self.init_components(**properties)
 
@@ -60,12 +61,10 @@ class ListForm(ListFormTemplate):
         imagem = anexo_padrao[0]["Thumb"] if len(anexo_padrao) else None
         return {
             "CodigoProduto": produto["CodigoProduto"],
-            "Departamento": produto["Departamento"]["NomeDepartamento"],
-            "Classificacao": produto["Classificacao"]["NomeClassificacao"],
+            "DepartamentoClassificacao": produto["Departamento"]["NomeDepartamento"] + "\n" + produto["Classificacao"]["NomeClassificacao"],
             "GrupoModeloMaterial": grupo_modelo_material,
             "Marca": produto["Marca"]["NomeMarca"],
-            "Referencias": refs,
-            "Complemento": produto["Complemento"],
+            "RefComplemento": refs + "\n" + produto["Complemento"],
             "Imagem": imagem,
             "ProdutoCompleto": produto
         }
