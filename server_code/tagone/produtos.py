@@ -85,10 +85,10 @@ class TagoneProdutosClient(TagoneClient):
         url += ',Anexo($filter=Padrao eq true)'
         url += '&$orderby=CodigoProduto desc'
         url += '&$top=100'
-        url += f'&$filter=Situacao eq true{filters}'
+        url += f'&$filter={filters}'
         resp = self.session.get(url)
         return resp.json()['value']
-
+    
     def get_pedido(self, codigo_pedido):
         # path 1, pedido total consolidado: PedidoProduto -> Produto -> ProdutoEstoque
         # path 2, pedido por empresa: PedidoFilhos -> PedidoProduto -> Produto -> ProdutoEstoque

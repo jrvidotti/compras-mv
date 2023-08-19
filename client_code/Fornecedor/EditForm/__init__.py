@@ -8,7 +8,6 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
-from ...utils.nested_dict import NestedDict
 from ..schemas import schemas
 from ..form_configs import form_configs
 from ...utils.form_builder import form_builder
@@ -16,7 +15,7 @@ from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLo
 from ...utils import consts
 
 @routing.route(
-    consts.fornecedor_edit, url_keys=["id", routing.ANY], title="Fornecedor | Compras MV"
+    consts.fornecedor_edit, url_keys=["id", routing.ANY], title=f"{consts.fornecedor} | {consts.app_name}"
 )
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):

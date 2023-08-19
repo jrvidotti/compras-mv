@@ -14,6 +14,7 @@ from .ErrorForm import ErrorForm
 from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from ..Produtos.ListForm import ListForm as ProdutoListForm
+from ..Produtos.EditForm import EditForm as ProdutoEditForm
 from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
 from ..utils import consts

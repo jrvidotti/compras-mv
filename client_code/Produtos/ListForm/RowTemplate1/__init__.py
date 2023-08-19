@@ -7,7 +7,8 @@ import anvil.users
 import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
-from anvil_extras import augment
+from anvil_extras import augment, routing
+from ....utils import consts
 
     
 class RowTemplate1(RowTemplate1Template):
@@ -17,4 +18,4 @@ class RowTemplate1(RowTemplate1Template):
         augment.set_event_handler(self, 'click', self.row_click)
 
     def row_click(self, **event_args):
-        print("row clicked")
+        routing.set_url_hash(f"{consts.produto_edit}?codigo={self.item['CodigoProduto']}", load_from_cache=False)

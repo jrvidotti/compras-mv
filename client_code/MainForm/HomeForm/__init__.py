@@ -27,3 +27,7 @@ class HomeForm(HomeFormTemplate):
     def form_show(self, **event_args):
         pass
 
+    def button_1_click(self, **event_args):
+        routing.set_url_hash('produto/edit?codigo=143434', load_from_cache=False)
+
+
