@@ -13,21 +13,63 @@ from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from ...utils.local_cache import prod_atrib_prefix, get_cache
 
+atributos_produtos = {
+    'departamentos': 'Departamento', 
+    'classificacoes': 'Classificacao', 
+    'marcas': 'Marca', 
+    'tamanho_grupos': 'ProdutoTamanhoGrupo', 
+    'cor_grupos': 'ProdutoCorGrupo', 
+    'grupos': 'Grupo',
+    'modelos': 'Modelo',
+    'materiais': 'Material',
+    'tamanhos': 'Tamanho',
+    'cores': 'Cor',
+}  
+    
+def first_if_list(the_var):
+    if type(the_var) == list and len(the_var):
+        the_var = the_var[0]
+    return the_var
+
+def get_items_produtos_atributos(CodigoGrupo = None, CodigoProdutoTamanhoGrupo = None, CodigoProdutoCorGrupo = None, **filters):
+    CodigoGrupo = first_if_list(CodigoGrupo)
+    CodigoProdutoTamanhoGrupo = first_if_list(CodigoProdutoTamanhoGrupo)
+    CodigoProdutoCorGrupo = first_if_list(CodigoProdutoCorGrupo)
+
+    # 1st step: gather raw data
+    atributos = ['departamentos', 'classificacoes', 'marcas', 'grupos', 'tamanho_grupos', 'cor_grupos']
+    data = {atributo: get_cache(prod_atrib_prefix, atributo) for atributo in atributos}
+    print(data['cor_grupos'])
+    
+    grupo = next(filter(lambda g: g['CodigoGrupo'] == CodigoGrupo, data['grupos']), None)
+    data['modelos'] = [r['Modelo'] for r in grupo['ModeloGrupo']] if grupo else []
+    data['materiais'] = [r['Material'] for r in grupo['MaterialGrupo']] if grupo else []
+
+    tamanho_grupo = next(filter(lambda g: g['CodigoProdutoTamanhoGrupo'] == CodigoProdutoTamanhoGrupo, data['tamanho_grupos']), None)
+    data['tamanhos'] = tamanho_grupo['ProdutoTamanho'] if tamanho_grupo else []
+    
+    cor_grupo = next(filter(lambda g: g['CodigoProdutoCorGrupo'] == CodigoProdutoCorGrupo, data['cor_grupos']), None)
+    data['cores'] = tamanho_grupo['CorGrupo'] if tamanho_grupo else []
+
+    # 2nd step: convert raw data into select items tuples
+    atributos += ['modelos', 'materiais', 'tamanhos', 'cores'] 
+    items = {}
+    for atributo in atributos:
+        items[atributo] = []
+        for i in data[atributo]:
+            nome = atributos_produtos[atributo]
+            item = (i['Nome'+nome], i['Codigo'+nome])
+            items[atributo].append(item)
+    return items
+
 @routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.items = {
             "departamentos": []
         }
-        # self.data = anvil.server.call('get_produtos_atributos')
-        atributos = ['departamentos', 'classificacoes', 'marcas', 'tamanho_grupos', 'grupos']
-        self.data = {atributo: get_cache(prod_atrib_prefix, atributo) for atributo in atributos}
-        self.data['grupos'] = [{
-            'CodigoGrupo': i['CodigoGrupo'],
-            'NomeGrupo': i['NomeGrupo'],
-        } for i in self.data['grupos']]
-        
         self.get_filters()
+        self.data = get_items_produtos_atributos(codigo_grupo=self.filters['Value']['CodigoGrupo'])
         self.show_filters = True
         self.init_components(**properties)
 
@@ -40,45 +82,23 @@ class ListForm(ListFormTemplate):
         return self.filters
         
     def form_show(self, **event_args):
-        self.multiselect_departamentos.items = [(i['NomeDepartamento'], i['CodigoDepartamento']) for i in self.data['departamentos']]
-        self.multiselect_classificacoes.items = [(i['NomeClassificacao'], i['CodigoClassificacao']) for i in self.data['classificacoes']]
-        self.multiselect_marcas.items = [(i['NomeMarca'], i['CodigoMarca']) for i in self.data['marcas']]
-        self.multiselect_grupos.items = [(i['NomeGrupo'], i['CodigoGrupo']) for i in self.data['grupos']]
-
-        self.multiselect_departamentos.selected = self.filters['Value'].get('CodigoDepartamento')
-        self.multiselect_classificacoes.selected = self.filters['Value'].get('CodigoClassificacao')
-        self.multiselect_marcas.selected = self.filters['Value'].get('CodigoMarca')
-        self.multiselect_grupos.selected = self.filters['Value'].get('CodigoGrupo')
-        
-        self.multiselect_grupos_change()
-        if self.multiselect_grupos.selected and len(self.multiselect_grupos.selected):
-            self.multiselect_modelos.selected = self.filters['Value'].get('CodigoModelo')
-            self.multiselect_materiais.selected = self.filters['Value'].get('CodigoMaterial')
-
+        for atributo in ['departamentos', 'classificacoes', 'marcas', 'grupos', 'modelos', 'materiais'] :
+            nome = atributos_produtos[atributo]
+            getattr(self, f'multiselect_{atributo}').items = self.data[atributo]
+            getattr(self, f'multiselect_{atributo}').selected = self.filters['Value'].get('Codigo'+nome)            
         self.inp_ref_complemento.text = self.filters['Value'].get('RefComplemento')
         self.select_max_dias_produto.selected_value = self.filters['Value'].get('MaxDiasProduto')
 
     def multiselect_grupos_change(self, **event_args):
-        codigos = self.multiselect_grupos.selected
-        if len(codigos) == 1:
-            codigo_grupo = codigos[0]
-            grupos = get_cache(prod_atrib_prefix, 'grupos')
-            grupo = [i for i in grupos if i['CodigoGrupo'] == codigo_grupo]
-            modelos = [(i['Modelo']['NomeModelo'], i['Modelo']['CodigoModelo']) 
-                       for i in grupo[0]['ModeloGrupo'] if i['Modelo']['Situacao']]
-            materiais = [(i['Material']['NomeMaterial'], i['Material']['CodigoMaterial'])
-                         for i in grupo[0]['MaterialGrupo'] if i['Material']['Situacao']]
-            self.multiselect_modelos.enabled = True
-            self.multiselect_materiais.enabled = True
-            empty_option = [('--EM BRANCO--', 0)]
-            self.multiselect_modelos.items = empty_option + modelos
-            self.multiselect_materiais.items = empty_option + materiais
-        else:
-            self.multiselect_modelos.enabled = False
-            self.multiselect_materiais.enabled = False
-            self.multiselect_modelos.items = []
-            self.multiselect_materiais.items = []
+        self.data = get_items_produtos_atributos(codigo_grupo=self.multiselect_grupos.selected)
+        empty_option = [('--EM BRANCO--', 0)]
+        self.multiselect_modelos.items = empty_option + self.data['modelos']
+        self.multiselect_materiais.items = empty_option + self.data['materiais']
+        self.multiselect_modelos.enabled = bool(len(self.data['modelos']))
+        self.multiselect_materiais.enabled = bool(len(self.data['materiais']))
+        if not self.multiselect_modelos.enabled:
             self.multiselect_modelos.selected = []
+        if not self.multiselect_materiais.enabled:            
             self.multiselect_materiais.selected = []
     
     def remap_produto(self, produto):

@@ -14,14 +14,14 @@ from anvil_extras import routing
 from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
-        # print(get_cache(prod_atrib_prefix, 'departamentos'))
-        # print(get_cache(prod_atrib_prefix, 'classificacoes'))
 
 @routing.route(consts.produto_edit, url_keys=["codigo", routing.ANY], title=f"{consts.produto} | {consts.app_name}")
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
         self.codigo_produto = self.url_dict["codigo"]
+        # print(get_cache(prod_atrib_prefix, 'departamentos'))
+        # print(get_cache(prod_atrib_prefix, 'classificacoes'))
         self.get_data()
         self.init_components(**properties)
 

@@ -18,7 +18,7 @@ def get_all_produtos_atributos():
     client = TagoneProdutosClient()
     print(f'now: {datetime.now()}')
     cache_prefix = 'produtos'
-    atributos = ['departamentos', 'classificacoes', 'marcas', 'tamanho_grupos', 'grupos']
+    atributos = ['departamentos', 'classificacoes', 'marcas', 'tamanho_grupos', 'cor_grupos', 'grupos']
     data = {atributo: getattr(client, f'get_{atributo}')() for atributo in atributos}
     return data
     
