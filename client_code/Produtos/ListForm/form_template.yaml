@@ -33,7 +33,7 @@ components:
   layout_properties: {grid_position: 'PCMLEE,VAJHXR', full_width_row: true}
   components:
   - type: ColumnPanel
-    properties: {role: outlined-card, col_widths: '{"KKDTEQ":25,"JKOVAA":20,"DDRYLV":15}'}
+    properties: {role: outlined-card, col_widths: '{"KKDTEQ":18,"JKOVAA":14,"DCDABA":9}'}
     name: card_filters
     layout_properties: {grid_position: 'CDIPHF,PQRSXW'}
     components:
@@ -117,14 +117,21 @@ components:
       data_bindings:
       - {property: items, code: "[\n  (\"1 m\xeas\", 30),\n  (\"3 meses\", 90),\n\
           \  (\"6 meses\", 180),\n  (\"1 ano\", 360),\n  (\"2 anos\", 720),\n]"}
-    - type: Button
-      properties: {role: filled-button, align: right, tooltip: '', border: '', enabled: true,
-        foreground: '', visible: true, text: Pesquisar, font_size: null, font: '',
-        spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-        background: '', bold: false, underline: false, icon: ''}
-      name: btn_search
-      layout_properties: {grid_position: 'EKLMSR,DDRYLV'}
-      event_bindings: {click: btn_search_click}
+    - type: FlowPanel
+      properties: {role: null, spacing: medium, align: right, tooltip: '', border: '',
+        foreground: '', visible: true, spacing_above: small, spacing_below: small,
+        background: ''}
+      name: flow_panel_2
+      layout_properties: {grid_position: 'EKLMSR,DCDABA'}
+      components:
+      - type: Button
+        properties: {role: filled-button, align: right, tooltip: '', border: '', enabled: true,
+          foreground: '', visible: true, text: Pesquisar, font_size: null, font: '',
+          spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+          background: '', bold: false, underline: false, icon: ''}
+        name: btn_search
+        layout_properties: {grid_position: 'EKLMSR,DDRYLV'}
+        event_bindings: {click: btn_search_click}
 - type: DataGrid
   properties:
     role: tonal-data-grid

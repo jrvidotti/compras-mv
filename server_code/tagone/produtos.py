@@ -45,7 +45,7 @@ class TagoneProdutosClient(TagoneClient):
         
     def get_cor_grupos(self):
         url = f'{self.BASE_URL}/ProdutoCorGrupo'
-        url += '?$expand=ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor;$filter=Situacao eq true;$orderby=Ordem asc)'
+        url += '?$expand=ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor;$filter=Situacao eq true)'
         url += '&$filter=Situacao eq true'
         url += '&$select=CodigoProdutoCorGrupo,NomeProdutoCorGrupo'
         resp = self.session.get(url)

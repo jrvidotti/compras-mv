@@ -9,6 +9,7 @@ from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
 from ...utils import consts
+from ...utils.local_cache import refresh_fn
 
 @routing.route('home', title='Compras MV')  #multiple decorators allowed
 @routing.route('', title='Compras MV')
@@ -29,5 +30,11 @@ class HomeForm(HomeFormTemplate):
 
     def button_1_click(self, **event_args):
         routing.set_url_hash('produto/edit?codigo=143434', load_from_cache=False)
+
+    def btn_refresh_cache_click(self, **event_args):
+        # self.btn_refresh_cache
+        for k in refresh_fn.keys():
+            return refresh_fn[k](force=True)
+
 
 
