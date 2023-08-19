@@ -19,6 +19,7 @@ class ListForm(ListFormTemplate):
             "departamentos": []
         }
         self.data = anvil.server.call('get_produtos_atributos')
+        self.get_filters()
         self.show_filters = True
         self.init_components(**properties)
 
@@ -27,16 +28,8 @@ class ListForm(ListFormTemplate):
         key = consts.produto_list + "_filters"
         self.filters = user_prefs.get(Key=key)
         if not self.filters:
-            user_prefs.add_row(Key=key, Value={
-                'CodigoDepartamento': None, 
-                'CodigoClassificacao': None, 
-                'CodigoGrupo': None, 
-                'CodigoModelo': None, 
-                'CodigoMaterial': None, 
-                'CodigoMarca': None, 
-                'RefComplemento': '',
-                'MaxDiasProduto': None,
-            })
+            self.filters = user_prefs.add_row(Key=key, Value={})
+        return self.filters
         
     
     def form_show(self, **event_args):
@@ -44,6 +37,19 @@ class ListForm(ListFormTemplate):
         self.multiselect_classificacoes.items = [(i['NomeClassificacao'], i['CodigoClassificacao']) for i in self.data['classificacoes']]
         self.multiselect_marcas.items = [(i['NomeMarca'], i['CodigoMarca']) for i in self.data['marcas']]
         self.multiselect_grupos.items = [(i['NomeGrupo'], i['CodigoGrupo']) for i in self.data['grupos']]
+
+        self.multiselect_departamentos.selected = self.filters['Value'].get('CodigoDepartamento')
+        self.multiselect_classificacoes.selected = self.filters['Value'].get('CodigoClassificacao')
+        self.multiselect_marcas.selected = self.filters['Value'].get('CodigoMarca')
+        self.multiselect_grupos.selected = self.filters['Value'].get('CodigoGrupo')
+        
+        if self.multiselect_grupos.selected and len(self.multiselect_grupos.selected):
+            self.multiselect_grupos_change()
+            self.multiselect_modelos.selected = self.filters['Value'].get('CodigoModelo')
+            self.multiselect_materiais.selected = self.filters['Value'].get('CodigoMaterial')
+
+        self.inp_ref_complemento.text = self.filters['Value'].get('RefComplemento')
+        self.select_max_dias_produto.selected_value = self.filters['Value'].get('MaxDiasProduto')
 
     def multiselect_grupos_change(self, **event_args):
         codigos = self.multiselect_grupos.selected
@@ -88,7 +94,7 @@ class ListForm(ListFormTemplate):
     def btn_search_click(self, **event_args):
         self.show_filters = False
         self.card_filters.visible = False
-        filters = {
+        self.filters['Value'] = {
             'CodigoDepartamento': self.multiselect_departamentos.selected, 
             'CodigoClassificacao': self.multiselect_classificacoes.selected, 
             'CodigoGrupo': self.multiselect_grupos.selected, 
@@ -99,7 +105,7 @@ class ListForm(ListFormTemplate):
             'MaxDiasProduto': self.select_max_dias_produto.selected_value,            
         }
         # store filters for user
-        produtos = anvil.server.call('get_produtos', filters=filters)
+        produtos = anvil.server.call('get_produtos', filters=self.filters['Value'])
         self.repeating_panel_produtos.items = list(map(self.remap_produto, produtos))
         print(self.repeating_panel_produtos.items)
 

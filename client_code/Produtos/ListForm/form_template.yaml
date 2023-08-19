@@ -129,13 +129,15 @@ components:
   properties:
     role: tonal-data-grid
     columns:
-    - {id: PMOMGS, title: Imagem, data_key: Imagem, $$hashKey: 'object:14872'}
-    - {id: RUCQZS, title: Depto/Classif., data_key: DepartamentoClassificacao, $$hashKey: 'object:6453'}
+    - {id: PMOMGS, title: Imagem, data_key: Imagem, $$hashKey: 'object:14872', expand: true}
+    - {id: RUCQZS, title: Depto/Classif., data_key: DepartamentoClassificacao, $$hashKey: 'object:6453',
+      expand: true}
     - {id: PZZJUW, title: 'Grupo, modelo e material', data_key: GrupoModeloMaterial,
       $$hashKey: 'object:6455', expand: true}
-    - {id: TKGQIB, title: Marca, data_key: Marca, $$hashKey: 'object:6495', expand: false}
+    - {id: TKGQIB, title: Marca, data_key: Marca, $$hashKey: 'object:6495', expand: true}
     - {id: GEBXOK, title: Ref./Complemento, data_key: RefComplemento, $$hashKey: 'object:6497',
       expand: true}
+    - {id: BRNXTR, title: '', data_key: column_1, $$hashKey: 'object:5089', width: '100'}
     auto_header: true
     tooltip: ''
     border: ''
