@@ -48,9 +48,6 @@ def get_produto_by_codigo(codigo_produto: int):
     if not codigo_produto:
         raise NotFoundException()
     client = TagoneProdutosClient()
-    produtos = client.get_produtos(filters=f'CodigoProduto eq {codigo_produto}')
-    if not produtos or len(produtos) != 1:
-        raise NotFoundException()
-    return produtos[0]
+    return client.get_produto_by_codigo(codigo=codigo_produto)
     
     

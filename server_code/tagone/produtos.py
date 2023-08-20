@@ -96,7 +96,18 @@ class TagoneProdutosClient(TagoneClient):
         url += f'&$filter={filters}'
         resp = self.session.get(url)
         return resp.json()['value']
-    
+
+    def get_produto_by_codigo(self, codigo: int):
+        url = f'{self.BASE_URL}/Produto({codigo})'
+        url += '?$expand=ProdutoAtributoProduto($select=AtributoProduto;$filter=Situacao eq true;$expand=AtributoProduto($select=CodigoAtributoProduto,NomeAtributoProduto,CodigoAtributoProdutoTipo,AtributoProdutoTipo;$expand=AtributoProdutoTipo))'
+        url += ',Referencias($select=ReferenciaProduto;$filter=Situacao eq true)'
+        url += ',ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque)'
+        url += ',ProdutoCompra($select=CodigoProduto,ValorCusto,DataUltimaCompra)'
+        url += ',ProdutoPreco($select=ValorVenda,CodigoTabelaPreco,CodigoEmpresa;$filter=(CodigoEmpresa eq null) and (Situacao eq true);$expand=TabelaPreco($select=NomeTabelaPreco,MarkupMinimo,MarkupSugerido))'
+        url += ',Anexo($filter=Padrao eq true)'
+        resp = self.session.get(url)
+        return resp.json()
+        
     def get_pedido(self, codigo_pedido):
         # path 1, pedido total consolidado: PedidoProduto -> Produto -> ProdutoEstoque
         # path 2, pedido por empresa: PedidoFilhos -> PedidoProduto -> Produto -> ProdutoEstoque
