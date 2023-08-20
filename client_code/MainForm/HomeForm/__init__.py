@@ -32,9 +32,9 @@ class HomeForm(HomeFormTemplate):
         routing.set_url_hash('produto/edit?codigo=143434', load_from_cache=False)
 
     def btn_refresh_cache_click(self, **event_args):
-        # self.btn_refresh_cache . 
-        for k in refresh_fn.keys():
-            refresh_fn[k](force=True)
+        return [refresh_fn[k](force=True) 
+                for k in refresh_fn.keys()]
+            
 
 
 

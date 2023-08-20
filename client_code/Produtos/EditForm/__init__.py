@@ -14,6 +14,7 @@ from anvil_extras import routing
 from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
+from ..data import get_items_produtos_atributos, atributos_produtos
 
 @routing.route(consts.produto_edit, url_keys=["codigo", routing.ANY], title=f"{consts.produto} | {consts.app_name}")
 class EditForm(EditFormTemplate):
@@ -37,6 +38,13 @@ class EditForm(EditFormTemplate):
         except NotFoundException as e:
             Notification(str(e), style="warning").show()
             routing.set_url_hash(consts.produto_list)
+
+        # get data for selects
+        self.data = get_items_produtos_atributos(
+            CodigoGrupo = self.item['CodigoGrupo'],
+            CodigoProdutoTamanhoGrupo = self.item['CodigoProdutoTamanhoGrupo'],
+            CodigoProdutoCorGrupo = self.item['CodigoProdutoCorGrupo'],
+        )
 
     def form_show(self, **event_args):
         input = FormInput(**{

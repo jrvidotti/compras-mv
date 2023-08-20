@@ -12,55 +12,8 @@ from datetime import datetime, timedelta
 from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from ...utils.local_cache import prod_atrib_prefix, get_cache
+from ..data import get_items_produtos_atributos, atributos_produtos
 
-atributos_produtos = {
-    'departamentos': 'Departamento', 
-    'classificacoes': 'Classificacao', 
-    'marcas': 'Marca', 
-    'tamanho_grupos': 'ProdutoTamanhoGrupo', 
-    'cor_grupos': 'ProdutoCorGrupo', 
-    'grupos': 'Grupo',
-    'modelos': 'Modelo',
-    'materiais': 'Material',
-    'tamanhos': 'Tamanho',
-    'cores': 'Cor',
-}  
-    
-def first_if_list(the_var):
-    if type(the_var) == list and len(the_var):
-        the_var = the_var[0]
-    return the_var
-
-def get_items_produtos_atributos(CodigoGrupo = None, CodigoProdutoTamanhoGrupo = None, CodigoProdutoCorGrupo = None, **filters):
-    CodigoGrupo = first_if_list(CodigoGrupo)
-    CodigoProdutoTamanhoGrupo = first_if_list(CodigoProdutoTamanhoGrupo)
-    CodigoProdutoCorGrupo = first_if_list(CodigoProdutoCorGrupo)
-
-    # 1st step: gather raw data
-    atributos = ['departamentos', 'classificacoes', 'marcas', 'grupos', 'tamanho_grupos', 'cor_grupos']
-    data = {atributo: get_cache(prod_atrib_prefix, atributo) for atributo in atributos}
-    print(data['cor_grupos'])
-    
-    grupo = next(filter(lambda g: g['CodigoGrupo'] == CodigoGrupo, data['grupos']), None)
-    data['modelos'] = [r['Modelo'] for r in grupo['ModeloGrupo']] if grupo else []
-    data['materiais'] = [r['Material'] for r in grupo['MaterialGrupo']] if grupo else []
-
-    tamanho_grupo = next(filter(lambda g: g['CodigoProdutoTamanhoGrupo'] == CodigoProdutoTamanhoGrupo, data['tamanho_grupos']), None)
-    data['tamanhos'] = tamanho_grupo['ProdutoTamanho'] if tamanho_grupo else []
-    
-    cor_grupo = next(filter(lambda g: g['CodigoProdutoCorGrupo'] == CodigoProdutoCorGrupo, data['cor_grupos']), None)
-    data['cores'] = tamanho_grupo['CorGrupo'] if tamanho_grupo else []
-
-    # 2nd step: convert raw data into select items tuples
-    atributos += ['modelos', 'materiais', 'tamanhos', 'cores'] 
-    items = {}
-    for atributo in atributos:
-        items[atributo] = []
-        for i in data[atributo]:
-            nome = atributos_produtos[atributo]
-            item = (i['Nome'+nome], i['Codigo'+nome])
-            items[atributo].append(item)
-    return items
 
 @routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
 class ListForm(ListFormTemplate):
@@ -69,7 +22,9 @@ class ListForm(ListFormTemplate):
             "departamentos": []
         }
         self.get_filters()
-        self.data = get_items_produtos_atributos(codigo_grupo=self.filters['Value']['CodigoGrupo'])
+        self.data = get_items_produtos_atributos(
+            CodigoGrupo=self.filters['Value']['CodigoGrupo']
+        )
         self.show_filters = True
         self.init_components(**properties)
 
