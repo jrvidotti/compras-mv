@@ -11,7 +11,6 @@ from anvil_extras import routing
 from datetime import datetime, timedelta
 from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
-from ...utils.local_cache import prod_atrib_prefix, get_cache
 from ..data import get_items_produtos_atributos, atributos_produtos
 
 

@@ -47,6 +47,7 @@ class EditForm(EditFormTemplate):
         )
 
     def form_show(self, **event_args):
+        self.fields = []
         input = FormInput(**{
             "key": "CodigoDepartamento",
             "type": "select",
@@ -55,7 +56,7 @@ class EditForm(EditFormTemplate):
         })
         input.add_event_handler("validate", validate_event)
         input.value = initial_data.get(entry['key'], None)
-        output_fields.append(input)
+        self.fields.append(input)
         container.add_component(input, expand=True)
         
         # # build form and store output fields in self.inputs

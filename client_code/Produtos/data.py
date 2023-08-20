@@ -5,6 +5,7 @@ import anvil.users
 import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
+from ..utils.local_cache import prod_atrib_prefix, get_cache
 
 atributos_produtos = {
     'departamentos': 'Departamento', 
@@ -15,8 +16,8 @@ atributos_produtos = {
     'grupos': 'Grupo',
     'modelos': 'Modelo',
     'materiais': 'Material',
-    'tamanhos': 'Tamanho',
-    'cores': 'Cor',
+    'tamanhos': 'ProdutoTamanho',
+    'cores': 'ProdutoCor',
 }  
     
 def first_if_list(the_var):
@@ -37,7 +38,6 @@ def get_items_produtos_atributos(
     # 1st step: gather raw data
     atributos = ['departamentos', 'classificacoes', 'marcas', 'grupos', 'tamanho_grupos', 'cor_grupos']
     data = {atributo: get_cache(prod_atrib_prefix, atributo) for atributo in atributos}
-    print(data['cor_grupos'])
     
     grupo = next(filter(lambda g: g['CodigoGrupo'] == CodigoGrupo, data['grupos']), None)
     data['modelos'] = [r['Modelo'] for r in grupo['ModeloGrupo']] if grupo else []
@@ -45,9 +45,9 @@ def get_items_produtos_atributos(
 
     tamanho_grupo = next(filter(lambda g: g['CodigoProdutoTamanhoGrupo'] == CodigoProdutoTamanhoGrupo, data['tamanho_grupos']), None)
     data['tamanhos'] = tamanho_grupo['ProdutoTamanho'] if tamanho_grupo else []
-    
+
     cor_grupo = next(filter(lambda g: g['CodigoProdutoCorGrupo'] == CodigoProdutoCorGrupo, data['cor_grupos']), None)
-    data['cores'] = tamanho_grupo['CorGrupo'] if tamanho_grupo else []
+    data['cores'] = cor_grupo['ProdutoCor'] if cor_grupo else []
 
     # 2nd step: convert raw data into select items tuples
     atributos += ['modelos', 'materiais', 'tamanhos', 'cores'] 
