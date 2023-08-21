@@ -11,6 +11,7 @@ from anvil_extras import routing
 # from ..schemas import schemas
 # from ..form_configs import form_configs
 # from ...utils.form_builder import form_builder
+from ...utils.form_builder.FormInput import FormInput
 from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
@@ -52,12 +53,12 @@ class EditForm(EditFormTemplate):
             "key": "CodigoDepartamento",
             "type": "select",
             "label": "Departamento",
-            "options": enums["divisoes"],
+            "options": self.data['departamentos'],
         })
-        input.add_event_handler("validate", validate_event)
-        input.value = initial_data.get(entry['key'], None)
+        # input.add_event_handler("validate", validate_event)
+        input.value = self.item.get('CodigoDepartamento', None)
         self.fields.append(input)
-        container.add_component(input, expand=True)
+        self.fields_panel.add_component(input, expand=True)
         
         # # build form and store output fields in self.inputs
         # self.inputs = form_builder(
