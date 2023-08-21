@@ -20,3 +20,4 @@ produto_plural = 'Produtos'
 pedido_arquivo_form = 'pedido/arquivo'
 
 cache_expiration_minutes = 60 * 24 # 1 day
+tagone_base_url = 'https://modaverao.tagone.com.br'

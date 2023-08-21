@@ -42,7 +42,7 @@ class TagoneProdutosClient(TagoneClient):
         url += '&$select=CodigoProdutoTamanhoGrupo,NomeProdutoTamanhoGrupo'
         resp = self.session.get(url)
         return resp.json()['value']
-        
+    
     def get_cor_grupos(self):
         url = f'{self.BASE_URL}/ProdutoCorGrupo'
         url += '?$expand=ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor;$filter=Situacao eq true)'
@@ -88,7 +88,8 @@ class TagoneProdutosClient(TagoneClient):
         url += ',ProdutoCompra($select=ValorCusto,DataUltimaCompra)'
         url += ',ProdutoPreco($select=ValorVenda,CodigoTabelaPreco;$filter=(CodigoEmpresa eq null) and (Situacao eq true))'
         url += ',ProdutoTamanhoGrupo($select=CodigoProdutoTamanhoGrupo,NomeProdutoTamanhoGrupo)'
-        url += ',ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,CodigoProdutoTamanho,CodigoProdutoCor;$filter=Situacao eq true)'
+        url += ',ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true'
+        url += ';$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)'
         url += ',Referencias($select=ReferenciaProduto;$filter=Situacao eq true)'
         url += ',Anexo($filter=Padrao eq true)'
         url += '&$orderby=CodigoProduto desc'

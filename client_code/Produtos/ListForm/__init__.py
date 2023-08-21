@@ -11,7 +11,8 @@ from anvil_extras import routing
 from datetime import datetime, timedelta
 from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
-from ..data import get_items_produtos_atributos, atributos_produtos
+from ..data import get_items_produtos_atributos, atributos_produtos, remap_produto_list
+import webbrowser
 
 
 @routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
@@ -54,29 +55,7 @@ class ListForm(ListFormTemplate):
             self.multiselect_modelos.selected = []
         if not self.multiselect_materiais.enabled:            
             self.multiselect_materiais.selected = []
-    
-    def remap_produto(self, produto):
-        grupo_modelo_material = produto["Grupo"]["NomeGrupo"]
-        if produto["Modelo"]:
-            grupo_modelo_material += " " + produto["Modelo"]["NomeModelo"]
-        if produto["Material"]:
-            grupo_modelo_material += " " + produto["Material"]["NomeMaterial"]
-        refs = produto["ReferenciaFabricante"]
-        if produto["Referencias"] and len(produto["Referencias"]):
-            for ref in produto["Referencias"]:
-                refs += " " + ref["ReferenciaProduto"]
-        anexo_padrao = [a for a in produto["Anexo"] if a["Padrao"]]
-        imagem = anexo_padrao[0]["Thumb"] if len(anexo_padrao) else None
-        return {
-            "CodigoProduto": produto["CodigoProduto"],
-            "DepartamentoClassificacao": produto["Departamento"]["NomeDepartamento"] + "\n" + produto["Classificacao"]["NomeClassificacao"],
-            "GrupoModeloMaterial": grupo_modelo_material,
-            "Marca": produto["Marca"]["NomeMarca"],
-            "RefComplemento": refs + "\n" + produto["Complemento"],
-            "Imagem": imagem,
-            "ProdutoCompleto": produto
-        }
-    
+      
     def btn_search_click(self, **event_args):
         self.show_filters = False
         self.card_filters.visible = False
@@ -92,12 +71,14 @@ class ListForm(ListFormTemplate):
         }
         # store filters for user
         produtos = anvil.server.call('get_produtos', filters=self.filters['Value'])
-        self.repeating_panel_produtos.items = list(map(self.remap_produto, produtos))
+        self.repeating_panel_produtos.items = list(map(remap_produto_list, produtos))
         print(self.repeating_panel_produtos.items)
 
     def btn_show_filters_click(self, **event_args):
         self.show_filters = not self.show_filters
         self.card_filters.visible = self.show_filters
 
+    def btn_add_click(self, **event_args):
+        webbrowser.open(f'{consts.tagone_base_url}/#/produto/')
 
-
+        

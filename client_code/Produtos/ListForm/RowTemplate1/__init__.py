@@ -8,14 +8,46 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 from anvil_extras import augment, routing
+import webbrowser
 from ....utils import consts
 
     
 class RowTemplate1(RowTemplate1Template):
     def __init__(self, **properties):
-        # Set Form properties and Data Bindings.
         self.init_components(**properties)
-        augment.set_event_handler(self, 'click', self.row_click)
+        # augment.set_event_handler(self, 'click', self.row_click)
 
     def row_click(self, **event_args):
-        routing.set_url_hash(f"{consts.produto_edit}?codigo={self.item['CodigoProduto']}", load_from_cache=False)
+        # routing.set_url_hash(f"{consts.produto_edit}?codigo={self.item['CodigoProduto']}", load_from_cache=False)
+        pass
+
+    def image_produto_mouse_down(self, x, y, button, **event_args):
+        if self.item["ImagemUrl"]:
+            webbrowser.open(self.item["ImagemUrl"])
+
+    def link_edit_click(self, **event_args):
+        print(self.item)
+
+    def btn_edit_click(self, **event_args):
+        webbrowser.open(f'{consts.tagone_base_url}/#/produto/{self.item["CodigoProduto"]}')
+
+    def form_show(self, **event_args):
+        self.text_produto_1.content = f'''
+            <table style="width:100%">
+            <tr><th>Departamento:</th><td>{self.item['Departamento']}</td></tr>
+            <tr><th>Classificação:</th><td>{self.item['Classificacao']}</td></tr>
+            <tr><th>Grupo:</th><td>{self.item['GrupoModeloMaterial']}</td></tr>
+            <tr><th>Marca:</th><td>{self.item['Marca']}</td></tr>
+            </table>
+        '''
+        self.text_produto_2.content = f'''
+            <table style="width:100%">
+            <tr><th>Código:</th><td>{self.item['CodigoProduto']}</td></tr>
+            <tr><th>Referencia:</th><td>{self.item['Referencia']}</td></tr>
+            <tr><th>Complemento:</th><td>{self.item['Complemento']}</td></tr>
+            <tr><th>Anotação:</th><td>{self.item['Anotacao']}</td></tr>
+            </table>
+        '''
+
+
+

@@ -25,6 +25,39 @@ def first_if_list(the_var):
         the_var = the_var[0]
     return the_var
 
+def remap_produto_list(produto):
+    grupo_modelo_material = produto["Grupo"]["NomeGrupo"]
+    if produto["Modelo"]:
+        grupo_modelo_material += " " + produto["Modelo"]["NomeModelo"]
+    if produto["Material"]:
+        grupo_modelo_material += " " + produto["Material"]["NomeMaterial"]
+    refs = produto["ReferenciaFabricante"]
+    if produto["Referencias"] and len(produto["Referencias"]):
+        for ref in produto["Referencias"]:
+            refs += " " + ref["ReferenciaProduto"]
+    anexo_padrao = [a for a in produto["Anexo"] if a["Padrao"]]
+
+    tamanhos = list(set([pe["ProdutoTamanho"]["NomeProdutoTamanho"] 
+                         for pe in produto["ProdutoEstoque"] if "ProdutoTamanho" in pe and pe["ProdutoTamanho"]]))
+    cores = list(set([pe["ProdutoCor"]["NomeProdutoCor"] 
+                      for pe in produto["ProdutoEstoque"] if "ProdutoCor" in pe and pe["ProdutoCor"]]))
+    
+    return {
+        "CodigoProduto": produto["CodigoProduto"],
+        "Departamento": produto["Departamento"]["NomeDepartamento"],
+        "Classificacao": produto["Classificacao"]["NomeClassificacao"],
+        "GrupoModeloMaterial": grupo_modelo_material,
+        "Marca": produto["Marca"]["NomeMarca"],
+        "Referencia": refs,
+        "Complemento": produto["Complemento"],
+        "Anotacao": produto["Anotacao"],
+        "Cores": ', '.join(cores),
+        "Tamanhos": ', '.join(tamanhos),
+        "ImagemThumb": anexo_padrao[0]["Thumb"] if len(anexo_padrao) else None,
+        "ImagemUrl": anexo_padrao[0]["Url"] if len(anexo_padrao) else None,
+        "ProdutoCompleto": produto
+    }
+    
 def get_items_produtos_atributos(
     CodigoGrupo = None, 
     CodigoProdutoTamanhoGrupo = None, 

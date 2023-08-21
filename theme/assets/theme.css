@@ -1095,3 +1095,7 @@ div.plot-container.plotly svg.main-svg {
 .flow-panel>.flow-panel-gutter {
   align-items:center;
 }
+
+th, td {
+  padding: 2px 5px;
+}

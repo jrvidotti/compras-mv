@@ -19,6 +19,14 @@ components:
     name: label_1
     layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
   - type: Button
+    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Adicionar produto, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: 'fa:plus'}
+    name: btn_add
+    layout_properties: {grid_position: 'OQLHHQ,OIAZQS', full_width_row: true}
+    event_bindings: {click: btn_add_click}
+  - type: Button
     properties: {role: tonal-button, align: right, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Opções de filtro, font_size: null, font: '',
       spacing_above: small, icon_align: left, spacing_below: small, italic: false,
@@ -137,15 +145,10 @@ components:
     role: tonal-data-grid
     columns:
     - {id: PMOMGS, title: Imagem, data_key: Imagem, $$hashKey: 'object:14872', expand: true}
-    - {id: RUCQZS, title: Depto/Classif., data_key: DepartamentoClassificacao, $$hashKey: 'object:6453',
-      expand: true}
-    - {id: PZZJUW, title: 'Grupo, modelo e material', data_key: GrupoModeloMaterial,
-      $$hashKey: 'object:6455', expand: true}
-    - {id: TKGQIB, title: Marca, data_key: Marca, $$hashKey: 'object:6495', expand: true}
-    - {id: GEBXOK, title: Ref./Complemento, data_key: RefComplemento, $$hashKey: 'object:6497',
-      expand: true}
+    - {id: RUCQZS, title: '', data_key: '', $$hashKey: 'object:6453', expand: true}
+    - {id: GEBXOK, title: '', data_key: '', $$hashKey: 'object:6497', expand: true}
     - {id: BRNXTR, title: '', data_key: column_1, $$hashKey: 'object:5089', width: '100'}
-    auto_header: true
+    auto_header: false
     tooltip: ''
     border: ''
     foreground: ''
