@@ -26,12 +26,14 @@ class EditForm(EditFormTemplate):
         # print(get_cache(prod_atrib_prefix, 'classificacoes'))
         self.get_data()
         self.init_components(**properties)
+        self.inputs = []
 
     def get_data(self):
         self.item = {}
         try:
             if self.codigo_produto:
-                self.item = anvil.server.call('get_produto_by_codigo', self.codigo_produto)
+                self.item_original = anvil.server.call('get_produto_by_codigo', self.codigo_produto)
+                self.item = remap_produto_edit(self.item_original)
                 print('Produto encontrado: ' + str(self.item))
         except (NotAuthorisedException, NotLoggedInException) as e:
             Notification(str(e), style="danger").show()
@@ -48,17 +50,14 @@ class EditForm(EditFormTemplate):
         )
 
     def form_show(self, **event_args):
-        self.fields = []
-        input = FormInput(**{
-            "key": "CodigoDepartamento",
-            "type": "select",
-            "label": "Departamento",
-            "options": self.data['departamentos'],
-        })
-        # input.add_event_handler("validate", validate_event)
-        input.value = self.item.get('CodigoDepartamento', None)
-        self.fields.append(input)
-        self.fields_panel.add_component(input, expand=True)
+        row_container = FlowPanel()
+        self.insert_field(
+            container=row_container, 
+            key="CodigoDepartamento",
+            type="select",
+            label="Departamento",
+            options=self.data['departamentos'],
+        )
         
         # # build form and store output fields in self.inputs
         # self.inputs = form_builder(
@@ -68,52 +67,66 @@ class EditForm(EditFormTemplate):
         #     initial_data=self.item,
         # )
         # self.validation_errors = {}
+
+    def new_row(self, container):
+        container.add_component()
+    
+    def insert_field(self, container, **attr):
+        input = FormInput(**attr)
+        input.value = self.item.get(key, None)
+        input.add_event_handler("validate", validate_field)
+        self.inputs[key] = input
+        container.add_component(input)
     
     def validate_field(self, **event_args):
         sender = event_args["sender"]
 
-        # handle nested schemas like in "section.title"
-        key_path = sender.key.split(".")
-        schema = schemas[consts.fornecedor]
-        for k in key_path:
-            schema = schema.shape[k]
+        # # handle nested schemas like in "section.title"
+        # key_path = sender.key.split(".")
+        # schema = schemas[consts.fornecedor]
+        # for k in key_path:
+        #     schema = schema.shape[k]
 
-        # validate value against schema
-        result = schema.safe_parse(sender.value)
+        # # validate value against schema
+        # result = schema.safe_parse(sender.value)
 
-        # set item value with cleaned data
-        self.item = dict(self.item)
-        self.item[sender.key] = result.data
+        # # set item value with cleaned data
+        # self.item = dict(self.item)
+        # self.item[sender.key] = result.data
 
-        # remember validation errors to prevent saving
-        if result.error:
-            self.validation_errors[sender.key] = result.error
-        else:
-            if sender.key in self.validation_errors:
-                del self.validation_errors[sender.key]
+        # # remember validation errors to prevent saving
+        # if result.error:
+        #     self.validation_errors[sender.key] = result.error
+        # else:
+        #     if sender.key in self.validation_errors:
+        #         del self.validation_errors[sender.key]
 
         # display error message in field
-        sender.error = result.error
+        # sender.error = result.error
 
+        self.item[sender.key] = sender.value
         self.changed = True
 
     def save_button_click(self, **event_args):
         for input in self.inputs:
             self.validate_field(sender=input)
 
-        error_count = len(self.validation_errors.keys())
-        if error_count > 0:
-            print(self.validation_errors)
-            Notification(
-                "Existem erros de validação. Corrija-os antes de gravar!",
-                title="Erros de validação",
-                style="warning",
-            ).show()
-            return
+        print('save clicked: ' + str(self.item))
 
-        anvil.server.call('upsert_fornecedor', item=self.item, id=self.codigo_produto)
+        # error_count = len(self.validation_errors.keys())
+        # if error_count > 0:
+        #     print(self.validation_errors)
+        #     Notification(
+        #         "Existem erros de validação. Corrija-os antes de gravar!",
+        #         title="Erros de validação",
+        #         style="warning",
+        #     ).show()
+        #     return
+
+        # anvil.server.call('upsert_fornecedor', item=self.item, id=self.codigo_produto)
+    
         self.changed = False
-        routing.set_url_hash(consts.fornecedor_list, load_from_cache=False)
+        routing.set_url_hash(consts.produto_list, load_from_cache=False)
 
     def before_unload(self):
         if self.changed:

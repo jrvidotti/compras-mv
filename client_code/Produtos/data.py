@@ -60,3 +60,25 @@ def get_items_produtos_atributos(
             items[atributo].append(item)
     return items
 
+def remap_produto_edit(produto):
+    return {
+        "CodigoProduto": produto["CodigoProduto"],
+        "CodigoDepartamento": produto["CodigoDepartamento"],
+        "CodigoClassificacao": produto["CodigoClassificacao"],
+        "CodigoGrupo": produto["CodigoGrupo"],
+        "CodigoModelo": produto["CodigoModelo"],
+        "CodigoMaterial": produto["CodigoMaterial"],
+        "CodigoMarca": produto["CodigoMarca"],
+        "ReferenciaFabricante": produto["ReferenciaFabricante"],
+        "Complemento": produto["Complemento"],
+        "CodigoProdutoTamanhoGrupo": produto["CodigoProdutoTamanhoGrupo"],
+        "CodigoProdutoCorGrupo": produto["CodigoProdutoCorGrupo"],
+        "Anotacao": produto["Anotacao"],
+        "Referencias": [r["ReferenciaProduto"] for r in produto["Referencias"]],
+        "ProdutoAtributoProduto": [a["AtributoProduto"]["CodigoAtributoProduto"] 
+                                for a in produto["ProdutoAtributoProduto"]],
+        "ValorCusto": produto["ProdutoCompra"]["ValorCusto"],
+        "ValorVenda": produto["ProdutoPreco"][0]["ValorVenda"] if len(produto["ProdutoPreco"]) else None,
+        "CodigoCor": list(set([pe["CodigoProdutoCor"] for pe in produto["ProdutoEstoque"]])),
+        "CodigoTamanho": list(set([pe["CodigoProdutoTamanho"] for pe in produto["ProdutoEstoque"]])),
+    } 
