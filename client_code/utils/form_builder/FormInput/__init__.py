@@ -67,20 +67,20 @@ class FormInput(FormInputTemplate):
             self.input.add_event_handler("chips_changed", self.validate)
         elif self.type == "multi_select":
             self.input = MultiSelectDropDown(
-                role="form-input", items=self.options, placeholder="Selecione..."
+                role="form-input", items=self._options, placeholder="Selecione..."
             )
             self.input.add_event_handler("change", self.validate)
         elif self.type == "select":
             self.input = DropDown(
-                role="form-input", items=self.options, placeholder="Selecione...", include_placeholder=True
+                role="form-input", items=self._options, placeholder="Selecione...", include_placeholder=True
             )
             self.input.add_event_handler("change", self.validate)
         elif self.type == "checkbox":
             self.input = CheckBox(role="form-input")
             self.input.add_event_handler("change", self.validate)
         # elif self.type == "radio":
-        #   for option in self.options:
-        #     self.input = RadioButton(role="form-input", group_name=self.key, text=self.options)
+        #   for option in self._options:
+        #     self.input = RadioButton(role="form-input", group_name=self.key, text=self._options)
         #     self.input.add_event_handler("clicked", self.validate)
         elif self.type == "date":
             self.input = DatePicker(role="form-input", format="DD/MM/YYYY")
@@ -127,3 +127,13 @@ class FormInput(FormInputTemplate):
 
     def validate(self, **event_args):
         self.raise_event("validate", key=self.key, value=self.value)
+
+    @property
+    def options(self):
+        return self._options
+
+    @options.setter
+    def options(self, options):
+        self._options = options
+        if hasattr(self, "input"):        
+            self.input.items = options

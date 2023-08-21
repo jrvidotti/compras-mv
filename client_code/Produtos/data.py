@@ -29,7 +29,6 @@ def get_items_produtos_atributos(
     CodigoGrupo = None, 
     CodigoProdutoTamanhoGrupo = None, 
     CodigoProdutoCorGrupo = None, 
-    **filters,
 ):
     CodigoGrupo = first_if_list(CodigoGrupo)
     CodigoProdutoTamanhoGrupo = first_if_list(CodigoProdutoTamanhoGrupo)

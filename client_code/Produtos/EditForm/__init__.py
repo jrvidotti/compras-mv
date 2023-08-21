@@ -15,7 +15,7 @@ from ...utils.form_builder.FormInput import FormInput
 from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
-from ..data import get_items_produtos_atributos, atributos_produtos
+from ..data import get_items_produtos_atributos, atributos_produtos, remap_produto_edit
 
 @routing.route(consts.produto_edit, url_keys=["codigo", routing.ANY], title=f"{consts.produto} | {consts.app_name}")
 class EditForm(EditFormTemplate):
@@ -25,8 +25,9 @@ class EditForm(EditFormTemplate):
         # print(get_cache(prod_atrib_prefix, 'departamentos'))
         # print(get_cache(prod_atrib_prefix, 'classificacoes'))
         self.get_data()
+        self.get_select_data()
         self.init_components(**properties)
-        self.inputs = []
+        self.inputs = {}
 
     def get_data(self):
         self.item = {}
@@ -42,6 +43,7 @@ class EditForm(EditFormTemplate):
             Notification(str(e), style="warning").show()
             routing.set_url_hash(consts.produto_list)
 
+    def get_select_data(self):        
         # get data for selects
         self.data = get_items_produtos_atributos(
             CodigoGrupo = self.item['CodigoGrupo'],
@@ -58,58 +60,166 @@ class EditForm(EditFormTemplate):
             label="Departamento",
             options=self.data['departamentos'],
         )
+        self.insert_field(
+            container=row_container, 
+            key="CodigoClassificacao",
+            type="select",
+            label="Classificacao",
+            options=self.data['classificacoes'],
+        )
+        self.insert_field(
+            container=row_container, 
+            key="CodigoMarca",
+            type="select",
+            label="Marca",
+            options=self.data['marcas'],
+        )        
+        self.fields_panel.add_component(row_container, expand=True)
+
+        row_container = FlowPanel()
+        self.insert_field(
+            container=row_container, 
+            key="CodigoGrupo",
+            type="select",
+            label="Grupo",
+            options=self.data['grupos'],
+            onchange_fn=self.onchange_requery,
+        )
+        self.insert_field(
+            container=row_container, 
+            key="CodigoModelo",
+            type="select",
+            label="Modelo",
+            options=self.data['modelos'],
+        )
+        self.insert_field(
+            container=row_container, 
+            key="CodigoMaterial",
+            type="select",
+            label="Material",
+            options=self.data['materiais'],
+        )        
+        self.fields_panel.add_component(row_container, expand=True)
+
+        row_container = FlowPanel()
+        self.insert_field(
+            container=row_container, 
+            key="ReferenciaFabricante",
+            type="text",
+            label="Ref. fabricante",
+        )
+        self.insert_field(
+            container=row_container, 
+            key="Complemento",
+            type="text",
+            label="Complemento",
+        )
+        self.insert_field(
+            container=row_container, 
+            key="Referencias",
+            type="text_list",
+            label="Referencias",
+        )        
+        self.fields_panel.add_component(row_container, expand=True)
+
+        row_container = FlowPanel()
+        self.insert_field(
+            container=row_container, 
+            key="Anotacao",
+            type="text_area",
+            label="Anotação",
+        )
+        # self.insert_field(
+        #     container=row_container, 
+        #     key="ProdutoAtributoProduto",
+        #     type="multiselect",
+        #     label="Atributos do produto",
+        #     options=self.data['atributos_produto'],            
+        # )        
+        self.fields_panel.add_component(row_container, expand=True)
+
+        row_container = FlowPanel()
+        self.insert_field(
+            container=row_container, 
+            key="CodigoProdutoCorGrupo",
+            type="select",
+            label="Grupo de cores",
+            options=self.data['cor_grupos'],                        
+        )
+        self.insert_field(
+            container=row_container, 
+            key="CodigoCor",
+            type="multi_select",
+            label="Cores",
+            options=self.data['cores'],                        
+        )        
+        self.insert_field(
+            container=row_container, 
+            key="CodigoProdutoTamanhoGrupo",
+            type="select",
+            label="Grupo de tamanhos",
+            options=self.data['tamanho_grupos'],                        
+        )
+        self.insert_field(
+            container=row_container, 
+            key="CodigoTamanho",
+            type="multi_select",
+            label="Tamanhos",
+            options=self.data['tamanhos'],                        
+        )        
+        self.fields_panel.add_component(row_container, expand=True)
         
-        # # build form and store output fields in self.inputs
-        # self.inputs = form_builder(
-        #     container=self.fields_panel,
-        #     form_config=form_configs[consts.fornecedor],
-        #     validate_event=self.validate_field,
-        #     initial_data=self.item,
-        # )
-        # self.validation_errors = {}
+        row_container = FlowPanel()
+        self.insert_field(
+            container=row_container, 
+            key="ValorCusto",
+            type="number",
+            label="Valor de custo",
+        )
+        self.insert_field(
+            container=row_container, 
+            key="DescProduto",
+            type="number",
+            label="Desconto produto",
+        )
+        self.insert_field(
+            container=row_container, 
+            key="PercIpi",
+            type="number",
+            label="Desconto produto",
+        )
+        self.insert_field(
+            container=row_container, 
+            key="ValorVenda",
+            type="number",
+            label="Valor de enda",
+        )        
+        self.fields_panel.add_component(row_container, expand=True)
 
-    def new_row(self, container):
-        container.add_component()
-    
-    def insert_field(self, container, **attr):
+
+    def insert_field(self, container, onchange_fn=None, **attr):
         input = FormInput(**attr)
-        input.value = self.item.get(key, None)
-        input.add_event_handler("validate", validate_field)
-        self.inputs[key] = input
-        container.add_component(input)
+        input.value = self.item.get(attr['key'], None)
+        input.add_event_handler("validate", onchange_fn if onchange_fn else self.onchange_field)
+        self.inputs[attr['key']] = input
+        container.add_component(input, expand=True)
+
+    def onchange_requery(self, **event_args):
+        self.onchange_field(**event_args)
+        self.get_select_data()
+        self.inputs["CodigoModelo"].options = self.data['modelos']
+        self.inputs["CodigoMaterial"].options = self.data['materiais']
+        # self.inputs["CodigoProdutoTamanhoGrupo"]
+        # self.inputs["CodigoProdutoCorGrupo"]
     
-    def validate_field(self, **event_args):
+    def onchange_field(self, **event_args):
         sender = event_args["sender"]
-
-        # # handle nested schemas like in "section.title"
-        # key_path = sender.key.split(".")
-        # schema = schemas[consts.fornecedor]
-        # for k in key_path:
-        #     schema = schema.shape[k]
-
-        # # validate value against schema
-        # result = schema.safe_parse(sender.value)
-
-        # # set item value with cleaned data
-        # self.item = dict(self.item)
-        # self.item[sender.key] = result.data
-
-        # # remember validation errors to prevent saving
-        # if result.error:
-        #     self.validation_errors[sender.key] = result.error
-        # else:
-        #     if sender.key in self.validation_errors:
-        #         del self.validation_errors[sender.key]
-
-        # display error message in field
-        # sender.error = result.error
-
         self.item[sender.key] = sender.value
         self.changed = True
 
     def save_button_click(self, **event_args):
         for input in self.inputs:
-            self.validate_field(sender=input)
+            self.onchange_field(sender=input)
 
         print('save clicked: ' + str(self.item))
 
