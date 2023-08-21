@@ -145,20 +145,27 @@ class EditForm(EditFormTemplate):
             type="select",
             label="Grupo de cores",
             options=self.data['cor_grupos'],                        
+            onchange_fn=self.onchange_requery,
         )
         self.insert_field(
             container=row_container, 
             key="CodigoCor",
             type="multi_select",
             label="Cores",
-            options=self.data['cores'],                        
-        )        
+            options=self.data['cores'],
+        )
+        self.label_cores = Label()
+        row_container.add_component(self.label_cores, expand=True)
+        self.fields_panel.add_component(row_container, expand=True)
+
+        row_container = FlowPanel()        
         self.insert_field(
             container=row_container, 
             key="CodigoProdutoTamanhoGrupo",
             type="select",
             label="Grupo de tamanhos",
             options=self.data['tamanho_grupos'],                        
+            onchange_fn=self.onchange_requery,
         )
         self.insert_field(
             container=row_container, 
@@ -166,7 +173,9 @@ class EditForm(EditFormTemplate):
             type="multi_select",
             label="Tamanhos",
             options=self.data['tamanhos'],                        
-        )        
+        )
+        self.label_tamanhos = Label()
+        row_container.add_component(self.label_tamanhos, expand=True)
         self.fields_panel.add_component(row_container, expand=True)
         
         row_container = FlowPanel()
@@ -196,6 +205,8 @@ class EditForm(EditFormTemplate):
         )        
         self.fields_panel.add_component(row_container, expand=True)
 
+        self.refresh_labels()
+
 
     def insert_field(self, container, onchange_fn=None, **attr):
         input = FormInput(**attr)
@@ -209,13 +220,18 @@ class EditForm(EditFormTemplate):
         self.get_select_data()
         self.inputs["CodigoModelo"].options = self.data['modelos']
         self.inputs["CodigoMaterial"].options = self.data['materiais']
-        # self.inputs["CodigoProdutoTamanhoGrupo"]
-        # self.inputs["CodigoProdutoCorGrupo"]
+        self.inputs["CodigoCor"].options = self.data['cores']
+        self.inputs["CodigoTamanho"].options = self.data['tamanhos']
     
     def onchange_field(self, **event_args):
         sender = event_args["sender"]
         self.item[sender.key] = sender.value
         self.changed = True
+        self.refresh_labels()
+
+    def refresh_labels(self):
+        self.label_cores.text = '\n'.join([str(i) for i in self.item['CodigoCor']])
+        self.label_tamanhos.text = '\n'.join([str(i) for i in self.item['CodigoTamanho']])
 
     def save_button_click(self, **event_args):
         for input in self.inputs:
