@@ -42,6 +42,7 @@ def get_produtos(filters: dict):
         filterStr += f" and (DataCriacao ge {max_data} or ProdutoCompra/DataUltimaCompra ge {max_data})"
     return client.get_produtos(filters=filterStr)
 
+
 @anvil.server.callable
 def get_produto_by_codigo(codigo_produto: int):
     auth.check_user_authorisation('produtos.read')

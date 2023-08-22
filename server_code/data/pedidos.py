@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import io
 import pandas as pd
 import itertools
-from ..tagone.produtos import TagoneProdutosClient
+from ..tagone.pedidos import TagonePedidosClient
 from ..utils.exceptions import NotFoundException
 from ..utils import auth
 
@@ -134,7 +134,7 @@ def get_pedido_arquivo(codigo_pedido: int, tipo: str):
     auth.check_user_authorisation('pedidos.read')
     if tipo != 'master' and tipo != 'filhos':
         raise Exception('Tipo deve ser master ou filhos')
-    client = TagoneProdutosClient()
+    client = TagonePedidosClient()
     pedido_raw = client.get_pedido(codigo_pedido)
     pedido_fitted = fit_pedido(pedido_raw)
     if tipo == 'filhos':
@@ -150,4 +150,12 @@ def get_pedido_arquivo(codigo_pedido: int, tipo: str):
     return anvil.BlobMedia(content=content.read(), 
                            content_type="application/vnd.ms-excel", 
                            name=f"pedido-{codigo_pedido}-{tipo}.xlsx")
+
+@anvil.server.callable
+def get_pedido(codigo_pedido: int):
+    auth.check_user_authorisation('pedidos.read')
+    client = TagonePedidosClient()
+    pedido_raw = client.get_pedido_2(codigo_pedido)
+    # pedido_fitted = fit_pedido(pedido_raw)
+    return pedido_raw
     

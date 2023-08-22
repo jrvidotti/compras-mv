@@ -34,6 +34,10 @@ class HomeForm(HomeFormTemplate):
     def btn_refresh_cache_click(self, **event_args):
         return [refresh_fn[k](force=True) 
                 for k in refresh_fn.keys()]
+
+    def button_1_copy_click(self, **event_args):
+        routing.set_url_hash(f'{consts.pedido_edit}?codigo=21807', load_from_cache=False)
+
             
 
 

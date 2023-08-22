@@ -108,23 +108,3 @@ class TagoneProdutosClient(TagoneClient):
         url += ',Anexo($filter=Padrao eq true)'
         resp = self.session.get(url)
         return resp.json()
-        
-    def get_pedido(self, codigo_pedido):
-        # path 1, pedido total consolidado: PedidoProduto -> Produto -> ProdutoEstoque
-        # path 2, pedido por empresa: PedidoFilhos -> PedidoProduto -> Produto -> ProdutoEstoque
-        codigo_pedido = int(codigo_pedido)
-        url = f'{self.BASE_URL}/Pedido'
-        url += '?$expand=Pessoa($select=NomePessoa,CpfCnpj)'
-        url += ',Comprador($select=NomePessoa)'
-        qry_pedido_produto = 'PedidoProduto($select=Quantidade,ValorVenda;$expand=Produto($select=CodigoProduto,NomeCompleto,ReferenciaFabricante),PedidoProdutoEstoque($select=CodigoProdutoEstoque,Quantidade;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho),ProdutoCor($select=NomeProdutoCor))))'
-        url += f',{qry_pedido_produto}'
-        url += f',PedidoFilhos($select=CodigoPedido,CodigoEmpresa;$expand=Empresa($select=Pessoa;$expand=Pessoa($select=NomePessoa,CpfCnpj)),{qry_pedido_produto})'
-        url += '&$select=CodigoPedido,DataPedido,NumeroPedido,DataPrevisao'
-        url += f'&$filter=CodigoPedido eq {codigo_pedido}'
-        resp = self.session.get(url)
-        pedidos = resp.json()['value']
-        if not len(pedidos):
-            raise NotFoundException()
-        return pedidos[0]
-        
-        

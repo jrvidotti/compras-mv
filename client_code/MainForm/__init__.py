@@ -15,6 +15,7 @@ from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from ..Produtos.ListForm import ListForm as ProdutoListForm
 from ..Produtos.EditForm import EditForm as ProdutoEditForm
+from ..Pedidos.EditForm import EditForm as PedidoEditForm
 from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
 from ..utils import consts
@@ -33,6 +34,7 @@ class MainForm(MainFormTemplate):
         self.link_fornecedores.tag.url_hash = consts.fornecedor_list
         self.link_produtos.tag.url_hash = consts.produto_list
         self.link_arquivo_pedido.tag.url_hash = consts.pedido_arquivo_form
+        self.link_pedidos.tag.url_hash = consts.pedido_edit
 
     def form_show(self, **event_args):
         pass
