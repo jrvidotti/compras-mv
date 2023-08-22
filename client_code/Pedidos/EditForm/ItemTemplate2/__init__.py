@@ -8,6 +8,7 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 from ....Produtos.data import get_tamanhos_produto, get_cores_produto, get_cores_nome, get_tamanhos_nome
+import DataGridJson
 
 class ItemTemplate2(ItemTemplate2Template):
     def __init__(self, **properties):
