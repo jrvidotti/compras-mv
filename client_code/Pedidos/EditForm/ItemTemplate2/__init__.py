@@ -9,27 +9,11 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 from DataGridJson import DataGridJson
 from ....Produtos.data import get_tamanhos_produto, get_cores_produto, get_cores_nome, get_tamanhos_nome
-import itertools
-
-def sum_qtde_cores_empresas(pedido_produto_estoque, codigo_cor):
-    key_func = lambda k: k["CodigoEmpresa"]
-    list_qtde = sorted(itertools.chain(*[
-            ppe["PedidoProdutoEstoqueEmpresa"]
-            for ppe in pedido_produto_estoque
-            if ppe["ProdutoEstoque"]["CodigoProdutoCor"] == codigo_cor
-        ]),
-        key=key_func,
-    )
-    sum_qtde = {
-        key: sum(v["Quantidade"] for v in value)
-        for key, value in itertools.groupby(list_qtde, key_func)
-    }
-    return sum_qtde
+from ...data import sum_qtde_cores_empresas
 
 class ItemTemplate2(ItemTemplate2Template):
     def __init__(self, **properties):
         # Set Form properties and Data Bindings.
-        print(properties.keys())
         self.init_components(**properties)
         self.cores = get_cores_produto(self.item['Produto']['ProdutoEstoque'])
         self.tamanhos = get_tamanhos_produto(self.item['Produto']['ProdutoEstoque'])
@@ -37,26 +21,31 @@ class ItemTemplate2(ItemTemplate2Template):
     def form_show(self, **event_args):
         self.columns_grade = [{'title': f"{self.item['Produto']['CodigoProduto']} - {self.item['Produto']['NomeProduto']}", 'data_key': 'cor'}]
         for empresa in self.parent.empresas:
-            self.columns_grade += [{'title': empresa, 
-                                    'data_key': f'qtd_{empresa}', 
-                                    'width': 50, 
-                                    'align': 'center'}]                
+            self.columns_grade += [{
+                'title': empresa, 
+                'data_key': f'qtd_{empresa}', 
+                'width': 50, 
+                'align': 'center',
+                'on_click': self.done_change,
+            }]
         self.columns_grade += [{'title': 'Grade', 'data_key': 'tot_grade', 'width': 100}]
-        self.columns_grade += [{'width': 30, 'on_click': self.row_delete, 'icon': 'fa:times'}]
-
+        # self.columns_grade += [{'width': 30, 'on_click': self.row_delete, 'icon': 'fa:times'}]
+        
         self.items_grade = []
         for c in self.cores:
+            qtd_emp = sum_qtde_cores_empresas(self.item['PedidoProdutoEstoque'], c['CodigoProdutoCor'])
+            qtd_emp = {**{e: "-" for e in self.parent.empresas}, **qtd_emp}
+            print(qtd_emp)
             self.items_grade += [{
                 'cor': c["NomeProdutoCor"], 
+                **{f'qtd_{empresa}': qtd_emp[empresa] for empresa in qtd_emp.keys()}
             }]
-            print(sum_qtde_cores_empresas(self.item['PedidoProdutoEstoque'], c['CodigoProdutoCor']))
-            
-
+        print(self.items_grade)
         self.grid_grades.settings = {
             'rows_per_page': 0,
             'show_page_controls': False,
             'last_row_has_summary': False,
-            'on_click': self.row_click,
+            # 'on_click': self.row_click,
         }
 
         self.grid_grades.columns = self.columns_grade
