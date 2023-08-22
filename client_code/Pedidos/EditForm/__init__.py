@@ -27,11 +27,11 @@ class EditForm(EditFormTemplate):
         self.inputs = {}
 
     def get_data(self):
-        self.item = {}
         try:
             if self.codigo_pedido:
-                data = anvil.server.call('get_pedido', self.codigo_pedido)
-                print(data)
+                self.item = anvil.server.call('get_pedido', self.codigo_pedido)
+                if consts.DEBUG:
+                    print('PEDIDO: ' + str(self.item))
         except (NotAuthorisedException, NotLoggedInException) as e:
             Notification(str(e), style="danger").show()
             routing.go_back()

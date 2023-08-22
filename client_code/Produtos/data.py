@@ -25,6 +25,18 @@ def first_if_list(the_var):
         the_var = the_var[0]
     return the_var
 
+def get_tamanhos_produto(produtos_estoque):
+    return list(set([pe["ProdutoTamanho"]["NomeProdutoTamanho"] 
+                     for pe in produtos_estoque if "ProdutoTamanho" in pe and pe["ProdutoTamanho"]]))
+
+def get_cores_produto(produtos_estoque):
+    return list(set([pe["ProdutoCor"]["NomeProdutoCor"] 
+                     for pe in produtos_estoque if "ProdutoCor" in pe and pe["ProdutoCor"]]))
+
+def get_cores_produto_2(produtos_estoque):
+    return list(set([pe["ProdutoCor"]["CodigoProdutoCor"] if pe["ProdutoCor"] else None
+                     for pe in produtos_estoque]))
+
 def remap_produto_list(produto):
     grupo_modelo_material = produto["Grupo"]["NomeGrupo"]
     if produto["Modelo"]:
@@ -36,11 +48,6 @@ def remap_produto_list(produto):
         for ref in produto["Referencias"]:
             refs += " " + ref["ReferenciaProduto"]
     anexo_padrao = [a for a in produto["Anexo"] if a["Padrao"]]
-
-    tamanhos = list(set([pe["ProdutoTamanho"]["NomeProdutoTamanho"] 
-                         for pe in produto["ProdutoEstoque"] if "ProdutoTamanho" in pe and pe["ProdutoTamanho"]]))
-    cores = list(set([pe["ProdutoCor"]["NomeProdutoCor"] 
-                      for pe in produto["ProdutoEstoque"] if "ProdutoCor" in pe and pe["ProdutoCor"]]))
     
     return {
         "CodigoProduto": produto["CodigoProduto"],
@@ -51,8 +58,8 @@ def remap_produto_list(produto):
         "Referencia": refs,
         "Complemento": produto["Complemento"],
         "Anotacao": produto["Anotacao"],
-        "Cores": ', '.join(cores),
-        "Tamanhos": ', '.join(tamanhos),
+        "Cores": ', '.join(get_cores_produto(produto["ProdutoEstoque"])),
+        "Tamanhos": ', '.join(get_tamanhos_produto(produto["ProdutoEstoque"])),
         "ImagemThumb": anexo_padrao[0]["Thumb"] if len(anexo_padrao) else None,
         "ImagemUrl": anexo_padrao[0]["Url"] if len(anexo_padrao) else None,
         "ProdutoCompleto": produto

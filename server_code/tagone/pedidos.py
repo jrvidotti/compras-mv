@@ -35,14 +35,9 @@ class TagonePedidosClient(TagoneProdutosClient):
         # path 1, pedido total consolidado: PedidoProduto -> Produto -> ProdutoEstoque
         codigo_pedido = int(codigo_pedido)
         url = f'{self.BASE_URL}/Pedido'
-        url += '?$expand=Pessoa($select=NomePessoa,CpfCnpj)'
-        url += ',Comprador($select=NomePessoa)'
-        url += ',PedidoProduto($select=Quantidade,ValorVenda;'
-        url += '$expand=Produto($select=CodigoProduto,NomeCompleto,ReferenciaFabricante)'
-        url += ',PedidoProdutoEstoque($select=CodigoProdutoEstoque,Quantidade;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho),ProdutoCor($select=NomeProdutoCor))))'
-        url += '&$select=CodigoPedido,DataPedido,NumeroPedido,DataPrevisao'
-        url += f'&$filter=CodigoPedido eq {codigo_pedido}'
-        print(url)
+        url += f'?$filter=CodigoPedido eq {codigo_pedido}'
+        url += '&$expand=PedidoProduto($select=CodigoPedidoProduto,Quantidade,QuantidadeRecebida,ValorProduto,ValorTotalProduto,CodigoVerbaCompraGrupo,ValorVenda;$orderby=Produto/NomeProduto;'
+        url += '$expand=Produto($select=CodigoProduto,NomeProduto,CodigoProdutoTamanhoGrupo;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque;$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem),ProdutoTamanhoGrupo($select=NomeProdutoTamanhoGrupo),ProdutoCorGrupo($select=NomeProdutoCorGrupo)),PedidoProdutoEstoque($select=CodigoProdutoEstoque,Quantidade,QuantidadeRecebida,QuantidadeGrade;$expand=PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))'
         resp = self.session.get(url)
         pedidos = resp.json()['value']
         if not len(pedidos):
