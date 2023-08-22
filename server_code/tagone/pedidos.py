@@ -37,7 +37,7 @@ class TagonePedidosClient(TagoneProdutosClient):
         url = f'{self.BASE_URL}/Pedido'
         url += f'?$filter=CodigoPedido eq {codigo_pedido}'
         url += '&$expand=PedidoProduto($select=CodigoPedidoProduto,Quantidade,QuantidadeRecebida,ValorProduto,ValorTotalProduto,CodigoVerbaCompraGrupo,ValorVenda;$orderby=Produto/NomeProduto;'
-        url += '$expand=Produto($select=CodigoProduto,NomeProduto,CodigoProdutoTamanhoGrupo;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque;$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem),ProdutoTamanhoGrupo($select=NomeProdutoTamanhoGrupo),ProdutoCorGrupo($select=NomeProdutoCorGrupo)),PedidoProdutoEstoque($select=CodigoProdutoEstoque,Quantidade,QuantidadeRecebida,QuantidadeGrade;$expand=PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))'
+        url += '$expand=Produto($select=CodigoProduto,NomeProduto,CodigoProdutoTamanhoGrupo;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque;$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem),ProdutoTamanhoGrupo($select=NomeProdutoTamanhoGrupo),ProdutoCorGrupo($select=NomeProdutoCorGrupo)),PedidoProdutoEstoque($select=Quantidade,QuantidadeRecebida,QuantidadeGrade;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho),PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))'
         resp = self.session.get(url)
         pedidos = resp.json()['value']
         if not len(pedidos):
