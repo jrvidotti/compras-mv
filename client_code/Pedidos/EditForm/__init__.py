@@ -35,7 +35,7 @@ class EditForm(EditFormTemplate):
                 if consts.DEBUG:
                     print('PEDIDO: ' + str(self.item))
                 self.repeating_panel_1.items = self.item['PedidoProduto']
-                self.repeating_panel_1.pedido = self.item
+                self.repeating_panel_1.empresas = self.item["CodigoEmpresas"].split(';')
         except (NotAuthorisedException, NotLoggedInException) as e:
             Notification(str(e), style="danger").show()
             routing.go_back()

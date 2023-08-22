@@ -9,6 +9,22 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 from DataGridJson import DataGridJson
 from ....Produtos.data import get_tamanhos_produto, get_cores_produto, get_cores_nome, get_tamanhos_nome
+import itertools
+
+def sum_qtde_cores_empresas(pedido_produto_estoque, codigo_cor):
+    key_func = lambda k: k["CodigoEmpresa"]
+    list_qtde = sorted(itertools.chain(*[
+            ppe["PedidoProdutoEstoqueEmpresa"]
+            for ppe in pedido_produto_estoque
+            if ppe["ProdutoEstoque"]["CodigoProdutoCor"] == codigo_cor
+        ]),
+        key=key_func,
+    )
+    sum_qtde = {
+        key: sum(v["Quantidade"] for v in value)
+        for key, value in itertools.groupby(list_qtde, key_func)
+    }
+    return sum_qtde
 
 class ItemTemplate2(ItemTemplate2Template):
     def __init__(self, **properties):
@@ -17,11 +33,10 @@ class ItemTemplate2(ItemTemplate2Template):
         self.init_components(**properties)
         self.cores = get_cores_produto(self.item['Produto']['ProdutoEstoque'])
         self.tamanhos = get_tamanhos_produto(self.item['Produto']['ProdutoEstoque'])
-        self.empresas = self.parent.pedido["CodigoEmpresas"].split(';')
         
     def form_show(self, **event_args):
         self.columns_grade = [{'title': f"{self.item['Produto']['CodigoProduto']} - {self.item['Produto']['NomeProduto']}", 'data_key': 'cor'}]
-        for empresa in self.empresas:
+        for empresa in self.parent.empresas:
             self.columns_grade += [{'title': empresa, 
                                     'data_key': f'qtd_{empresa}', 
                                     'width': 50, 
@@ -31,7 +46,11 @@ class ItemTemplate2(ItemTemplate2Template):
 
         self.items_grade = []
         for c in self.cores:
-            self.items_grade += [{'cor': c["NomeProdutoCor"]}]
+            self.items_grade += [{
+                'cor': c["NomeProdutoCor"], 
+            }]
+            print(sum_qtde_cores_empresas(self.item['PedidoProdutoEstoque'], c['CodigoProdutoCor']))
+            
 
         self.grid_grades.settings = {
             'rows_per_page': 0,

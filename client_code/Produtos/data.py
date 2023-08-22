@@ -55,7 +55,6 @@ def get_cores_produto(produtos_estoque):
 def get_cores_nome(cores):
     return [c["NomeProdutoCor"] for c in cores]
 
-
 def remap_produto_list(produto):
     grupo_modelo_material = produto["Grupo"]["NomeGrupo"]
     if produto["Modelo"]:
