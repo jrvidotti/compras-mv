@@ -13,7 +13,8 @@ def sum_qtde_cores_empresas(pedido_produto_estoque, codigo_cor):
     filtered_list = [
         ppe["PedidoProdutoEstoqueEmpresa"]
         for ppe in pedido_produto_estoque
-        if ppe["ProdutoEstoque"]["CodigoProdutoCor"] == codigo_cor
+        if ((not codigo_cor and not ppe["ProdutoEstoque"]["ProdutoCor"]) 
+            or ppe["ProdutoEstoque"]["ProdutoCor"]["CodigoProdutoCor"] == codigo_cor)
     ]
     
     list_qtde = sorted(chain(*filtered_list), key=key_func)
@@ -23,3 +24,72 @@ def sum_qtde_cores_empresas(pedido_produto_estoque, codigo_cor):
         sum_qtde[key] = sum(v["Quantidade"] for v in value)
 
     return sum_qtde
+
+def get_pedido_grades(pedido):
+    x = []
+    for pp in pedido["PedidoProduto"]:
+        for ppe in pp["PedidoProdutoEstoque"]:
+            for ppee in ppe["PedidoProdutoEstoqueEmpresa"]:
+                x.append(
+                    {
+                        "CodigoProdutoTamanhoGrupo": pp["Produto"][
+                            "ProdutoTamanhoGrupo"
+                        ]["CodigoProdutoTamanhoGrupo"],
+                        "NomeProdutoTamanhoGrupo": pp["Produto"]["ProdutoTamanhoGrupo"][
+                            "NomeProdutoTamanhoGrupo"
+                        ],
+                        "CodigoProduto": ppe["ProdutoEstoque"]["CodigoProduto"],
+                        "CodigoProdutoCor": ppe["ProdutoEstoque"]["ProdutoCor"]
+                        and ppe["ProdutoEstoque"]["ProdutoCor"]["CodigoProdutoCor"],
+                        "CodigoEmpresa": ppee["CodigoEmpresa"],
+                        "CodigoProdutoTamanho": ppe["ProdutoEstoque"]["ProdutoTamanho"][
+                            "CodigoProdutoTamanho"
+                        ],
+                        "NomeProdutoTamanho": ppe["ProdutoEstoque"]["ProdutoTamanho"][
+                            "NomeProdutoTamanho"
+                        ],
+                        "Quantidade": ppee["Quantidade"],
+                    }
+                )
+
+    key_fn = lambda k: (
+        k["CodigoProdutoTamanhoGrupo"],
+        k["CodigoProduto"],
+        k["CodigoProdutoCor"],
+        k["CodigoEmpresa"],
+    )
+
+    x = sorted(
+        x,
+        key=key_fn,
+    )
+
+    grades = []
+    for i, v in groupby(x, key_fn):
+        y = [
+            (
+                t["CodigoProdutoTamanhoGrupo"],
+                t["NomeProdutoTamanhoGrupo"],
+                t["CodigoProdutoTamanho"],
+                t["NomeProdutoTamanho"],
+                t["Quantidade"],
+            )
+            for t in v
+        ]
+        grades += [tuple(y)]
+
+    grades = list([g for g in set(grades)])
+
+    result = []
+    for i, v in groupby(x, lambda k: k["CodigoProdutoTamanhoGrupo"]):
+        result.append(
+            {
+                "CodigoProdutoTamanhoGrupo": i,
+                "NomeProdutoTamanhoGrupo": list(v)[0]["NomeProdutoTamanhoGrupo"],
+                "Grades": [
+                    [(h[2], h[3], h[4]) for h in g] for g in grades if g[0][0] == i
+                ],
+            }
+        )
+
+    return result
