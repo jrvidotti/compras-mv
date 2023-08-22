@@ -20,10 +20,12 @@ from ...utils.local_cache import prod_atrib_prefix, get_cache
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
+        self.visao = 'Empresa'
         self.codigo_pedido = self.url_dict["codigo"]
         self.get_data()
         # self.get_select_data()
         self.init_components(**properties)
+        self.select_visao.selected_value = self.visao
         self.inputs = {}
 
     def get_data(self):
@@ -32,6 +34,8 @@ class EditForm(EditFormTemplate):
                 self.item = anvil.server.call('get_pedido', self.codigo_pedido)
                 if consts.DEBUG:
                     print('PEDIDO: ' + str(self.item))
+                self.repeating_panel_1.items = self.item['PedidoProduto']
+                self.repeating_panel_1.pedido = self.item
         except (NotAuthorisedException, NotLoggedInException) as e:
             Notification(str(e), style="danger").show()
             routing.go_back()

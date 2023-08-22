@@ -28,6 +28,28 @@ components:
       col_widths: {}
       grid_position: FJEVBD,FNFUTJ
     data_bindings: []
+- type: DropDown
+  properties:
+    role: null
+    align: full
+    tooltip: ''
+    placeholder: ''
+    border: ''
+    enabled: true
+    foreground: ''
+    items: [Empresa, Tamanho]
+    visible: true
+    font_size: null
+    font: ''
+    spacing_above: small
+    spacing_below: small
+    italic: false
+    background: ''
+    bold: false
+    underline: false
+    include_placeholder: false
+  name: select_visao
+  layout_properties: {grid_position: 'FUNOYQ,CRSUDY'}
 - type: ColumnPanel
   properties: {col_widths: '{}'}
   name: fields_panel

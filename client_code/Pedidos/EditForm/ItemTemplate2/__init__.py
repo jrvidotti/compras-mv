@@ -13,19 +13,19 @@ from ....Produtos.data import get_tamanhos_produto, get_cores_produto, get_cores
 class ItemTemplate2(ItemTemplate2Template):
     def __init__(self, **properties):
         # Set Form properties and Data Bindings.
+        print(properties.keys())
         self.init_components(**properties)
-        print(self.item)
         self.cores = get_cores_produto(self.item['Produto']['ProdutoEstoque'])
         self.tamanhos = get_tamanhos_produto(self.item['Produto']['ProdutoEstoque'])
-        # columns += [{"id": "tot_grade", "title": "Qt.grade", "data_key": "tot_grade"}]
+        self.empresas = self.parent.pedido["CodigoEmpresas"].split(';')
         
     def form_show(self, **event_args):
         self.columns_grade = [{'title': f"{self.item['Produto']['CodigoProduto']} - {self.item['Produto']['NomeProduto']}", 'data_key': 'cor'}]
-        for t in self.tamanhos:
-            self.columns_grade += [{'title': t["NomeProdutoTamanho"], 
-                                    'data_key': f'qtd_{["CodigoProdutoTamanho"]}', 
+        for empresa in self.empresas:
+            self.columns_grade += [{'title': empresa, 
+                                    'data_key': f'qtd_{empresa}', 
                                     'width': 50, 
-                                    'align': 'center'}]
+                                    'align': 'center'}]                
         self.columns_grade += [{'title': 'Grade', 'data_key': 'tot_grade', 'width': 100}]
         self.columns_grade += [{'width': 30, 'on_click': self.row_delete, 'icon': 'fa:times'}]
 
