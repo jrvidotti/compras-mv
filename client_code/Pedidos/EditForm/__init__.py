@@ -15,7 +15,7 @@ from ...utils.form_builder.FormInput import FormInput
 from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
-from ..data import get_pedido_grades
+from ..data import get_pedido_grades, get_grade_empresa, get_letra_grade
 
 @routing.route(consts.pedido_edit, url_keys=["codigo", routing.ANY], title=f"{consts.pedido} | {consts.app_name}")
 class EditForm(EditFormTemplate):
@@ -37,7 +37,7 @@ class EditForm(EditFormTemplate):
                     print('PEDIDO: ' + str(self.item))
                 self.repeating_panel_1.items = self.item['PedidoProduto']
                 self.repeating_panel_1.empresas = self.item["CodigoEmpresas"].split(';')
-                print(get_pedido_grades(self.item))
+                self.repeating_panel_1.grades = get_pedido_grades(self.item)
         except (NotAuthorisedException, NotLoggedInException) as e:
             Notification(str(e), style="danger").show()
             routing.go_back()

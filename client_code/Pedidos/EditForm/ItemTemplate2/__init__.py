@@ -9,7 +9,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 from DataGridJson import DataGridJson
 from ....Produtos.data import get_tamanhos_produto, get_cores_produto, get_cores_nome, get_tamanhos_nome
-from ...data import sum_qtde_cores_empresas
+from ...data import get_pedido_grades, get_grade_empresa, get_letra_grade
 
 class ItemTemplate2(ItemTemplate2Template):
     def __init__(self, **properties):
@@ -33,13 +33,13 @@ class ItemTemplate2(ItemTemplate2Template):
         
         self.items_grade = []
         for c in self.cores:
-            qtd_emp = sum_qtde_cores_empresas(self.item['PedidoProdutoEstoque'], c['CodigoProdutoCor'])
-            qtd_emp = {**{e: "-" for e in self.parent.empresas}, **qtd_emp}
-            print(qtd_emp)
-            self.items_grade += [{
-                'cor': c["NomeProdutoCor"], 
-                **{f'qtd_{empresa}': qtd_emp[empresa] for empresa in qtd_emp.keys()}
-            }]
+            row = {'cor': c["NomeProdutoCor"]}
+            for e in self.parent.empresas:
+                grade_empresa = get_grade_empresa(self.item['PedidoProduto'], c['CodigoProdutoCor'], e)
+                print(grade_empresa)
+                letra = get_letra_grade(self.parent.grades, grade_empresa)
+                print(letra)
+            self.items_grade += [row]
         print(self.items_grade)
         self.grid_grades.settings = {
             'rows_per_page': 0,

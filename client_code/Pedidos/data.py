@@ -93,3 +93,47 @@ def get_pedido_grades(pedido):
         )
 
     return result
+
+
+def get_grade_empresa(pedido_produto, codigo_cor, codigo_empresa):
+    grade = tuple(
+        [
+            tuple(
+                chain(
+                    *[
+                        (
+                            ppe["ProdutoEstoque"]["ProdutoTamanho"][
+                                "CodigoProdutoTamanho"
+                            ],
+                            ppe["ProdutoEstoque"]["ProdutoTamanho"][
+                                "NomeProdutoTamanho"
+                            ],
+                            ppee["Quantidade"],
+                        )
+                        for ppee in ppe["PedidoProdutoEstoqueEmpresa"]
+                        if ppee["CodigoEmpresa"] == codigo_empresa
+                    ]
+                )
+            )
+            for ppe in pedido_produto["PedidoProdutoEstoque"]
+            if (not codigo_cor and not ppe["ProdutoEstoque"]["ProdutoCor"])
+            or ppe["ProdutoEstoque"]["ProdutoCor"]["CodigoProdutoCor"] == codigo_cor
+        ]
+    )
+    return {
+        "CodigoProdutoTamanhoGrupo": pedido_produto["Produto"][
+            "CodigoProdutoTamanhoGrupo"
+        ],
+        "Grade": grade,
+    }
+
+
+def get_letra_grade(grades, grade):
+    filter_grades = list(
+        filter(
+            lambda d: d["CodigoProdutoTamanhoGrupo"]
+            == grade["CodigoProdutoTamanhoGrupo"],
+            grades,
+        )
+    )[0]["Grades"]
+    return [k for k in filter_grades.keys() if filter_grades[k] == grade["Grade"]][0]
