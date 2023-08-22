@@ -2,6 +2,9 @@ dependencies:
 - dep_id: dep_hx0f2ricv2qsv
   version: {dev: false}
   resolution_hints: {app_id: C6ZZPAPN4YYF5NVJ, name: Anvil Extras, package_name: anvil_extras}
+- dep_id: dep_ol86tjigjeku4e
+  version: {dev: false}
+  resolution_hints: {app_id: UAO767MEG4325KRB, name: DataGridJson, package_name: DataGridJson}
 services:
 - source: /runtime/services/tables.yml
   client_config: {enable_v2: true}
