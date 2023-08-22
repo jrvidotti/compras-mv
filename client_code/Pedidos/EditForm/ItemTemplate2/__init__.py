@@ -35,7 +35,7 @@ class ItemTemplate2(ItemTemplate2Template):
         for c in self.cores:
             row = {'cor': c["NomeProdutoCor"]}
             for e in self.parent.empresas:
-                grade_empresa = get_grade_empresa(self.item['PedidoProduto'], c['CodigoProdutoCor'], e)
+                grade_empresa = get_grade_empresa(self.item, c['CodigoProdutoCor'], e)
                 print(grade_empresa)
                 letra = get_letra_grade(self.parent.grades, grade_empresa)
                 print(letra)

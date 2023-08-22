@@ -136,4 +136,7 @@ def get_letra_grade(grades, grade):
             grades,
         )
     )[0]["Grades"]
-    return [k for k in filter_grades.keys() if filter_grades[k] == grade["Grade"]][0]
+    try:
+        return [k for k in filter_grades.keys() if filter_grades[k] == grade["Grade"]][0]
+    except:
+        return None
