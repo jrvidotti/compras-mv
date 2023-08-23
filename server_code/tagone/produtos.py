@@ -89,7 +89,7 @@ class TagoneProdutosClient(TagoneClient):
         url += ',ProdutoPreco($select=ValorVenda,CodigoTabelaPreco;$filter=(CodigoEmpresa eq null) and (Situacao eq true))'
         url += ',ProdutoTamanhoGrupo($select=CodigoProdutoTamanhoGrupo,NomeProdutoTamanhoGrupo)'
         url += ',ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true'
-        url += ';$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)'
+        url += ';$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)'
         url += ',Referencias($select=ReferenciaProduto;$filter=Situacao eq true)'
         url += ',Anexo($filter=Padrao eq true)'
         url += '&$orderby=CodigoProduto desc'

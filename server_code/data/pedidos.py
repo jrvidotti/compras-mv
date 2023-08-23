@@ -9,10 +9,36 @@ import anvil.server
 from datetime import datetime, timedelta
 import io
 import pandas as pd
-import itertools
+from itertools import chain
+import xlsxwriter
+
 from ..tagone.pedidos import TagonePedidosClient
 from ..utils.exceptions import NotFoundException
 from ..utils import auth
+
+
+@anvil.server.callable
+def get_pedido_arquivo(codigo_pedido: int, tipo: str):
+    auth.check_user_authorisation('pedidos.read')
+    if tipo != 'master' and tipo != 'filhos':
+        raise Exception('Tipo deve ser master ou filhos')
+    client = TagonePedidosClient()
+    pedido_raw = client.get_pedido(codigo_pedido)
+    pedido_fitted = fit_pedido(pedido_raw)
+    if tipo == 'filhos':
+        pedido_flatened = flat_pedido_filhos(pedido_fitted)
+        sort_by = ['CodigoPedido', 'Empresa_Codigo', 'Sku_CodigoBarra']
+    else: 
+        pedido_flatened = flat_pedido_master(pedido_fitted)
+        sort_by = ['CodigoPedido', 'Sku_CodigoBarra']
+    df = pd.DataFrame(pedido_flatened, columns=pedido_flatened[0].keys()).sort_values(by=sort_by)
+    content = io.BytesIO()
+    df.to_excel(content, index=False)
+    content.seek(0, 0)
+    return anvil.BlobMedia(content=content.read(), 
+                           content_type="application/vnd.ms-excel", 
+                           name=f"pedido-{codigo_pedido}-{tipo}.xlsx")
+
 
 # reduce complexity of pedido_produto
 def fit_pedido_produto(pedido_produto: dict) -> dict:
@@ -70,7 +96,7 @@ def fit_pedido(pedido: dict) -> dict:
 
 # flatten pedido by master
 def flat_pedido_master(pedido):
-    return list(itertools.chain(*[
+    return list(chain(*[
         [
             {
                 "CodigoPedido": pedido["CodigoPedido"],
@@ -97,7 +123,7 @@ def flat_pedido_master(pedido):
 
 # flatten pedido by children
 def flat_pedido_filhos(pedido):
-    return list(itertools.chain(*itertools.chain(*[
+    return list(chain(*chain(*[
         [
             [
                 {
@@ -129,33 +155,3 @@ def flat_pedido_filhos(pedido):
     ])))
 
 
-@anvil.server.callable
-def get_pedido_arquivo(codigo_pedido: int, tipo: str):
-    auth.check_user_authorisation('pedidos.read')
-    if tipo != 'master' and tipo != 'filhos':
-        raise Exception('Tipo deve ser master ou filhos')
-    client = TagonePedidosClient()
-    pedido_raw = client.get_pedido(codigo_pedido)
-    pedido_fitted = fit_pedido(pedido_raw)
-    if tipo == 'filhos':
-        pedido_flatened = flat_pedido_filhos(pedido_fitted)
-        sort_by = ['CodigoPedido', 'Empresa_Codigo', 'Sku_CodigoBarra']
-    else: 
-        pedido_flatened = flat_pedido_master(pedido_fitted)
-        sort_by = ['CodigoPedido', 'Sku_CodigoBarra']
-    df = pd.DataFrame(pedido_flatened, columns=pedido_flatened[0].keys()).sort_values(by=sort_by)
-    content = io.BytesIO()
-    df.to_excel(content, index=False)
-    content.seek(0, 0)
-    return anvil.BlobMedia(content=content.read(), 
-                           content_type="application/vnd.ms-excel", 
-                           name=f"pedido-{codigo_pedido}-{tipo}.xlsx")
-
-@anvil.server.callable
-def get_pedido(codigo_pedido: int):
-    auth.check_user_authorisation('pedidos.read')
-    client = TagonePedidosClient()
-    pedido_raw = client.get_pedido_2(codigo_pedido)
-    # pedido_fitted = fit_pedido(pedido_raw)
-    return pedido_raw
-    

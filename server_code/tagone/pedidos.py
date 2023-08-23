@@ -35,8 +35,10 @@ class TagonePedidosClient(TagoneProdutosClient):
         # path 1, pedido total consolidado: PedidoProduto -> Produto -> ProdutoEstoque
         codigo_pedido = int(codigo_pedido)
         url = f'{self.BASE_URL}/Pedido'
-        url += f'?$filter=CodigoPedido eq {codigo_pedido}'
-        url += '&$expand=PedidoProduto($select=CodigoPedidoProduto,Quantidade,QuantidadeRecebida,ValorProduto,ValorTotalProduto,CodigoVerbaCompraGrupo,ValorVenda;$orderby=Produto/NomeProduto;$expand=Produto($select=CodigoProduto,NomeProduto,CodigoProdutoTamanhoGrupo;$expand=ProdutoEstoque($select=CodigoProduto,CodigoProdutoEstoque,NomeProdutoEstoque;$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem),ProdutoTamanhoGrupo($select=CodigoProdutoTamanhoGrupo,NomeProdutoTamanhoGrupo),ProdutoCorGrupo($select=NomeProdutoCorGrupo)),PedidoProdutoEstoque($select=Quantidade,QuantidadeRecebida,QuantidadeGrade;$expand=ProdutoEstoque($select=CodigoProduto,CodigoProdutoEstoque;$expand=ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor),ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho)),PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))'
+        url += '?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa),PedidoProduto($select=ValorProduto;$expand=Produto($select=CodigoProduto,NomeCompleto,Anotacao;$expand=Anexo($filter=Padrao eq true),ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor))),PedidoProdutoEstoque($select=ProdutoEstoque,PedidoProdutoEstoqueEmpresa;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor)),PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))'
+        url += '&$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento'
+        url += f'&$filter=CodigoPedido eq {codigo_pedido}'
+        print(url)
         resp = self.session.get(url)
         pedidos = resp.json()['value']
         if not len(pedidos):

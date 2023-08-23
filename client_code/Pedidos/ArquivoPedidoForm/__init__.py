@@ -28,3 +28,14 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
         except NotFoundException:
             Notification('Pedido não encontrado', style="warning").show()
 
+    def btn_exportar_pedido_click(self, **event_args):
+        try:
+            result = anvil.server.call('export_pedido_xlsx', 
+                                       codigo_pedido=int(self.inp_codigo_pedido.text), 
+                                       all_attributes=True)
+            anvil.media.download(result)
+        except NotFoundException:
+            Notification('Pedido não encontrado', style="warning").show()
+
+
+

@@ -25,6 +25,16 @@ components:
   layout_properties: {grid_position: 'RBQOVY,CKTNKM'}
 - type: Button
   properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+    foreground: '', visible: true, text: Exportar pedido em Excel, font_size: null,
+    font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+    background: '', bold: false, underline: false, icon: ''}
+  name: btn_exportar_pedido
+  layout_properties:
+    col_widths: {}
+    grid_position: ZQEHLZ,FZIFAB
+  event_bindings: {click: btn_exportar_pedido_click}
+- type: Button
+  properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
     foreground: '', visible: true, text: Gerar arquivo "pedido master", font_size: null,
     font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
     background: '', bold: false, underline: false, icon: ''}
