@@ -18,6 +18,7 @@ class RowTemplate1(RowTemplate1Template):
         self.init_components(**properties)
         selecionados = local_storage.get(consts.key_selecionados, {})
         print(selecionados)
+        self.check_sel.text = str(self.item['CodigoProduto'])
         self.check_sel.checked = selecionados.get(str(self.item['CodigoProduto']), False)
 
     def row_click(self, **event_args):
@@ -45,7 +46,6 @@ class RowTemplate1(RowTemplate1Template):
         '''
         self.text_produto_2.content = f'''
             <table style="width:100%">
-            <tr><th>Código:</th><td>{self.item['CodigoProduto']}</td></tr>
             <tr><th>Referencia:</th><td>{self.item['Referencia']}</td></tr>
             <tr><th>Complemento:</th><td>{self.item['Complemento']}</td></tr>
             <tr><th>Anotação:</th><td>{self.item['Anotacao']}</td></tr>

@@ -92,8 +92,8 @@ class TagoneProdutosClient(TagoneClient):
         url += ';$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)'
         url += ',Referencias($select=ReferenciaProduto;$filter=Situacao eq true)'
         url += ',Anexo($filter=Padrao eq true)'
-        url += '&$orderby=CodigoProduto desc'
-        url += '&$top=100'
+        url += '&$orderby=NomeProduto asc'
+        url += '&$top=200'
         url += f'&$filter={filters}'
         resp = self.session.get(url)
         return resp.json()['value']
