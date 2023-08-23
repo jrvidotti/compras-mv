@@ -13,6 +13,8 @@ from ...utils import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from ..data import get_items_produtos_atributos, atributos_produtos, remap_produto_list
 import webbrowser
+from anvil.js.window import navigator
+from anvil_extras.storage import local_storage
 
 
 @routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
@@ -72,7 +74,6 @@ class ListForm(ListFormTemplate):
         # store filters for user
         produtos = anvil.server.call('get_produtos', filters=self.filters['Value'])
         self.repeating_panel_produtos.items = list(map(remap_produto_list, produtos))
-        print(self.repeating_panel_produtos.items)
 
     def btn_show_filters_click(self, **event_args):
         self.show_filters = not self.show_filters
@@ -80,5 +81,16 @@ class ListForm(ListFormTemplate):
 
     def btn_add_click(self, **event_args):
         webbrowser.open(f'{consts.tagone_base_url}/#/produto/')
+
+    def btn_copy_click(self, **event_args):
+        """This method is called when the button is clicked"""
+        selecionados = local_storage.get(consts.key_selecionados, {})
+        codigos = '\n'.join([k for k in selecionados.keys() if selecionados[k]])
+        print(codigos)
+        navigator.clipboard.writeText(codigos)
+
+    def btn_empty_click(self, **event_args):
+        local_storage[consts.key_selecionados] = {}
+
 
         
