@@ -23,32 +23,87 @@ components:
     background: '', bold: false, underline: false}
   name: inp_codigo_pedido
   layout_properties: {grid_position: 'RBQOVY,CKTNKM'}
-- type: Button
-  properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Exportar pedido em Excel, font_size: null,
-    font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-    background: '', bold: false, underline: false, icon: ''}
-  name: btn_exportar_pedido
-  layout_properties:
-    col_widths: {}
-    grid_position: ZQEHLZ,FZIFAB
-  event_bindings: {click: btn_exportar_pedido_click}
-- type: Button
-  properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Gerar arquivo "pedido master", font_size: null,
-    font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-    background: '', bold: false, underline: false, icon: ''}
-  name: btn_gerar_arquivo_master
-  layout_properties: {grid_position: 'ZQEHLZ,JAOLDZ'}
-  event_bindings: {click: btn_gerar_arquivo_click}
-- type: Button
-  properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Gerar arquivo "pedidos filhos", font_size: null,
-    font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-    background: '', bold: false, underline: false, icon: ''}
-  name: btn_gerar_arquivo_filhos
-  layout_properties:
-    col_widths: {}
-    grid_position: ZQEHLZ,LONWTD
-  event_bindings: {click: btn_gerar_arquivo_click}
+- type: ColumnPanel
+  properties: {role: outlined-card, col_widths: '{}'}
+  name: outlined_card_1
+  layout_properties: {grid_position: 'UVQSJW,ZMZCKU'}
+  components:
+  - type: Label
+    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Arquivo de pedido, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: label_3_copy
+    layout_properties:
+      col_widths: {}
+      grid_position: DDTFOT,GIXYLD
+  - type: CheckBox
+    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
+      foreground: '', allow_indeterminate: false, visible: true, text: Mostrar todos os atributos,
+      font_size: null, font: '', spacing_above: small, spacing_below: small, italic: false,
+      background: '', bold: false, checked: true, underline: false}
+    name: check_all_attributes
+    layout_properties: {grid_position: 'QGLXAQ,XEEVOO'}
+  - type: ColumnPanel
+    properties: {col_widths: '{}'}
+    name: column_panel_1
+    layout_properties: {grid_position: 'QGLXAQ,OEBQUQ'}
+    components:
+    - type: Label
+      properties: {role: null, align: left, tooltip: '', border: '', foreground: '',
+        visible: true, text: Ordenação, font_size: null, font: '', spacing_above: small,
+        icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+        underline: false, icon: ''}
+      name: label_4
+      layout_properties: {grid_position: 'ELPKVA,MHXIDJ'}
+    - type: RadioButton
+      properties: {role: null, selected: true, align: left, tooltip: '', border: '',
+        enabled: true, foreground: '', value: '', visible: true, text: 'Marca, Classificacao,
+          Grupo, Referencia', font_size: null, font: '', spacing_above: small, spacing_below: small,
+        italic: false, background: '', bold: false, group_name: radioGroup1, underline: false}
+      name: radio_button_1_copy
+      layout_properties:
+        col_widths: {}
+        grid_position: UKLQIV,PUZEUZ
+  - type: Button
+    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Exportar pedido em Excel, font_size: null,
+      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: btn_exportar_pedido
+    layout_properties:
+      col_widths: {}
+      grid_position: DCVMGZ,TFVBIB
+    event_bindings: {click: btn_exportar_pedido_click}
+- type: ColumnPanel
+  properties: {role: outlined-card, col_widths: '{}'}
+  name: outlined_card_2
+  layout_properties: {grid_position: 'GWTHMZ,NWMBAE'}
+  components:
+  - type: Label
+    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: 'Arquivos de etiqueta
+
+        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: label_3
+    layout_properties: {grid_position: 'MFZSJR,LOVMIT'}
+  - type: Button
+    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Gerar arquivo "pedido master", font_size: null,
+      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: btn_gerar_arquivo_master
+    layout_properties: {grid_position: 'HZNOBL,JLEPRF'}
+    event_bindings: {click: btn_gerar_arquivo_click}
+  - type: Button
+    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Gerar arquivo "pedidos filhos", font_size: null,
+      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: btn_gerar_arquivo_filhos
+    layout_properties:
+      col_widths: {}
+      grid_position: HZNOBL,UBSBXR
+    event_bindings: {click: btn_gerar_arquivo_click}
 is_package: true

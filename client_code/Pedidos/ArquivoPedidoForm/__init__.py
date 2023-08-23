@@ -32,7 +32,7 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
         try:
             result = anvil.server.call('export_pedido_xlsx', 
                                        codigo_pedido=int(self.inp_codigo_pedido.text), 
-                                       all_attributes=True)
+                                       all_attributes=self.check_all_attributes.checked)
             anvil.media.download(result)
         except NotFoundException:
             Notification('Pedido não encontrado', style="warning").show()
