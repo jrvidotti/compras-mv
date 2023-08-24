@@ -16,5 +16,9 @@ from ..utils import auth
 def get_url_tagone(url):
     auth.check_user_authorisation()
     client = TagoneClient()
-    data = client.session.get(client.BASE_URL + url).json()
+    resp = client.session.get(client.BASE_URL + url)
+    try:
+        data = resp.json()
+    except:
+        return resp.text
     return data['value'] if 'value' in data else data
