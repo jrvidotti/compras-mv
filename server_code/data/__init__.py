@@ -9,5 +9,12 @@ import anvil.server
 from datetime import datetime, timedelta
 from ..utils import consts
 from ..tagone import TagoneClient
+from ..utils import auth 
 
 
+@anvil.server.callable
+def get_url_tagone(url):
+    auth.check_user_authorisation()
+    client = TagoneClient()
+    data = client.session.get(client.BASE_URL + url).json()
+    return data['value'] if 'value' in data else data

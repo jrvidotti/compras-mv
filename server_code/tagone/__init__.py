@@ -95,3 +95,6 @@ class TagoneClient:
     def do_logout(self):
         self.set_cookie(None)
         self.user_data = None
+
+
+
