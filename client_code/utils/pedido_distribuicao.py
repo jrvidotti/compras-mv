@@ -36,6 +36,21 @@ formats["image"] = {**formats["unlocked"], "locked": True}
 formats["unlocked_decimal"] = {**formats["unlocked"], "num_format": 4}
 
 
+def number_str_to_list(lst):
+    return [float(d.replace(",", ".")) for d in lst.strip().split(";")] if lst else []
+
+
+def calc_desconto_total(descontos: list) -> float:
+    total = 1
+    for d in descontos:
+        total *= (100.0 - d) / 100.0
+    return 100.0 - total * 100.0
+
+
+def calc_prazo_medio(parcelamento: list) -> int:
+    return int((sum(parcelamento) / len(parcelamento))) if len(parcelamento) else None
+
+
 def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook):
     f_title = workbook.add_format({**formats["title"], "bg_color": "#366092"})
     f_title_orange = workbook.add_format({**formats["title"], "bg_color": "#E26B0A"})
@@ -47,187 +62,218 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     f_emphasis_int = workbook.add_format(formats["emphasis_int"])
     f_emphasis_decimal = workbook.add_format(formats["emphasis_decimal"])
 
-    def pedido_cabecalho(worksheet: xlsxwriter.Workbook.worksheet_class, row=0):
-        data_pedido = date.fromisoformat(pedido["DataPedido"].split("T")[0]) if pedido["DataPedido"] else None
-        data_previsao = date.fromisoformat(pedido["DataPrevisao"].split("T")[0]) if pedido["DataPrevisao"] else None
-        worksheet.merge_range(row, 0, row, 1, "CodigoPedido", f_title)
-        worksheet.merge_range(row, 2, row, 4, pedido["CodigoPedido"], f_emphasis)
-        worksheet.merge_range(row, 5, row, 6, "NumeroPedido", f_title)
-        worksheet.merge_range(row, 7, row, 9, pedido["NumeroPedido"], f_emphasis)
-        row += 1
-        worksheet.merge_range(row, 0, row, 1, "DataPedido", f_title)
-        worksheet.merge_range(row, 2, row, 4, data_pedido, f_emphasis_date)
-        worksheet.merge_range(row, 5, row, 6, "DataPrevisao", f_title)
-        worksheet.merge_range(row, 7, row, 9, data_previsao, f_emphasis_date)
-        row += 1
-        worksheet.merge_range(row, 0, row, 1, "Fornecedor", f_title)
-        worksheet.merge_range(row, 2, row, 4, pedido["Pessoa"]["NomePessoa"], f_emphasis)
-        worksheet.merge_range(row, 5, row, 6, "CNPJ", f_title)
-        worksheet.merge_range(row, 7, row, 9, pedido["Pessoa"]["CpfCnpj"], f_emphasis)
-        row += 1
-        worksheet.merge_range(row, 0, row, 1, "Desc. Produto", f_title)
-        worksheet.merge_range(row, 2, row, 4, pedido["DescontoProduto"], f_emphasis)
-        worksheet.merge_range(row, 5, row, 6, "Desc. Financeiro", f_title)
-        worksheet.merge_range(row, 7, row, 9, pedido["DescontoFinanceiro"], f_emphasis)
-        row += 1
-        worksheet.merge_range(row, 0, row, 1, "Parcelamento", f_title)
-        worksheet.merge_range(row, 2, row, 4, pedido["Parcelamento"], f_emphasis)
-        worksheet.merge_range(row, 5, row, 6, "Comprador", f_title)
-        worksheet.merge_range(row, 7, row, 9, pedido["Comprador"]["NomePessoa"], f_emphasis)
-        row += 1
-        worksheet.merge_range(row, 0, row + 1, 1, "Observacao", f_title)
-        worksheet.merge_range(row, 2, row + 1, 9, pedido["Observacao"], f_unlocked)
-        row += 2
-        worksheet.merge_range(row, 0, row + 1, 1, "ObservacaoFinanceira", f_title)
-        worksheet.merge_range(row, 2, row + 1, 9, pedido["ObservacaoFinanceira"], f_unlocked)
-        row += 2
-        return row
+    worksheet = workbook.add_worksheet()
+    write_rng = worksheet.merge_range
+    write = worksheet.write
 
-    def build_sheet():
-        worksheet = workbook.add_worksheet()
-        worksheet.set_paper(9)  # A4
-        worksheet.fit_to_pages(1, 0)
-        worksheet.set_landscape()
-        worksheet.set_margins(0.3, 0.3, 0.3, 0.3)
+    worksheet.set_paper(9)  # A4
+    worksheet.fit_to_pages(1, 0)
+    worksheet.set_landscape()
+    worksheet.set_margins(0.3, 0.3, 0.3, 0.3)
+    row = 0
 
-        row = pedido_cabecalho(worksheet, row=0)
+    data_pedido = date.fromisoformat(pedido["DataPedido"].split("T")[0]) if pedido["DataPedido"] else None
+    data_previsao = date.fromisoformat(pedido["DataPrevisao"].split("T")[0]) if pedido["DataPrevisao"] else None
 
-        qt_col_inicial = 8
-        qt_tamanhos = pedido["QtdeTamanhos"]
-        qt_empresas = len(pedido["Empresas"])
+    desc_produto = number_str_to_list(pedido["DescontoProduto"])
+    desc_produto_total = calc_desconto_total(desc_produto)
+    desc_produto_str = "+".join([str(d) for d in desc_produto]).replace(".", ",")
 
-        pp = pedido["PedidoProduto"]
-        for marca, marca_classificacoes in pp.items():
-            for classificacao, classificacao_departamentos in marca_classificacoes.items():
-                for departamento, departamento_grupos in classificacao_departamentos.items():
-                    for grupo, grupo_produtos in departamento_grupos.items():
-                        row += 1
-                        worksheet.merge_range(row, 0, row, 1, "Marca", f_title_orange)
-                        worksheet.merge_range(row, 2, row, 4, marca, f_emphasis)
-                        worksheet.merge_range(row, 5, row, 6, "Classificação", f_title_orange)
-                        worksheet.merge_range(row, 7, row, 9, classificacao, f_emphasis)
-                        row += 1
-                        worksheet.merge_range(row, 0, row, 1, "Departamento", f_title_orange)
-                        worksheet.merge_range(row, 2, row, 4, departamento, f_emphasis)
-                        worksheet.merge_range(row, 5, row, 6, "Grupo/Mod/Mat", f_title_orange)
-                        worksheet.merge_range(row, 7, row, 9, grupo, f_emphasis)
-                        row += 2
-                        for referencia, produto in grupo_produtos.items():
-                            for cor, tamanhos in produto["ProdutoEstoque"].items():
-                                # row += 1
-                                worksheet.write(row, 3, "Produto", f_title)
-                                worksheet.merge_range(row, 4, row, 5, referencia, f_emphasis)
-                                worksheet.merge_range(row, 6, row, 7, produto["Referencias"], f_emphasis)
-                                worksheet.write(row + 1, 3, "Compl.", f_title)
-                                worksheet.merge_range(row + 1, 4, row + 1, 7, produto["Complemento"], f_emphasis)
-                                worksheet.write(row + 2, 3, "Código", f_title)
-                                worksheet.merge_range(row + 2, 4, row + 2, 5, produto["CodigoProduto"], f_emphasis)
-                                worksheet.merge_range(row + 2, 6, row + 2, 7, cor, f_emphasis)
-                                worksheet.write(row + 3, 3, "Custo", f_title)
-                                cell_custo = xl_rowcol_to_cell(row + 3, 4)
-                                worksheet.write(row + 3, 4, produto["ValorProduto"], f_unlocked_decimal)
-                                worksheet.write(row + 3, 5, "Preço", f_title)
-                                cell_preco = xl_rowcol_to_cell(row + 3, 6)
-                                worksheet.write(row + 3, 6, produto["ValorVenda"], f_unlocked_decimal)
-                                worksheet.write(row + 3, 7, f"={cell_preco}/{cell_custo}", f_emphasis_decimal)
-                                worksheet.write(row + 4, 3, "Obs.", f_title)
-                                worksheet.merge_range(row + 4, 4, row + 4, 7, produto["Anotacao"], f_unlocked)
-                                worksheet.merge_range(
-                                    row, 0, row + 4, 2, f'=_xlfn.IMAGE("{produto["Anexo"]["Url"]}")', f_image
-                                )
-                                worksheet.write(row, 8, "Grade", f_title)
+    desc_financeiro = number_str_to_list(pedido["DescontoFinanceiro"])
+    desc_financeiro_total = calc_desconto_total(desc_financeiro)
+    desc_financeiro_str = "+".join([str(d) for d in desc_financeiro]).replace(".", ",")
 
-                                col_total_empresa = qt_col_inicial + qt_tamanhos + 1 + qt_empresas + 1
-                                col_metadata = col_total_empresa + 3
+    parcelamento = number_str_to_list(pedido["Parcelamento"])
+    prazo_medio = calc_prazo_medio(parcelamento)
+    parcelamento_str = "/".join([str(int(d)) for d in parcelamento])
 
-                                for i, (tamanho, produto_estoque) in enumerate(tamanhos.items()):
-                                    worksheet.write(row, 9 + i, tamanho, f_title)
-                                    worksheet.write(row, col_metadata + 1 + i, produto_estoque["CodigoProdutoEstoque"])
-                                for i in range(i + 1, qt_tamanhos):
-                                    worksheet.write(row, 9 + i, None, f_title)
-                                worksheet.write(row, 9 + i + 1, "Qt", f_title)
-                                for i, empresa in enumerate(pedido["Empresas"]):
-                                    worksheet.write(row, 9 + qt_tamanhos + 1 + i, empresa, f_title)
+    write_rng(row, 0, row, 1, "CodigoPedido", f_title)
+    write_rng(row, 2, row, 4, pedido["CodigoPedido"], f_emphasis)
+    write_rng(row, 5, row, 6, "NumeroPedido", f_title)
+    write_rng(row, 7, row, 9, pedido["NumeroPedido"], f_emphasis)
+    row += 1
+    write_rng(row, 0, row, 1, "DataPedido", f_title)
+    write_rng(row, 2, row, 4, data_pedido, f_emphasis_date)
+    write_rng(row, 5, row, 6, "DataPrevisao", f_title)
+    write_rng(row, 7, row, 9, data_previsao, f_emphasis_date)
+    row += 1
+    write_rng(row, 0, row, 1, "Fornecedor", f_title)
+    write_rng(row, 2, row, 4, pedido["Pessoa"]["NomePessoa"], f_emphasis)
+    write_rng(row, 5, row, 6, "CNPJ", f_title)
+    write_rng(row, 7, row, 9, pedido["Pessoa"]["CpfCnpj"], f_emphasis)
+    row += 1
+    write_rng(row, 0, row, 1, "Desc. Produto", f_title)
+    write_rng(row, 2, row, 3, desc_produto_str, f_emphasis)
 
-                                worksheet.write(row, col_total_empresa, "Qt", f_title)
-                                worksheet.write(row, col_total_empresa + 1, "QtTot", f_title)
-                                worksheet.write(row, col_total_empresa + 2, "VlrTot", f_title)
+    cell_desc_produto_total = xl_rowcol_to_cell(row, 4, True, True)
+    write(row, 4, desc_produto_total, f_emphasis_decimal)
+    write_rng(row, 5, row, 6, "Desc. Financeiro", f_title)
+    write_rng(row, 7, row, 8, desc_financeiro_str, f_emphasis)
+    write(row, 9, desc_financeiro_total, f_emphasis_decimal)
+    row += 1
+    write_rng(row, 0, row, 1, "Parcelamento", f_title)
+    write_rng(row, 2, row, 3, parcelamento_str, f_emphasis)
 
-                                worksheet.write(row, col_metadata, produto["CodigoProduto"])
-                                row += 1
+    cell_prazo_medio = xl_rowcol_to_cell(row, 4, True, True)
+    write(row, 4, prazo_medio, f_emphasis_int)
+    write_rng(row, 5, row, 6, "Comprador", f_title)
+    write_rng(row, 7, row, 9, pedido["Comprador"]["NomePessoa"], f_emphasis)
+    row += 1
+    write_rng(row, 0, row + 1, 1, "Observacao", f_title)
+    write_rng(row, 2, row + 1, 9, pedido["Observacao"], f_unlocked)
+    row += 2
+    write_rng(row, 0, row + 1, 1, "ObservacaoFinanceira", f_title)
+    write_rng(row, 2, row + 1, 9, pedido["ObservacaoFinanceira"], f_unlocked)
+    row += 2
 
-                                def write_grade(row, grade):
-                                    worksheet.write(row, qt_col_inicial, grade["NomeGrade"], f_unlocked)
-                                    j = -1
-                                    if grade["TamanhoQtdeUn"]:
-                                        for j, qtd in enumerate(grade["TamanhoQtdeUn"].values()):
-                                            worksheet.write(row, qt_col_inicial + 1 + j, qtd, f_unlocked)
-                                    for j in range(j + 1, qt_tamanhos):
-                                        worksheet.write(row, qt_col_inicial + 1 + j, None, f_unlocked)
+    qt_col_inicial = 8
+    qt_tamanhos = pedido["QtdeTamanhos"]
+    qt_empresas = len(pedido["Empresas"])
 
-                                    worksheet.write(
-                                        row,
-                                        qt_col_inicial + qt_tamanhos + 1,
-                                        f"=SUM({xl_rowcol_to_cell(row, qt_col_inicial + 1)}:{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos)})",
-                                        f_emphasis,
-                                    )
-                                    for j, empresa in enumerate(pedido["Empresas"]):
-                                        worksheet.write(
-                                            row,
-                                            qt_col_inicial + qt_tamanhos + 2 + j,
-                                            grade["EmpresaQtdeGrades"][empresa]
-                                            if grade["EmpresaQtdeGrades"] and empresa in grade["EmpresaQtdeGrades"]
-                                            else None,
-                                            f_unlocked,
-                                        )
-                                    worksheet.write(
-                                        row,
-                                        qt_col_inicial + qt_tamanhos + qt_empresas + 2,
-                                        f"={xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)}*SUM({xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2)}:{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + qt_empresas + 1)})",
-                                        f_emphasis_int,
-                                    )
+    pp = pedido["PedidoProduto"]
+    for marca, marca_classificacoes in pp.items():
+        for classificacao, classificacao_departamentos in marca_classificacoes.items():
+            for departamento, departamento_grupos in classificacao_departamentos.items():
+                for grupo, grupo_produtos in departamento_grupos.items():
+                    row += 1
+                    write_rng(row, 0, row, 1, "Marca", f_title_orange)
+                    write_rng(row, 2, row, 4, marca, f_emphasis)
+                    write_rng(row, 5, row, 6, "Classificação", f_title_orange)
+                    write_rng(row, 7, row, 9, classificacao, f_emphasis)
+                    row += 1
+                    write_rng(row, 0, row, 1, "Departamento", f_title_orange)
+                    write_rng(row, 2, row, 4, departamento, f_emphasis)
+                    write_rng(row, 5, row, 6, "Grupo/Mod/Mat", f_title_orange)
+                    write_rng(row, 7, row, 9, grupo, f_emphasis)
+                    row += 2
+                    for referencia, produto in grupo_produtos.items():
+                        for cor, tamanhos in produto["ProdutoEstoque"].items():
+                            # row += 1
+                            write(row, 3, "Produto", f_title)
+                            write_rng(row, 4, row, 5, referencia, f_emphasis)
+                            write_rng(row, 6, row, 7, produto["Referencias"], f_emphasis)
+                            write(row + 1, 3, "Compl.", f_title)
+                            write_rng(row + 1, 4, row + 1, 7, produto["Complemento"], f_emphasis)
+                            write(row + 2, 3, "Código", f_title)
+                            write_rng(row + 2, 4, row + 2, 5, produto["CodigoProduto"], f_emphasis)
+                            write_rng(row + 2, 6, row + 2, 7, cor, f_emphasis)
+                            write(row + 3, 3, "CB/CL/PV", f_title)
+                            cell_custo_bruto = xl_rowcol_to_cell(row + 3, 4)
+                            write(
+                                row + 3,
+                                4,
+                                f'={produto["ValorProduto"]}/(1-{cell_desc_produto_total}/100)',
+                                f_unlocked_decimal,
+                            )
+                            cell_custo = xl_rowcol_to_cell(row + 3, 5)
+                            write(
+                                row + 3, 5, f"={cell_custo_bruto}*(1-{cell_desc_produto_total}/100)", f_emphasis_decimal
+                            )
+                            cell_preco = xl_rowcol_to_cell(row + 3, 6)
+                            write(row + 3, 6, produto["ValorVenda"], f_unlocked_decimal)
+                            write(row + 3, 7, f"={cell_preco}/{cell_custo}", f_emphasis_decimal)
+                            write(row + 4, 3, "Obs.", f_title)
+                            write_rng(row + 4, 4, row + 4, 7, produto["Anotacao"], f_unlocked)
+                            write_rng(
+                                row,
+                                0,
+                                row + 4,
+                                2,
+                                f'=_xlfn.IMAGE("{produto["Anexo"]["Url"]}")' if produto["Anexo"]["Url"] else None,
+                                f_image,
+                            )
+                            write(row, 8, "Grade", f_title)
 
-                                i = -1
-                                for i, grade in enumerate(produto["Grades"]):
-                                    write_grade(row + i, grade)
+                            col_total_empresa = qt_col_inicial + qt_tamanhos + 1 + qt_empresas + 1
+                            col_metadata = col_total_empresa + 3
 
-                                if i + 1 < 4:
-                                    for i in range(i + 1, 4):
-                                        write_grade(row + i, defaultdict(lambda: None))
-                                    add_row = 4
-                                else:
-                                    add_row = i + 1
+                            for i, (tamanho, produto_estoque) in enumerate(tamanhos.items()):
+                                write(row, 9 + i, tamanho, f_title)
+                                write(row, col_metadata + 1 + i, produto_estoque["CodigoProdutoEstoque"])
+                            for i in range(i + 1, qt_tamanhos):
+                                write(row, 9 + i, None, f_title)
+                            write(row, 9 + i + 1, "Qt", f_title)
+                            for i, empresa in enumerate(pedido["Empresas"]):
+                                write(row, 9 + qt_tamanhos + 1 + i, empresa, f_title)
 
-                                worksheet.write(
+                            write(row, col_total_empresa, "Qt", f_title)
+                            write(row, col_total_empresa + 1, "QtTot", f_title)
+                            write(row, col_total_empresa + 2, "VlrTot", f_title)
+
+                            write(row, col_metadata, produto["CodigoProduto"])
+                            row += 1
+
+                            def write_grade(row, grade):
+                                write(row, qt_col_inicial, grade["NomeGrade"], f_unlocked)
+                                j = -1
+                                if grade["TamanhoQtdeUn"]:
+                                    for j, qtd in enumerate(grade["TamanhoQtdeUn"].values()):
+                                        write(row, qt_col_inicial + 1 + j, qtd, f_unlocked)
+                                for j in range(j + 1, qt_tamanhos):
+                                    write(row, qt_col_inicial + 1 + j, None, f_unlocked)
+
+                                write(
                                     row,
-                                    col_total_empresa + 1,
-                                    f"=SUM({xl_rowcol_to_cell(row, col_total_empresa)}:{xl_rowcol_to_cell(row + add_row - 1, col_total_empresa)})",
+                                    qt_col_inicial + qt_tamanhos + 1,
+                                    f"=SUM({xl_rowcol_to_cell(row, qt_col_inicial + 1)}:{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos)})",
+                                    f_emphasis,
+                                )
+                                for j, empresa in enumerate(pedido["Empresas"]):
+                                    write(
+                                        row,
+                                        qt_col_inicial + qt_tamanhos + 2 + j,
+                                        grade["EmpresaQtdeGrades"][empresa]
+                                        if grade["EmpresaQtdeGrades"] and empresa in grade["EmpresaQtdeGrades"]
+                                        else None,
+                                        f_unlocked,
+                                    )
+                                write(
+                                    row,
+                                    qt_col_inicial + qt_tamanhos + qt_empresas + 2,
+                                    f"={xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)}*SUM({xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2)}:{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + qt_empresas + 1)})",
                                     f_emphasis_int,
                                 )
-                                worksheet.write(
-                                    row,
-                                    col_total_empresa + 2,
-                                    f"={xl_rowcol_to_cell(row, col_total_empresa + 1)}*{cell_custo}",
-                                    f_emphasis_decimal,
-                                )
 
-                                row += add_row
+                            i = -1
+                            for i, grade in enumerate(produto["Grades"]):
+                                write_grade(row + i, grade)
 
-        worksheet.set_column(
-            qt_col_inicial + 1,
-            qt_col_inicial + qt_tamanhos + 2 + qt_empresas,
-            4,
-        )
+                            if i + 1 < 4:
+                                for i in range(i + 1, 4):
+                                    write_grade(row + i, defaultdict(lambda: None))
+                                add_row = 4
+                            else:
+                                add_row = i + 1
 
-        col_qt_total_linha = qt_col_inicial + qt_tamanhos + qt_empresas + 2
-        worksheet.set_column(col_qt_total_linha, col_qt_total_linha, None, None, {"hidden": True})
+                            write(
+                                row,
+                                col_total_empresa + 1,
+                                f"=SUM({xl_rowcol_to_cell(row, col_total_empresa)}:{xl_rowcol_to_cell(row + add_row - 1, col_total_empresa)})",
+                                f_emphasis_int,
+                            )
+                            write(
+                                row,
+                                col_total_empresa + 2,
+                                f"={xl_rowcol_to_cell(row, col_total_empresa + 1)}*{cell_custo}",
+                                f_emphasis_decimal,
+                            )
 
-        cols_metadata = xl_col_to_name(col_metadata) + ":" + xl_col_to_name(col_metadata + qt_tamanhos + 1)
-        worksheet.set_column(cols_metadata, None, None, {"hidden": True})
+                            row += add_row
 
-        worksheet.protect()
+    worksheet.set_column(
+        qt_col_inicial + 1,
+        qt_col_inicial + qt_tamanhos + 2 + qt_empresas,
+        4,
+    )
 
-    build_sheet()
+    col_qt_total_linha = qt_col_inicial + qt_tamanhos + qt_empresas + 2
+    worksheet.set_column(col_qt_total_linha, col_qt_total_linha, None, None, {"hidden": True})
+
+    cols_metadata = xl_col_to_name(col_metadata) + ":" + xl_col_to_name(col_metadata + qt_tamanhos + 1)
+    worksheet.set_column(cols_metadata, None, None, {"hidden": True})
+
+    worksheet.protect()
+
     workbook.close()
 
     return workbook
