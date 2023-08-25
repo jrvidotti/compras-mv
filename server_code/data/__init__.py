@@ -13,7 +13,7 @@ from ..utils import auth
 
 
 @anvil.server.callable
-def get_url_tagone(url):
+def tagone_get(url):
     auth.check_user_authorisation()
     client = TagoneClient()
     resp = client.session.get(client.BASE_URL + url)
