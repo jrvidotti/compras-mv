@@ -78,4 +78,48 @@ components:
       col_widths: {}
       grid_position: HZNOBL,UBSBXR
     event_bindings: {click: btn_gerar_arquivo_click}
+- type: ColumnPanel
+  properties: {role: outlined-card, col_widths: '{}'}
+  name: outlined_card_1_copy
+  layout_properties:
+    col_widths: {}
+    grid_position: DDDMOH,UDSAIT
+  components:
+  - type: Label
+    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Importar distribuição do pedido, font_size: null, font: '',
+      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: label_3_copy_2
+    layout_properties:
+      col_widths: {}
+      grid_position: DDTFOT,GIXYLD
+  - type: FileLoader
+    properties:
+      role: filled-button
+      show_state: true
+      align: center
+      tooltip: ''
+      border: ''
+      file_types: .xlsx
+      enabled: true
+      files: []
+      foreground: ''
+      visible: true
+      text: Selecionar arquivo
+      font_size: null
+      font: ''
+      spacing_above: small
+      icon_align: left
+      spacing_below: small
+      italic: false
+      file: null
+      background: ''
+      bold: false
+      underline: false
+      multiple: false
+      icon: fa:upload
+    name: file_loader_1
+    layout_properties: {grid_position: 'ZPKDZI,IXQPDQ'}
+    event_bindings: {change: file_loader_1_change}
 is_package: true

@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 import xlsxwriter
 from xlsxwriter.utility import xl_rowcol_to_cell, xl_col_to_name
-import ..
+from .consts import consts_pedido as consts
 
 formats = {
     "emphasis": {
@@ -41,15 +41,15 @@ def number_str_to_list(lst):
     return [float(d.replace(",", ".")) for d in lst.strip().split(";")] if lst else []
 
 
-def calc_desconto_total(descontos: list[float]):
+def calc_desconto_total(descontos: list) -> float:
     total = 1
     for d in descontos:
         total *= (100 - d) / 100
     return 100 - total * 100
 
 
-def calc_prazo_medio(parcelamento: list[int]):
-    return (sum(parcelamento) / len(parcelamento)) if len(parcelamento) else None
+def calc_prazo_medio(parcelamento: list) -> int:
+    return int((sum(parcelamento) / len(parcelamento))) if len(parcelamento) else None
 
 
 def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook):
@@ -316,6 +316,9 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     add_param("codigo_sku_ini_col", c)
     c += qt_tamanhos - 1
     add_param("codigo_sku_fim_col", c)
+
+    worksheet.set_row(0, None, None, {"hidden": True})
+    worksheet.set_row(1, None, None, {"hidden": True})
 
     worksheet.set_column(
         qt_col_inicial + 1,

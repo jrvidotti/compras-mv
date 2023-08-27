@@ -36,5 +36,11 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
         except NotFoundException:
             Notification('Pedido não encontrado', style="warning").show()
 
+    def file_loader_1_change(self, file, **event_args):
+        if len(self.file_loader_1.files):
+            arquivo = self.file_loader_1.files[0]
+            
+
+
 
 
