@@ -8,6 +8,7 @@ from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribui
 
 @anvil.server.callable
 def import_pedido_distribuicao(arquivo):
+    print(arquivo) 
     workbook = openpyxl.load_workbook(arquivo, data_only=True)
     pedido = get_pedido_payload_from_distribuicao(workbook)    
     return pedido
