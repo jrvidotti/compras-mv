@@ -2,6 +2,7 @@ from collections import defaultdict
 from datetime import date
 import xlsxwriter
 from xlsxwriter.utility import xl_rowcol_to_cell, xl_col_to_name
+import ..
 
 formats = {
     "emphasis": {
@@ -40,15 +41,15 @@ def number_str_to_list(lst):
     return [float(d.replace(",", ".")) for d in lst.strip().split(";")] if lst else []
 
 
-def calc_desconto_total(descontos: list) -> float:
+def calc_desconto_total(descontos: list[float]):
     total = 1
     for d in descontos:
-        total *= (100.0 - d) / 100.0
-    return 100.0 - total * 100.0
+        total *= (100 - d) / 100
+    return 100 - total * 100
 
 
-def calc_prazo_medio(parcelamento: list) -> int:
-    return int((sum(parcelamento) / len(parcelamento))) if len(parcelamento) else None
+def calc_prazo_medio(parcelamento: list[int]):
+    return (sum(parcelamento) / len(parcelamento)) if len(parcelamento) else None
 
 
 def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook):
@@ -65,13 +66,18 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     worksheet = workbook.add_worksheet()
     write_rng = worksheet.merge_range
     write = worksheet.write
+    next_param_col = 0
+
+    def add_param(name, value):
+        nonlocal next_param_col
+        write(0, next_param_col, name)
+        write(1, next_param_col, value)
+        next_param_col += 1
 
     worksheet.set_paper(9)  # A4
     worksheet.fit_to_pages(1, 0)
     worksheet.set_landscape()
     worksheet.set_margins(0.3, 0.3, 0.3, 0.3)
-    row = 0
-
     data_pedido = date.fromisoformat(pedido["DataPedido"].split("T")[0]) if pedido["DataPedido"] else None
     data_previsao = date.fromisoformat(pedido["DataPrevisao"].split("T")[0]) if pedido["DataPrevisao"] else None
 
@@ -87,8 +93,10 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     prazo_medio = calc_prazo_medio(parcelamento)
     parcelamento_str = "/".join([str(int(d)) for d in parcelamento])
 
-    write_rng(row, 0, row, 1, "CodigoPedido", f_title)
-    write_rng(row, 2, row, 4, pedido["CodigoPedido"], f_emphasis)
+    row = 2
+    write_rng(row, 0, row, 1, consts.cabecalho_codigo_pedido, f_title)
+    write_rng(row, 2, row, 4, pedido["CodigoPedido"], f_unlocked)
+    add_param("codigo_pedido", f"={xl_rowcol_to_cell(row, 2)}")
     write_rng(row, 5, row, 6, "NumeroPedido", f_title)
     write_rng(row, 7, row, 9, pedido["NumeroPedido"], f_emphasis)
     row += 1
@@ -102,7 +110,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     write_rng(row, 5, row, 6, "CNPJ", f_title)
     write_rng(row, 7, row, 9, pedido["Pessoa"]["CpfCnpj"], f_emphasis)
     row += 1
-    write_rng(row, 0, row, 1, "Desc. Produto", f_title)
+    write_rng(row, 0, row, 1, consts.cabecalho_desconto, f_title)
     write_rng(row, 2, row, 3, desc_produto_str, f_emphasis)
 
     cell_desc_produto_total = xl_rowcol_to_cell(row, 4, True, True)
@@ -114,16 +122,17 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     write_rng(row, 0, row, 1, "Parcelamento", f_title)
     write_rng(row, 2, row, 3, parcelamento_str, f_emphasis)
 
-    cell_prazo_medio = xl_rowcol_to_cell(row, 4, True, True)
     write(row, 4, prazo_medio, f_emphasis_int)
     write_rng(row, 5, row, 6, "Comprador", f_title)
     write_rng(row, 7, row, 9, pedido["Comprador"]["NomePessoa"], f_emphasis)
     row += 1
-    write_rng(row, 0, row + 1, 1, "Observacao", f_title)
+    write_rng(row, 0, row + 1, 1, consts.cabecalho_obs, f_title)
     write_rng(row, 2, row + 1, 9, pedido["Observacao"], f_unlocked)
+    add_param("obs", f"={xl_rowcol_to_cell(row, 2)}")
     row += 2
-    write_rng(row, 0, row + 1, 1, "ObservacaoFinanceira", f_title)
+    write_rng(row, 0, row + 1, 1, consts.cabecalho_obs_financ, f_title)
     write_rng(row, 2, row + 1, 9, pedido["ObservacaoFinanceira"], f_unlocked)
+    add_param("obs_financ", f"={xl_rowcol_to_cell(row, 2)}")
     row += 2
 
     qt_col_inicial = 8
@@ -133,31 +142,48 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     pp = pedido["PedidoProduto"]
     for marca, marca_classificacoes in pp.items():
         for classificacao, classificacao_departamentos in marca_classificacoes.items():
-            for departamento, departamento_grupos in classificacao_departamentos.items():
+            for (
+                departamento,
+                departamento_grupos,
+            ) in classificacao_departamentos.items():
                 for grupo, grupo_produtos in departamento_grupos.items():
                     row += 1
-                    write_rng(row, 0, row, 1, "Marca", f_title_orange)
+                    write_rng(row, 0, row, 1, consts.produto_marca, f_title_orange)
                     write_rng(row, 2, row, 4, marca, f_emphasis)
-                    write_rng(row, 5, row, 6, "Classificação", f_title_orange)
+                    write_rng(row, 5, row, 6, consts.produto_classificacao, f_title_orange)
                     write_rng(row, 7, row, 9, classificacao, f_emphasis)
                     row += 1
-                    write_rng(row, 0, row, 1, "Departamento", f_title_orange)
+                    write_rng(row, 0, row, 1, consts.produto_departamento, f_title_orange)
                     write_rng(row, 2, row, 4, departamento, f_emphasis)
-                    write_rng(row, 5, row, 6, "Grupo/Mod/Mat", f_title_orange)
+                    write_rng(row, 5, row, 6, consts.produto_grupo_mm, f_title_orange)
                     write_rng(row, 7, row, 9, grupo, f_emphasis)
                     row += 2
                     for referencia, produto in grupo_produtos.items():
                         for cor, tamanhos in produto["ProdutoEstoque"].items():
                             # row += 1
-                            write(row, 3, "Produto", f_title)
+                            write(row, 3, consts.produto_produto, f_title)
                             write_rng(row, 4, row, 5, referencia, f_emphasis)
                             write_rng(row, 6, row, 7, produto["Referencias"], f_emphasis)
-                            write(row + 1, 3, "Compl.", f_title)
-                            write_rng(row + 1, 4, row + 1, 7, produto["Complemento"], f_emphasis)
-                            write(row + 2, 3, "Código", f_title)
-                            write_rng(row + 2, 4, row + 2, 5, produto["CodigoProduto"], f_emphasis)
+                            write(row + 1, 3, consts.produto_complemento, f_title)
+                            write_rng(
+                                row + 1,
+                                4,
+                                row + 1,
+                                7,
+                                produto["Complemento"],
+                                f_emphasis,
+                            )
+                            write(row + 2, 3, consts.produto_codigo, f_title)
+                            write_rng(
+                                row + 2,
+                                4,
+                                row + 2,
+                                5,
+                                produto["CodigoProduto"],
+                                f_emphasis,
+                            )
                             write_rng(row + 2, 6, row + 2, 7, cor, f_emphasis)
-                            write(row + 3, 3, "CB/CL/PV", f_title)
+                            write(row + 3, 3, consts.produto_valor, f_title)
                             cell_custo_bruto = xl_rowcol_to_cell(row + 3, 4)
                             write(
                                 row + 3,
@@ -167,11 +193,19 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                             )
                             cell_custo = xl_rowcol_to_cell(row + 3, 5)
                             write(
-                                row + 3, 5, f"={cell_custo_bruto}*(1-{cell_desc_produto_total}/100)", f_emphasis_decimal
+                                row + 3,
+                                5,
+                                f"={cell_custo_bruto}*(1-{cell_desc_produto_total}/100)",
+                                f_emphasis_decimal,
                             )
                             cell_preco = xl_rowcol_to_cell(row + 3, 6)
                             write(row + 3, 6, produto["ValorVenda"], f_unlocked_decimal)
-                            write(row + 3, 7, f"={cell_preco}/{cell_custo}", f_emphasis_decimal)
+                            write(
+                                row + 3,
+                                7,
+                                f"={cell_preco}/{cell_custo}",
+                                f_emphasis_decimal,
+                            )
                             write(row + 4, 3, "Obs.", f_title)
                             write_rng(row + 4, 4, row + 4, 7, produto["Anotacao"], f_unlocked)
                             write_rng(
@@ -182,23 +216,27 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                 f'=_xlfn.IMAGE("{produto["Anexo"]["Url"]}")' if produto["Anexo"]["Url"] else None,
                                 f_image,
                             )
-                            write(row, 8, "Grade", f_title)
+                            write(row, 8, consts.produto_grade, f_title)
 
                             col_total_empresa = qt_col_inicial + qt_tamanhos + 1 + qt_empresas + 1
                             col_metadata = col_total_empresa + 3
 
                             for i, (tamanho, produto_estoque) in enumerate(tamanhos.items()):
                                 write(row, 9 + i, tamanho, f_title)
-                                write(row, col_metadata + 1 + i, produto_estoque["CodigoProdutoEstoque"])
+                                write(
+                                    row,
+                                    col_metadata + 1 + i,
+                                    produto_estoque["CodigoProdutoEstoque"],
+                                )
                             for i in range(i + 1, qt_tamanhos):
                                 write(row, 9 + i, None, f_title)
-                            write(row, 9 + i + 1, "Qt", f_title)
+                            write(row, 9 + i + 1, consts.produto_qt_1, f_title)
                             for i, empresa in enumerate(pedido["Empresas"]):
                                 write(row, 9 + qt_tamanhos + 1 + i, empresa, f_title)
 
-                            write(row, col_total_empresa, "Qt", f_title)
-                            write(row, col_total_empresa + 1, "QtTot", f_title)
-                            write(row, col_total_empresa + 2, "VlrTot", f_title)
+                            write(row, col_total_empresa, consts.produto_qt_2, f_title)
+                            write(row, col_total_empresa + 1, consts.produto_qt_tot, f_title)
+                            write(row, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
 
                             write(row, col_metadata, produto["CodigoProduto"])
                             row += 1
@@ -259,6 +297,25 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                             )
 
                             row += add_row
+
+    add_param("produto_col", 3 + 1)
+    add_param("custo_bruto_desloc", 1)
+    add_param("custo_liquido_desloc", 2)
+    add_param("preco_desloc", 3)
+    c = qt_col_inicial + 2
+    add_param("grade_ini_col", c)
+    c += qt_tamanhos - 1
+    add_param("grade_fim_col", c)
+    c += 2
+    add_param("empresas_ini_col", c)
+    c += qt_empresas - 1
+    add_param("empresas_fim_col", c)
+    c += 4
+    add_param("codigo_produto_col", c)
+    c += 1
+    add_param("codigo_sku_ini_col", c)
+    c += qt_tamanhos - 1
+    add_param("codigo_sku_fim_col", c)
 
     worksheet.set_column(
         qt_col_inicial + 1,
