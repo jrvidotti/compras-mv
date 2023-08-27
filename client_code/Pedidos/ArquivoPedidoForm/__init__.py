@@ -39,7 +39,8 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def file_loader_1_change(self, file, **event_args):
         if len(self.file_loader_1.files):
             arquivo = self.file_loader_1.files[0]
-            
+            pedido = anvil.server.call('import_pedido_distribuicao', arquivo = arquivo)
+            print(pedido)
 
 
 

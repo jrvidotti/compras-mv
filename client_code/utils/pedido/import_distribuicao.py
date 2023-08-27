@@ -1,8 +1,9 @@
+import anvil.server
 from collections import defaultdict
 import json
 from pprint import pprint
 import openpyxl
-import ..pedido import consts
+from ..pedido import consts
 
 
 class AttributeDict(dict):
@@ -90,9 +91,3 @@ def get_pedido_payload_from_distribuicao(workbook):
 
     return get_pedido_data(data)
 
-
-path = "pedido-21825-distribuicao-GRENDENE.xlsx"
-workbook = openpyxl.load_workbook(path, data_only=True)
-pedido = get_pedido_payload_from_distribuicao(workbook)
-
-print(json.dumps(pedido, indent=4, sort_keys=True))

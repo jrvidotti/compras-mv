@@ -2,7 +2,8 @@ from collections import defaultdict
 import anvil.server
 import xlsxwriter
 import io
-from ..utils.pedido_distribuicao import pedido_distribuicao_to_workbook
+from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
+from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao
 
 
 @anvil.server.callable
