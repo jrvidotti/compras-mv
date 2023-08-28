@@ -4,6 +4,7 @@ from datetime import date
 import xlsxwriter
 from xlsxwriter.utility import xl_rowcol_to_cell, xl_col_to_name
 from ..pedido import consts
+import json
 
 formats = {
     "emphasis": {
@@ -30,6 +31,14 @@ formats = {
         "shrink": True,
         "locked": False,
     },
+    "locked": {
+        "align": "center",
+        "valign": "vcenter",
+        "bg_color": "#CCCCCC",
+        "border": 1,
+        "shrink": True,
+        "locked": True,
+    },    
 }
 formats["emphasis_date"] = {**formats["emphasis"], "num_format": "dd/mm/yyyy"}
 formats["emphasis_int"] = {**formats["emphasis"], "num_format": 3}
@@ -57,6 +66,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     f_title = workbook.add_format({**formats["title"], "bg_color": "#366092"})
     f_title_orange = workbook.add_format({**formats["title"], "bg_color": "#E26B0A"})
     f_emphasis = workbook.add_format(formats["emphasis"])
+    f_locked = workbook.add_format(formats["locked"])
     f_unlocked = workbook.add_format(formats["unlocked"])
     f_unlocked_decimal = workbook.add_format(formats["unlocked_decimal"])
     f_image = workbook.add_format(formats["image"])
@@ -175,14 +185,8 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                 f_emphasis,
                             )
                             write(row + 2, 3, consts.produto_codigo, f_title)
-                            write_rng(
-                                row + 2,
-                                4,
-                                row + 2,
-                                5,
-                                produto["CodigoProduto"],
-                                f_emphasis,
-                            )
+                            write_rng(row + 2, 4, row + 2, 5, None, f_emphasis)
+                            worksheet.write_url(row + 2, 4, f'https://modaverao.tagone.com.br/#/produto/{produto["CodigoProduto"]}', f_emphasis, str(produto["CodigoProduto"]))
                             write_rng(row + 2, 6, row + 2, 7, cor, f_emphasis)
                             write(row + 3, 3, consts.produto_valor, f_title)
                             cell_custo_bruto = xl_rowcol_to_cell(row + 3, 4)
@@ -248,8 +252,11 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                 if grade["TamanhoQtdeUn"]:
                                     for j, qtd in enumerate(grade["TamanhoQtdeUn"].values()):
                                         write(row, qt_col_inicial + 1 + j, qtd, f_unlocked)
+                                else:
+                                    for j, _ in enumerate(produto["ProdutoEstoque"][cor]):
+                                        write(row, qt_col_inicial + 1 + j, None, f_unlocked)
                                 for j in range(j + 1, qt_tamanhos):
-                                    write(row, qt_col_inicial + 1 + j, None, f_unlocked)
+                                    write(row, qt_col_inicial + 1 + j, None, f_locked)
 
                                 write(
                                     row,
