@@ -189,6 +189,33 @@ def get_pedido_arvore_produtos(pedido):
     return pedido
 
 
+# EM DESENVOLVIMENTO
+def pedido_arvore_empresas(pedido):
+    pedido2 = copy.deepcopy(pedido)
+    empresas = {}
+    pp = pedido["PedidoProduto"]
+    for empresa in pedido["Empresas"]:
+        print(f"empresa: {empresa}")
+        for marca, marca_classificacoes in pp.items():
+            print(f"marca: {marca}")
+            for classificacao, classificacao_departamentos in marca_classificacoes.items():
+                print(f"classificacao: {classificacao}")
+                for departamento, departamento_grupos in classificacao_departamentos.items():
+                    print(f"departamento: {departamento}")
+                    for grupo, grupo_produtos in departamento_grupos.items():
+                        print(f"grupo: {grupo}")
+                        for referencia, produto in grupo_produtos.items():
+                            print(f"referencia: {referencia}")
+                            for grade in produto["Grades"]:
+                                print(f"grade: {grade}")
+                                for empresa, qtd in grade["EmpresaQtdeGrades"].items():
+                                    print(f"empresa: {empresa} qtd: {qtd}")
+
+                            # for cor, tamanhos in produto["ProdutoEstoque"].items():
+    return empresas
+
+
+
 def get_grupo_modelo_material(item):
     grupo = item["Produto"]["Grupo"]["NomeGrupo"]
     modelo = item["Produto"]["Modelo"]["NomeModelo"] if item["Produto"]["Modelo"] else ""
