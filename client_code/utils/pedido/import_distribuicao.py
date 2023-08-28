@@ -24,10 +24,13 @@ def get_pedido_payload_from_distribuicao(workbook):
     for rn in range(3, sheet.max_row + 1):
         row = sheet[rn]
         row_type = row[params.produto_col - 1].value
+        if codigo_produto == 62978:
+            print(f"{row_type}")
         if row_type is not None:
             if row_type == consts.produto_produto:
                 if produto_data and len(produto_data["GradeQtd"]) > 0:
                     data[codigo_produto] = produto_data
+                    codigo_produto = None
                 codigo_produto = row[params.codigo_produto_col - 1].value
                 produto_data = {
                     "CodigoProduto": codigo_produto,
@@ -56,6 +59,8 @@ def get_pedido_payload_from_distribuicao(workbook):
                         produto_data["CustoBruto"] = row[params.produto_col + params.custo_bruto_desloc - 1].value
                         produto_data["CustoLiquido"] = row[params.produto_col + params.custo_liquido_desloc - 1].value
                         produto_data["PrecoVenda"] = row[params.produto_col + params.preco_desloc - 1].value
+    if produto_data and len(produto_data["GradeQtd"]) > 0 and codigo_produto is not None:
+        data[codigo_produto] = produto_data
 
     def get_pedido_data(data):
         return {"PedidoProduto": [get_produto_pedido(produto_data) for produto_data in data.values()]}
