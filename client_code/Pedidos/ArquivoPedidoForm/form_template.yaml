@@ -47,6 +47,16 @@ components:
       col_widths: {}
       grid_position: GYVROP,VWIGRO
     event_bindings: {click: btn_exportar_pedido_click}
+  - type: Button
+    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Gerar pedido por empresa, font_size: null,
+      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false, icon: ''}
+    name: btn_exportar_pedido_por_empresa
+    layout_properties:
+      col_widths: {}
+      grid_position: GYVROP,PXFJGW
+    event_bindings: {click: btn_exportar_pedido_por_empresa_click}
 - type: ColumnPanel
   properties: {role: outlined-card, col_widths: '{}'}
   name: outlined_card_2
