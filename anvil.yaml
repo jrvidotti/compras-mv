@@ -209,6 +209,20 @@ db_schema:
       admin_ui: {width: 200}
       type: simpleObject
     title: UserPrefs
+  backup_pedido:
+    client: none
+    server: full
+    columns:
+    - name: codigo_pedido
+      type: number
+      admin_ui: {width: 200, order: 0}
+    - name: data_hora
+      admin_ui: {order: 1, width: 200}
+      type: datetime
+    - name: dados
+      admin_ui: {order: 2, width: 200}
+      type: simpleObject
+    title: BackupPedido
 secrets:
   TAGONE_BASE_URL:
     value: {34CEGQPX7VZHHI4L: x1Nxo0G7JAVbls5kMVvaub6RZwagHaLv0Zryk+8qgP0H5YuJfjMui2yr+oNbgqknVqBfkfVUWzlPJ7nMjSGZjnmIUIleNCQmtqPUCh9wOq59DdEWHpKJWlrmCJICmybQl/0iVuqTwGEzLpaaw+O1sWVA/1xMyuiRq9D382qU8tJJV0NSXEsA}
