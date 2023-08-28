@@ -1,7 +1,6 @@
 import anvil.server
 from collections import defaultdict
 import json
-from pprint import pprint
 import openpyxl
 from ..pedido import consts
 
@@ -75,19 +74,16 @@ def get_pedido_payload_from_distribuicao(workbook):
                     "ProdutoEstoque": {"CodigoProdutoEstoque": codigo_sku},
                 }
                 for codigo_sku_index, codigo_sku in enumerate(produto_data["ProdutoEstoque"])
+                if codigo_sku
             ],
         }
 
     def merge_grades(produto_data, codigo_sku_index):
-        pprint(produto_data)
         merged = defaultdict(int)
         for grade_index, grade in enumerate(produto_data["GradeQtd"]):
-            print(codigo_sku_index)
-            print(grade)
             qtd = grade[codigo_sku_index]
             for empresa_index, empresa in enumerate(produto_data["Empresa"]):
                 merged[empresa] += qtd * produto_data["EmpresaQtd"][grade_index][empresa_index]
-        return [{"CodigoEmpresa": empresa, "Quantidade": qtd} for empresa, qtd in merged.items()]
+        return [{"CodigoEmpresa": empresa, "Quantidade": qtd} for empresa, qtd in merged.items() if empresa and qtd]
 
     return get_pedido_data(data)
-

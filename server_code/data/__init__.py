@@ -12,13 +12,3 @@ from ..tagone import TagoneClient
 from ..utils import auth 
 
 
-@anvil.server.callable
-def tagone_get(url):
-    auth.check_user_authorisation()
-    client = TagoneClient()
-    resp = client.session.get(client.BASE_URL + url)
-    try:
-        data = resp.json()
-    except:
-        return resp.text
-    return data['value'] if 'value' in data else data

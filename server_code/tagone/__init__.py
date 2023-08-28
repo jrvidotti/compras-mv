@@ -96,5 +96,25 @@ class TagoneClient:
         self.set_cookie(None)
         self.user_data = None
 
+@anvil.server.callable
+def tagone_get(url):
+    auth.check_user_authorisation()
+    client = TagoneClient()
+    resp = client.session.get(client.BASE_URL + url)
+    try:
+        data = resp.json()
+    except:
+        return resp.text
+    return data['value'] if 'value' in data else data
 
+@anvil.server.callable
+def tagone_post(url, payload):
+    auth.check_user_authorisation()
+    client = TagoneClient()
+    resp = client.session.post(client.BASE_URL + url, json = payload)
+    try:
+        data = resp.json()
+    except:
+        return resp.text
+    return data['value'] if 'value' in data else data
 

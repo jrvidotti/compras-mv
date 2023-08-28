@@ -8,6 +8,7 @@ import io
 from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
 from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao
 import openpyxl
+from datetime import datetime
 
 
 @anvil.server.callable
@@ -18,13 +19,30 @@ def import_pedido_distribuicao(arquivo):
     if not len(pedido['PedidoProduto']):
         raise Exception("Não há itens a serem importados")
     codigo_pedido = pedido['PedidoProduto'][0]['CodigoPedido']
-    
-    return pedido
+    pedido_atual = backup_pedido_produtos(codigo_pedido)
+    remove_pedido_produtos(pedido_atual)
+    insert_pedido_produtos(pedido)
+    return codigo_pedido
 
 def backup_pedido_produtos(codigo_pedido):
-    pedido_produtos = get_pedido_by_codigo(codigo_pedido)
-    app_tables.backup_pedido.add_row(codigo_pedido=codigo_pedido, data_)
+    pedido_produtos = get_pedido_by_codigo(codigo_pedido)    
+    app_tables.backup_pedido.add_row(codigo_pedido=codigo_pedido, data_hora=datetime.now(),dados=pedido_produtos)
     return pedido_produtos
+
+def remove_pedido_produtos(pedido):
+    if len(pedido['PedidoProduto']):
+        payload = {
+            "CodigoPedido": pedido['PedidoProduto'][0]['CodigoPedido'],
+            "CodigoPedidoProduto": [p['CodigoPedidoProduto'] for p in pedido['PedidoProduto']]
+        }
+        resp = anvil.server.call('tagone_post', '/PedidoProduto/Deletar', payload)
+        print(resp)
+    else:
+        print('Náo há itens a deletar')
+
+def insert_pedido_produtos(pedido):
+    resp = anvil.server.call('tagone_post', '/PedidoProduto/Gravar', pedido)
+    print(resp)
 
 def get_pedido_by_codigo(codigo_pedido):
     """busca pedido no formato correto para fazer um backup dos itens atuais do pedido"""
