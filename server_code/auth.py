@@ -6,7 +6,7 @@ from datetime import datetime
 import os
 from .tagone import AuthenticationFailed, TagoneClient
 
-DEBUG = True
+DEBUG = False
 
 @anvil.server.callable
 def do_login_with_tagone(username, password):
