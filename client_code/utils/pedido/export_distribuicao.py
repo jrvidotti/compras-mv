@@ -146,6 +146,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     add_param("obs_financ", f"={xl_rowcol_to_cell(row, 2)}")
     row += 2
 
+    row_inicio = row + 1
     qt_col_inicial = 8
     qt_tamanhos = pedido["QtdeTamanhos"]
     qt_empresas = len(pedido["Empresas"])
@@ -159,6 +160,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
             ) in classificacao_departamentos.items():
                 for grupo, grupo_produtos in departamento_grupos.items():
                     row += 1
+                    row_inicio_grupo = row
                     write_rng(row, 0, row, 1, consts.produto_marca, f_title_orange)
                     write_rng(row, 2, row, 4, marca, f_emphasis)
                     write_rng(row, 5, row, 6, consts.produto_classificacao, f_title_orange)
@@ -186,7 +188,13 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                             )
                             write(row + 2, 3, consts.produto_codigo, f_title)
                             write_rng(row + 2, 4, row + 2, 5, None, f_emphasis)
-                            worksheet.write_url(row + 2, 4, f'https://modaverao.tagone.com.br/#/produto/{produto["CodigoProduto"]}', f_emphasis, str(produto["CodigoProduto"]))
+                            worksheet.write_url(
+                                row + 2,
+                                4,
+                                f'https://modaverao.tagone.com.br/#/produto/{produto["CodigoProduto"]}',
+                                f_emphasis,
+                                str(produto["CodigoProduto"]),
+                            )
                             write_rng(row + 2, 6, row + 2, 7, cor, f_emphasis)
                             write(row + 3, 3, consts.produto_valor, f_title)
                             cell_custo_bruto = xl_rowcol_to_cell(row + 3, 4)
@@ -279,6 +287,12 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                     f"={xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)}*SUM({xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2)}:{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + qt_empresas + 1)})",
                                     f_emphasis_int,
                                 )
+                                for i, empresa in enumerate(pedido["Empresas"]):
+                                    write(
+                                        row,
+                                        col_metadata + 1 + qt_tamanhos + i,
+                                        f"={xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)}*{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2 + i)}",
+                                    )
 
                             i = -1
                             for i, grade in enumerate(produto["Grades"]):
@@ -305,6 +319,53 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                             )
 
                             row += add_row
+
+                    for i, empresa in enumerate(pedido["Empresas"]):
+                        write(row_inicio_grupo, 9 + qt_tamanhos + 1 + i, empresa, f_title)
+                        write(
+                            row_inicio_grupo + 1,
+                            qt_col_inicial + qt_tamanhos + 2 + i,
+                            f"=SUM({xl_rowcol_to_cell(row_inicio_grupo + 3, col_metadata + 1 + qt_tamanhos + i)}:{xl_rowcol_to_cell(row - 1, col_metadata + 1 + qt_tamanhos + i)})",
+                            f_emphasis_int,
+                        )
+                    write(row_inicio_grupo, col_total_empresa + 1, consts.produto_qt_tot, f_title)
+                    write(
+                        row_inicio_grupo + 1,
+                        col_total_empresa + 1,
+                        f"=SUM({xl_rowcol_to_cell(row_inicio_grupo + 3, col_total_empresa + 1)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 1)})",
+                        f_emphasis_int,
+                    )
+                    write(row_inicio_grupo, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
+                    write(
+                        row_inicio_grupo + 1,
+                        col_total_empresa + 2,
+                        f"=SUM({xl_rowcol_to_cell(row_inicio_grupo + 3, col_total_empresa + 2)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 2)})",
+                        f_emphasis_decimal,
+                    )
+
+    row_total = 4
+    for i, empresa in enumerate(pedido["Empresas"]):
+        write(row_total, 9 + qt_tamanhos + 1 + i, empresa, f_title)
+        write(
+            row_total + 1,
+            qt_col_inicial + qt_tamanhos + 2 + i,
+            f"=SUM({xl_rowcol_to_cell(row_inicio, col_metadata + 1 + qt_tamanhos + i)}:{xl_rowcol_to_cell(row - 1, col_metadata + 1 + qt_tamanhos + i)})",
+            f_emphasis_int,
+        )
+    write(row_total, col_total_empresa + 1, consts.produto_qt_tot, f_title)
+    write(
+        row_total + 1,
+        col_total_empresa + 1,
+        f"=SUM({xl_rowcol_to_cell(row_inicio, col_total_empresa + 1)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 1)})/2",
+        f_emphasis_int,
+    )
+    write(row_total, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
+    write(
+        row_total + 1,
+        col_total_empresa + 2,
+        f"=SUM({xl_rowcol_to_cell(row_inicio, col_total_empresa + 2)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 2)})/2",
+        f_emphasis_decimal,
+    )
 
     add_param("produto_col", 3 + 1)
     add_param("custo_bruto_desloc", 1)
@@ -337,7 +398,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     col_qt_total_linha = qt_col_inicial + qt_tamanhos + qt_empresas + 2
     worksheet.set_column(col_qt_total_linha, col_qt_total_linha, None, None, {"hidden": True})
 
-    cols_metadata = xl_col_to_name(col_metadata) + ":" + xl_col_to_name(col_metadata + qt_tamanhos + 1)
+    cols_metadata = xl_col_to_name(col_metadata) + ":" + xl_col_to_name(col_metadata + qt_tamanhos + qt_empresas)
     worksheet.set_column(cols_metadata, None, None, {"hidden": True})
 
     worksheet.protect()
