@@ -1,4 +1,5 @@
 from collections import defaultdict
+import copy
 import anvil.server
 import xlsxwriter
 import io
@@ -189,31 +190,30 @@ def get_pedido_arvore_produtos(pedido):
     return pedido
 
 
-# EM DESENVOLVIMENTO
 def pedido_arvore_empresas(pedido):
     pedido2 = copy.deepcopy(pedido)
-    empresas = {}
     pp = pedido["PedidoProduto"]
+    arvore = defaultdict(
+        lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))))
+    )
     for empresa in pedido["Empresas"]:
-        print(f"empresa: {empresa}")
         for marca, marca_classificacoes in pp.items():
-            print(f"marca: {marca}")
             for classificacao, classificacao_departamentos in marca_classificacoes.items():
-                print(f"classificacao: {classificacao}")
                 for departamento, departamento_grupos in classificacao_departamentos.items():
-                    print(f"departamento: {departamento}")
                     for grupo, grupo_produtos in departamento_grupos.items():
-                        print(f"grupo: {grupo}")
                         for referencia, produto in grupo_produtos.items():
-                            print(f"referencia: {referencia}")
                             for grade in produto["Grades"]:
-                                print(f"grade: {grade}")
-                                for empresa, qtd in grade["EmpresaQtdeGrades"].items():
-                                    print(f"empresa: {empresa} qtd: {qtd}")
-
-                            # for cor, tamanhos in produto["ProdutoEstoque"].items():
-    return empresas
-
+                                for empresa_grade, qtd in grade["EmpresaQtdeGrades"].items():
+                                    if empresa_grade == empresa:
+                                        grupo2 = arvore[empresa][marca][classificacao][departamento][grupo]
+                                        if not len(grupo2[referencia].keys()):
+                                            grupo2[referencia] = copy.deepcopy(produto)
+                                            grupo2[referencia]["Grades"] = []
+                                        grade2 = copy.deepcopy(grade)
+                                        grade2["EmpresaQtdeGrades"] = {empresa: qtd}
+                                        grupo2[referencia]["Grades"].append(grade2)
+    pedido2["PedidoProdutoEmpresa"] = arvore
+    return pedido2
 
 
 def get_grupo_modelo_material(item):
