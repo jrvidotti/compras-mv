@@ -41,24 +41,6 @@ components:
     grid_position: FCSQWE,ARZNNQ
   event_bindings: {click: nav_button_click}
 - type: Button
-  properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: 'Produto #143434', font_size: null, font: '',
-    spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
-    bold: false, underline: false, icon: ''}
-  name: button_1
-  layout_properties: {grid_position: 'WBJTAD,HXVZWC'}
-  event_bindings: {click: button_1_click}
-- type: Button
-  properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: 'Pedido #21807', font_size: null, font: '',
-    spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
-    bold: false, underline: false, icon: ''}
-  name: button_1_copy
-  layout_properties:
-    col_widths: {}
-    grid_position: CDZXJG,FHZUUQ
-  event_bindings: {click: button_1_copy_click}
-- type: Button
   properties: {role: outlined-button, align: center, tooltip: '', border: '', enabled: true,
     foreground: '', visible: true, text: Atualizar cache, font_size: null, font: '',
     spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
