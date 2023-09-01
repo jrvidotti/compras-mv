@@ -25,7 +25,7 @@ class ListForm(ListFormTemplate):
         }
         self.get_filters()
         self.data = get_items_produtos_atributos(
-            CodigoGrupo=self.filters['Value']['CodigoGrupo']
+            CodigoGrupo=self.filters['Value']['CodigoGrupo'] if self.filters['Value'] else None,
         )
         self.show_filters = True
         self.init_components(**properties)
