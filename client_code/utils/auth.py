@@ -8,5 +8,5 @@ def check_user_authorisation(operation = None):
     if not user:
         raise NotLoggedInException()
     ## TODO: implement authorization
-    if user['codigo_perfil'] != '1':
-        raise NotAuthorisedException()
+    if user['codigo_perfil'] not in ['1', '17', '24']:
+        raise NotAuthorisedException(f'Grupo do usuário ({user["codigo_perfil"]}) deve ser: COMPRAS, COMPRAS CADASTRO ou SUPERADMIN')

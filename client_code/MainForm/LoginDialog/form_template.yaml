@@ -37,7 +37,7 @@ components:
   layout_properties:
     col_widths: {}
     grid_position: QZZEVE,SZFXBY
-  event_bindings: {}
+  event_bindings: {pressed_enter: password_box_pressed_enter}
 - type: Label
   properties: {role: null, width: default, align: left, border: '', foreground: '#dd0000',
     visible: false, text: '', font_size: null, font: '', spacing_above: small, icon_align: left,

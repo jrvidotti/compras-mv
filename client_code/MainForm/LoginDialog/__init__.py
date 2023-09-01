@@ -19,3 +19,8 @@ class LoginDialog(LoginDialogTemplate):
     def close_alert(self, **kws):
         """Close any alert we might be in with 'login' value."""
         self.raise_event('x-close-alert', value='login')
+
+    def password_box_pressed_enter(self, **event_args):
+        """This method is called when the user presses Enter in this text box"""
+        self.raise_event('x-close-alert', value='login')
+
