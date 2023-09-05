@@ -13,7 +13,7 @@ import io
 import openpyxl
 import pandas as pd
 
-from .utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_2
+from .utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_obs
 
 
 # @anvil.server.callable
@@ -37,7 +37,7 @@ def open_test_sheet():
     # print("2023-08 GRENDENE 21807.xlsx")
     filename = "2023-08 GRENDENE 21807.xlsx"
     workbook = openpyxl.load_workbook(filename, data_only=True)
-    pedido = get_pedido_payload_from_distribuicao_2(workbook)
+    pedido = get_pedido_payload_from_distribuicao_obs(workbook)
     if not len(pedido["PedidoProduto"]):
         raise Exception("Não há itens a serem importados")
 

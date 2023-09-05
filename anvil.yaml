@@ -223,6 +223,17 @@ db_schema:
       admin_ui: {order: 2, width: 200}
       type: simpleObject
     title: BackupPedido
+  pedido_info:
+    title: PedidoInfo
+    client: none
+    server: full
+    columns:
+    - name: codigo_pedido
+      admin_ui: {width: 200}
+      type: number
+    - name: extra_info
+      admin_ui: {order: 1, width: 698}
+      type: simpleObject
 secrets:
   TAGONE_BASE_URL:
     value: {34CEGQPX7VZHHI4L: x1Nxo0G7JAVbls5kMVvaub6RZwagHaLv0Zryk+8qgP0H5YuJfjMui2yr+oNbgqknVqBfkfVUWzlPJ7nMjSGZjnmIUIleNCQmtqPUCh9wOq59DdEWHpKJWlrmCJICmybQl/0iVuqTwGEzLpaaw+O1sWVA/1xMyuiRq9D382qU8tJJV0NSXEsA}

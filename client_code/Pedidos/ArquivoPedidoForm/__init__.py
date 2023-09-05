@@ -39,7 +39,6 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
         if len(self.file_loader_1.files):
             arquivo = self.file_loader_1.files[0]
             pedido = anvil.server.call("import_pedido_distribuicao", arquivo=arquivo)
-            print(pedido)
 
     def btn_exportar_pedido_por_empresa_click(self, **event_args):
         anvil.server.call("open_test_sheet")
@@ -49,3 +48,9 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
         #     anvil.media.download(result)
         # except NotFoundException:
         #     Notification('Pedido não encontrado', style="warning").show()
+
+    def file_loader_obs_change(self, file, **event_args):
+        if len(self.file_loader_obs.files):
+            arquivo = self.file_loader_obs.files[0]
+            pedido = anvil.server.call("import_pedido_distribuicao_obs", arquivo=arquivo)
+

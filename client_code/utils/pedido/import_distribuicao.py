@@ -93,8 +93,8 @@ def get_pedido_payload_from_distribuicao(workbook):
     return get_pedido_data(data)
 
 
-def get_pedido_payload_from_distribuicao_2(workbook):
-    # nova funcao para gerar um pedido produto para cada linha de grade
+def get_pedido_payload_from_distribuicao_obs(workbook):
+    # nova funcao para gerar um pedido produto para cada linha de grade, trazendo a obs de cada grade
 
     sheet = workbook.active
 

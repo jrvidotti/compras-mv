@@ -132,4 +132,34 @@ components:
     name: file_loader_1
     layout_properties: {grid_position: 'ZPKDZI,IXQPDQ'}
     event_bindings: {change: file_loader_1_change}
+  - type: FileLoader
+    properties:
+      role: filled-button
+      show_state: true
+      align: center
+      tooltip: ''
+      border: ''
+      file_types: .xlsx
+      enabled: true
+      files: []
+      foreground: ''
+      visible: true
+      text: Selecionar arquivo (grava obs)
+      font_size: null
+      font: ''
+      spacing_above: small
+      icon_align: left
+      spacing_below: small
+      italic: false
+      file: null
+      background: ''
+      bold: false
+      underline: false
+      multiple: false
+      icon: fa:upload
+    name: file_loader_obs
+    layout_properties:
+      col_widths: {}
+      grid_position: ZPKDZI,LOGVVS
+    event_bindings: {change: file_loader_obs_change}
 is_package: true

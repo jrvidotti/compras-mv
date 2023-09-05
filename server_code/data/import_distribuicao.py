@@ -6,7 +6,7 @@ from anvil.tables import app_tables
 import xlsxwriter
 import io
 from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
-from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao
+from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao, get_pedido_payload_from_distribuicao_obs
 import openpyxl
 from datetime import datetime
 
@@ -24,6 +24,34 @@ def import_pedido_distribuicao(arquivo):
     insert_pedido_produtos(pedido)
     return codigo_pedido
 
+@anvil.server.callable
+def import_pedido_distribuicao_obs(arquivo):
+    content = io.BytesIO(arquivo.get_bytes())
+    workbook = openpyxl.load_workbook(content, data_only=True)
+    pedido = get_pedido_payload_from_distribuicao_obs(workbook)
+    if not len(pedido['PedidoProduto']):
+        raise Exception("Não há itens a serem importados")
+    codigo_pedido = pedido['PedidoProduto'][0]['CodigoPedido']  
+    extra_info = []
+    for i, pp in enumerate(pedido["PedidoProduto"]):
+        extra_info.append({
+            "CodigoPedidoProduto": i + 1,
+            "CodigoProduto": pp["CodigoProduto"],
+            "ObsProduto": pp["ObsProduto"],
+        })
+        del pp["ObsProduto"]
+    
+    pedido_atual = backup_pedido_produtos(codigo_pedido)
+    remove_pedido_produtos(pedido_atual)
+    insert_pedido_produtos(pedido)
+
+    info = app_tables.pedido_info.get(codigo_pedido=codigo_pedido)
+    if info:
+        info.delete()
+    app_tables.pedido_info.add_row(codigo_pedido=codigo_pedido, extra_info=extra_info)
+    
+    return codigo_pedido
+    
 def backup_pedido_produtos(codigo_pedido):
     pedido_produtos = get_pedido_by_codigo(codigo_pedido)    
     app_tables.backup_pedido.add_row(codigo_pedido=codigo_pedido, data_hora=datetime.now(),dados=pedido_produtos)
