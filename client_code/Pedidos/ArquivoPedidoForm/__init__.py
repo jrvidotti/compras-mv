@@ -18,6 +18,7 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
         self.init_components(**properties)
         self.btn_gerar_arquivo_master.tag.tipo = "master"
         self.btn_gerar_arquivo_filhos.tag.tipo = "filhos"
+        self.get_tasks()
 
     def btn_gerar_arquivo_click(self, **event_args):
         try:
@@ -56,7 +57,7 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
             print(task.get_state())
 
     def get_tasks(self):
-        anvil.server.call('get_user_tasks')
+        self.repeating_panel_1.items = anvil.server.call('get_user_pedidos_info')
 
     def button_atualizar_click(self, **event_args):
         self.get_tasks()

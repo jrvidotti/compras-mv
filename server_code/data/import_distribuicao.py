@@ -29,19 +29,15 @@ def import_pedido_distribuicao(arquivo):
 @anvil.server.callable
 def import_pedido_distribuicao_obs(arquivo):
     user = anvil.users.get_user()
-    task = anvil.server.launch_background_task('task_import_pedido_distribuicao_obs', arquivo, user)
-    return task
-
-@anvil.server.background_task
-def task_import_pedido_distribuicao_obs(arquivo, user):
-    anvil.users.force_login(user, remember=True)    
     content = io.BytesIO(arquivo.get_bytes())
     workbook = openpyxl.load_workbook(content, data_only=True)
+    
     pedido = get_pedido_payload_from_distribuicao_obs(workbook)
     if not len(pedido['PedidoProduto']):
         raise Exception("Não há itens a serem importados")
+    
     codigo_pedido = pedido['PedidoProduto'][0]['CodigoPedido'] 
-    app_tables.pedido_info.add_row()
+    
     extra_info = []
     for i, pp in enumerate(pedido["PedidoProduto"]):
         extra_info.append({
@@ -51,16 +47,31 @@ def task_import_pedido_distribuicao_obs(arquivo, user):
         })
         del pp["ObsProduto"]
     
-    pedido_atual = backup_pedido_produtos(codigo_pedido)
-    remove_pedido_produtos(pedido_atual)
-    insert_pedido_produtos(pedido)
+    pedido_info = app_tables.pedido_info.add_row(
+        codigo_pedido=codigo_pedido, 
+        data_criacao=datetime.now(), 
+        pedido=pedido, 
+        extra_info=extra_info, 
+        status='Iniciado', 
+        user=user,
+    )
+    task = anvil.server.launch_background_task('task_import_pedido_distribuicao_obs', pedido_info)
+    pedido_info.update(task_id=task.get_id())
+    return task
 
-    info = app_tables.pedido_info.get(codigo_pedido=codigo_pedido)
-    if info:
-        info.delete()
-    app_tables.pedido_info.add_row(codigo_pedido=codigo_pedido, extra_info=extra_info)
-    
-    return codigo_pedido
+@anvil.server.background_task
+def task_import_pedido_distribuicao_obs(pedido_info):
+    anvil.users.force_login(pedido_info['user'], remember=True)
+    try:
+        pedido_atual = backup_pedido_produtos(pedido_info['codigo_pedido'])
+        pedido_info.update(status='Parcial 1/3: backup pedido atual')
+        remove_pedido_produtos(pedido_atual)
+        pedido_info.update(status='Parcial 2/3: produtos removidos')
+        insert_pedido_produtos(pedido_info['pedido'])
+        pedido_info.update(status='Sucesso', data_conclusao=datetime.now())
+    except Exception as err:
+        pedido_info.update(status=f'Erro: {err}', data_conclusao=datetime.now())
+        raise err
     
 def backup_pedido_produtos(codigo_pedido):
     pedido_produtos = get_pedido_by_codigo(codigo_pedido)    

@@ -12,12 +12,12 @@ from ..tagone import TagoneClient
 from ..utils import auth 
 
 @anvil.server.callable
-def get_user_tasks():
-    user = anvil.users.get_user()
-    tasks = anvil.server.list_background_tasks()
-    for t in tasks:
-        print(t.get_id())
-    print(tasks)
+def get_user_pedidos_info():
+    pedidos_info = app_tables.pedido_info.search(
+        tables.order_by("data_criacao", ascending=False),
+        user=anvil.users.get_user()
+    )
+    return pedidos_info
 
 
 

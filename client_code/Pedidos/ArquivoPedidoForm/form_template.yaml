@@ -171,9 +171,9 @@ components:
   components:
   - type: Label
     properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Importar distribuição do pedido, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
+      visible: true, text: Resultados de importação, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
     name: label_3_copy_3
     layout_properties:
       col_widths: {}
@@ -186,62 +186,30 @@ components:
     name: button_atualizar
     layout_properties: {grid_position: 'DDTFOT,TNEYMF'}
     event_bindings: {click: button_atualizar_click}
-  - type: FileLoader
+  - type: DataGrid
     properties:
-      role: filled-button
-      show_state: true
-      align: center
+      role: null
+      columns:
+      - {id: UIZAMA, title: Pedido, data_key: codigo_pedido, $$hashKey: 'object:4561'}
+      - {id: RJIOBK, title: Data início, data_key: data_criacao, $$hashKey: 'object:4562'}
+      - {id: RKRLJW, title: Status, data_key: status, $$hashKey: 'object:4606', expand: true}
+      - {id: AOMBHS, title: Data conclusão, data_key: data_conclusao, $$hashKey: 'object:4563'}
+      auto_header: true
       tooltip: ''
       border: ''
-      file_types: .xlsx
-      enabled: true
-      files: []
       foreground: ''
+      rows_per_page: 3
       visible: true
-      text: Selecionar arquivo
-      font_size: null
-      font: ''
+      wrap_on: never
+      show_page_controls: true
       spacing_above: small
-      icon_align: left
       spacing_below: small
-      italic: false
-      file: null
       background: ''
-      bold: false
-      underline: false
-      multiple: false
-      icon: fa:upload
-    name: file_loader_1_copy
-    layout_properties: {grid_position: 'ZPKDZI,IXQPDQ'}
-    event_bindings: {change: file_loader_1_change}
-  - type: FileLoader
-    properties:
-      role: filled-button
-      show_state: true
-      align: center
-      tooltip: ''
-      border: ''
-      file_types: .xlsx
-      enabled: true
-      files: []
-      foreground: ''
-      visible: true
-      text: Selecionar arquivo (grava obs)
-      font_size: null
-      font: ''
-      spacing_above: small
-      icon_align: left
-      spacing_below: small
-      italic: false
-      file: null
-      background: ''
-      bold: false
-      underline: false
-      multiple: false
-      icon: fa:upload
-    name: file_loader_obs_copy
-    layout_properties:
-      col_widths: {}
-      grid_position: ZPKDZI,LOGVVS
-    event_bindings: {change: file_loader_obs_change}
+    name: data_grid_1
+    layout_properties: {grid_position: 'MCUIRS,LWOSEC'}
+    components:
+    - type: RepeatingPanel
+      properties: {spacing_above: none, spacing_below: none, item_template: Pedidos.ArquivoPedidoForm.RowTemplate4}
+      name: repeating_panel_1
+      layout_properties: {}
 is_package: true
