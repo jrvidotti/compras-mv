@@ -17,62 +17,62 @@ from anvil.js.window import navigator
 from anvil_extras.storage import local_storage
 
 
-@routing.route(consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
+@routing.route(
+    consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True
+)
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
-        self.items = {
-            "departamentos": []
-        }
+        self.items = {"departamentos": []}
         self.get_filters()
         self.data = get_items_produtos_atributos(
-            CodigoGrupo=self.filters['Value']['CodigoGrupo'] if self.filters['Value'] else None,
+            CodigoGrupo=self.filters["Value"]["CodigoGrupo"] if self.filters["Value"] else None,
         )
         self.show_filters = True
         self.init_components(**properties)
 
     def get_filters(self):
-        user_prefs = anvil.server.call('get_user_prefs')
+        user_prefs = anvil.server.call("get_user_prefs")
         key = consts.produto_list + "_filters"
         self.filters = user_prefs.get(Key=key)
         if not self.filters:
             self.filters = user_prefs.add_row(Key=key, Value={})
         return self.filters
-        
+
     def form_show(self, **event_args):
-        for atributo in ['departamentos', 'classificacoes', 'marcas', 'grupos', 'modelos', 'materiais'] :
+        for atributo in ["departamentos", "classificacoes", "marcas", "grupos", "modelos", "materiais"]:
             nome = atributos_produtos[atributo]
-            getattr(self, f'multiselect_{atributo}').items = self.data[atributo]
-            getattr(self, f'multiselect_{atributo}').selected = self.filters['Value'].get('Codigo'+nome)            
-        self.inp_ref_complemento.text = self.filters['Value'].get('RefComplemento')
-        self.select_max_dias_produto.selected_value = self.filters['Value'].get('MaxDiasProduto')
+            getattr(self, f"multiselect_{atributo}").items = self.data[atributo]
+            getattr(self, f"multiselect_{atributo}").selected = self.filters["Value"].get("Codigo" + nome)
+        self.inp_ref_complemento.text = self.filters["Value"].get("RefComplemento")
+        self.select_max_dias_produto.selected_value = self.filters["Value"].get("MaxDiasProduto")
 
     def multiselect_grupos_change(self, **event_args):
         self.data = get_items_produtos_atributos(codigo_grupo=self.multiselect_grupos.selected)
-        empty_option = [('--EM BRANCO--', 0)]
-        self.multiselect_modelos.items = empty_option + self.data['modelos']
-        self.multiselect_materiais.items = empty_option + self.data['materiais']
-        self.multiselect_modelos.enabled = bool(len(self.data['modelos']))
-        self.multiselect_materiais.enabled = bool(len(self.data['materiais']))
+        empty_option = [("--EM BRANCO--", 0)]
+        self.multiselect_modelos.items = empty_option + self.data["modelos"]
+        self.multiselect_materiais.items = empty_option + self.data["materiais"]
+        self.multiselect_modelos.enabled = bool(len(self.data["modelos"]))
+        self.multiselect_materiais.enabled = bool(len(self.data["materiais"]))
         if not self.multiselect_modelos.enabled:
             self.multiselect_modelos.selected = []
-        if not self.multiselect_materiais.enabled:            
+        if not self.multiselect_materiais.enabled:
             self.multiselect_materiais.selected = []
-      
+
     def btn_search_click(self, **event_args):
         self.show_filters = False
         self.card_filters.visible = False
-        self.filters['Value'] = {
-            'CodigoDepartamento': self.multiselect_departamentos.selected, 
-            'CodigoClassificacao': self.multiselect_classificacoes.selected, 
-            'CodigoGrupo': self.multiselect_grupos.selected, 
-            'CodigoModelo': self.multiselect_modelos.selected, 
-            'CodigoMaterial': self.multiselect_materiais.selected, 
-            'CodigoMarca': self.multiselect_marcas.selected, 
-            'RefComplemento': self.inp_ref_complemento.text.strip(),
-            'MaxDiasProduto': self.select_max_dias_produto.selected_value,            
+        self.filters["Value"] = {
+            "CodigoDepartamento": self.multiselect_departamentos.selected,
+            "CodigoClassificacao": self.multiselect_classificacoes.selected,
+            "CodigoGrupo": self.multiselect_grupos.selected,
+            "CodigoModelo": self.multiselect_modelos.selected,
+            "CodigoMaterial": self.multiselect_materiais.selected,
+            "CodigoMarca": self.multiselect_marcas.selected,
+            "RefComplemento": self.inp_ref_complemento.text.strip(),
+            "MaxDiasProduto": self.select_max_dias_produto.selected_value,
         }
         # store filters for user
-        produtos = anvil.server.call('get_produtos', filters=self.filters['Value'])
+        produtos = anvil.server.call("get_produtos", filters=self.filters["Value"])
         self.repeating_panel_produtos.items = list(map(remap_produto_list, produtos))
 
     def btn_show_filters_click(self, **event_args):
@@ -80,17 +80,13 @@ class ListForm(ListFormTemplate):
         self.card_filters.visible = self.show_filters
 
     def btn_add_click(self, **event_args):
-        webbrowser.open(f'{consts.tagone_base_url}/#/produto/')
+        webbrowser.open(f"{consts.tagone_base_url}/#/produto/")
 
     def btn_copy_click(self, **event_args):
         """This method is called when the button is clicked"""
         selecionados = local_storage.get(consts.key_selecionados, {})
-        codigos = '\n'.join([k for k in selecionados.keys() if selecionados[k]])
-        print(codigos)
+        codigos = "\n".join([k for k in selecionados.keys() if selecionados[k]])
         navigator.clipboard.writeText(codigos)
 
     def btn_empty_click(self, **event_args):
         local_storage[consts.key_selecionados] = {}
-
-
-        

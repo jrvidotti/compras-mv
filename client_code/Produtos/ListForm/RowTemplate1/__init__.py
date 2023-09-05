@@ -12,14 +12,13 @@ import webbrowser
 from anvil_extras.storage import local_storage
 from ....utils import consts
 
-    
+
 class RowTemplate1(RowTemplate1Template):
     def __init__(self, **properties):
         self.init_components(**properties)
         selecionados = local_storage.get(consts.key_selecionados, {})
-        print(selecionados)
-        self.check_sel.text = str(self.item['CodigoProduto'])
-        self.check_sel.checked = selecionados.get(str(self.item['CodigoProduto']), False)
+        self.check_sel.text = str(self.item["CodigoProduto"])
+        self.check_sel.checked = selecionados.get(str(self.item["CodigoProduto"]), False)
 
     def row_click(self, **event_args):
         # routing.set_url_hash(f"{consts.produto_edit}?codigo={self.item['CodigoProduto']}", load_from_cache=False)
@@ -36,29 +35,25 @@ class RowTemplate1(RowTemplate1Template):
         webbrowser.open(f'{consts.tagone_base_url}/#/produto/{self.item["CodigoProduto"]}')
 
     def form_show(self, **event_args):
-        self.text_produto_1.content = f'''
+        self.text_produto_1.content = f"""
             <table style="width:100%">
             <tr><th>Departamento:</th><td>{self.item['Departamento']}</td></tr>
             <tr><th>Classificação:</th><td>{self.item['Classificacao']}</td></tr>
             <tr><th>Grupo:</th><td>{self.item['GrupoModeloMaterial']}</td></tr>
             <tr><th>Marca:</th><td>{self.item['Marca']}</td></tr>
             </table>
-        '''
-        self.text_produto_2.content = f'''
+        """
+        self.text_produto_2.content = f"""
             <table style="width:100%">
             <tr><th>Referencia:</th><td>{self.item['Referencia']}</td></tr>
             <tr><th>Complemento:</th><td>{self.item['Complemento']}</td></tr>
             <tr><th>Anotação:</th><td>{self.item['Anotacao']}</td></tr>
             </table>
-        '''
+        """
 
     def check_sel_change(self, **event_args):
         # checked = event_args['sender'].checked
         # event_args['sender'].checked = checked
         selecionados = local_storage.get(consts.key_selecionados, {})
-        selecionados[str(self.item['CodigoProduto'])] = event_args['sender'].checked
+        selecionados[str(self.item["CodigoProduto"])] = event_args["sender"].checked
         local_storage.store(consts.key_selecionados, selecionados)
-
-
-
-

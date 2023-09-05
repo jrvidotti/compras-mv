@@ -16,41 +16,36 @@ from ...utils.exceptions import NotAuthorisedException, NotLoggedInException, No
 class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
-        self.btn_gerar_arquivo_master.tag.tipo = 'master'
-        self.btn_gerar_arquivo_filhos.tag.tipo = 'filhos'
+        self.btn_gerar_arquivo_master.tag.tipo = "master"
+        self.btn_gerar_arquivo_filhos.tag.tipo = "filhos"
 
     def btn_gerar_arquivo_click(self, **event_args):
         try:
-            result = anvil.server.call('get_pedido_arquivo', 
-                                       codigo_pedido=int(self.inp_codigo_pedido.text), 
-                                       tipo=event_args['sender'].tag.tipo)
+            result = anvil.server.call(
+                "get_pedido_arquivo", codigo_pedido=int(self.inp_codigo_pedido.text), tipo=event_args["sender"].tag.tipo
+            )
             anvil.media.download(result)
         except NotFoundException:
-            Notification('Pedido não encontrado', style="warning").show()
+            Notification("Pedido não encontrado", style="warning").show()
 
     def btn_exportar_pedido_click(self, **event_args):
         try:
-            result = anvil.server.call('export_pedido_distribuicao', 
-                                       codigo_pedido=int(self.inp_codigo_pedido.text))
+            result = anvil.server.call("export_pedido_distribuicao", codigo_pedido=int(self.inp_codigo_pedido.text))
             anvil.media.download(result)
         except NotFoundException:
-            Notification('Pedido não encontrado', style="warning").show()
+            Notification("Pedido não encontrado", style="warning").show()
 
     def file_loader_1_change(self, file, **event_args):
         if len(self.file_loader_1.files):
             arquivo = self.file_loader_1.files[0]
-            pedido = anvil.server.call('import_pedido_distribuicao', arquivo = arquivo)
+            pedido = anvil.server.call("import_pedido_distribuicao", arquivo=arquivo)
             print(pedido)
 
     def btn_exportar_pedido_por_empresa_click(self, **event_args):
-        try:
-            result = anvil.server.call('export_pedido_distribuicao', 
-                                       codigo_pedido=int(self.inp_codigo_pedido.text))
-            anvil.media.download(result)
-        except NotFoundException:
-            Notification('Pedido não encontrado', style="warning").show()
-
-
-
-
-
+        anvil.server.call("open_test_sheet")
+        # try:
+        #     result = anvil.server.call('export_pedido_distribuicao',
+        #                                codigo_pedido=int(self.inp_codigo_pedido.text))
+        #     anvil.media.download(result)
+        # except NotFoundException:
+        #     Notification('Pedido não encontrado', style="warning").show()
