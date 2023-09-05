@@ -40,7 +40,8 @@ def task_import_pedido_distribuicao_obs(arquivo, user):
     pedido = get_pedido_payload_from_distribuicao_obs(workbook)
     if not len(pedido['PedidoProduto']):
         raise Exception("Não há itens a serem importados")
-    codigo_pedido = pedido['PedidoProduto'][0]['CodigoPedido']  
+    codigo_pedido = pedido['PedidoProduto'][0]['CodigoPedido'] 
+    app_tables.pedido_info.add_row()
     extra_info = []
     for i, pp in enumerate(pedido["PedidoProduto"]):
         extra_info.append({

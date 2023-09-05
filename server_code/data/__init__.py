@@ -11,4 +11,13 @@ from ..utils import consts
 from ..tagone import TagoneClient
 from ..utils import auth 
 
+@anvil.server.callable
+def get_user_tasks():
+    user = anvil.users.get_user()
+    tasks = anvil.server.list_background_tasks()
+    for t in tasks:
+        print(t.get_id())
+    print(tasks)
+
+
 

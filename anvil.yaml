@@ -234,6 +234,28 @@ db_schema:
     - name: extra_info
       admin_ui: {order: 1, width: 698}
       type: simpleObject
+    - name: task_id
+      type: string
+      admin_ui: {width: 200, order: 2}
+    - name: data_criacao
+      admin_ui: {order: 3, width: 200}
+      type: datetime
+    - name: data_conclusao
+      type: datetime
+      admin_ui: {width: 200, order: 4}
+    - name: status
+      type: string
+      admin_ui: {width: 200, order: 5}
+    - name: task
+      type: simpleObject
+      admin_ui: {width: 200, order: 6}
+    - name: user
+      admin_ui: {order: 1.75, width: 200}
+      type: link_single
+      target: users
+    - name: pedido
+      admin_ui: {width: 221, order: 1.5}
+      type: simpleObject
 secrets:
   TAGONE_BASE_URL:
     value: {34CEGQPX7VZHHI4L: x1Nxo0G7JAVbls5kMVvaub6RZwagHaLv0Zryk+8qgP0H5YuJfjMui2yr+oNbgqknVqBfkfVUWzlPJ7nMjSGZjnmIUIleNCQmtqPUCh9wOq59DdEWHpKJWlrmCJICmybQl/0iVuqTwGEzLpaaw+O1sWVA/1xMyuiRq9D382qU8tJJV0NSXEsA}

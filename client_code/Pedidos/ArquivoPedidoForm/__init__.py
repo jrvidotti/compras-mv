@@ -55,3 +55,10 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
             task = anvil.server.call("import_pedido_distribuicao_obs", arquivo=arquivo)
             print(task.get_state())
 
+    def get_tasks(self):
+        anvil.server.call('get_user_tasks')
+
+    def button_atualizar_click(self, **event_args):
+        self.get_tasks()
+
+
