@@ -1,0 +1,9 @@
+GET https://modaverao.tagone.com.br/odata/Usuario/Login(UserName='JUNIOR.VIDOTTI',PassWord='2duolin4',Remember=true)
+###
+
+GET https://modaverao.tagone.com.br/odata/Pedido
+?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa),PedidoProduto($select=ValorProduto;$expand=Produto($select=CodigoProduto,NomeCompleto,Anotacao;$expand=Anexo($filter=Padrao eq true),ProdutoEstoque($select=CodigoProdutoEstoque,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor))),PedidoProdutoEstoque($select=ProdutoEstoque,PedidoProdutoEstoqueEmpresa;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor)),PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))
+&$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento
+&$filter=CodigoPedido eq 21494
+
+

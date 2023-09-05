@@ -1,0 +1,68 @@
+GET https://modaverao.tagone.com.br/odata/Usuario/Login(UserName='JUNIOR.VIDOTTI',PassWord='2duolin4',Remember=true)
+###
+
+GET https://modaverao.tagone.com.br/odata/Pedido
+?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa),PedidoProduto($orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,Produto/ReferenciaFabricante;$select=ValorProduto;$expand=Produto($select=CodigoProduto,NomeCompleto,Anotacao;$expand=Anexo($filter=Padrao eq true),ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor))),PedidoProdutoEstoque($select=ProdutoEstoque,PedidoProdutoEstoqueEmpresa;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor)),PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))
+&$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento
+&$filter=CodigoPedido eq 21825
+
+###
+
+POST https://modaverao.tagone.com.br/odata/PedidoProduto/Gravar
+content-type: application/json;charset=UTF-8
+
+{
+  "PedidoProduto": [
+    {
+      "CodigoPedido": "21807",
+      "CodigoPedidoProduto": 0,
+      "CodigoProduto": 141193,
+      "ValorProduto": 33.96,
+      "ValorVenda": 79.9,
+      "PedidoProdutoEstoque": [
+        {
+          "CodigoProdutoEstoque": 14119301,
+          "PedidoProdutoEstoqueEmpresa": [
+            { "CodigoEmpresa": "1", "Quantidade": 1 },
+            { "CodigoEmpresa": "3", "Quantidade": 2 }
+          ],
+          "ProdutoEstoque": {
+            "CodigoProdutoEstoque": 14119301
+          }
+        }
+      ]
+    },
+    {
+      "CodigoPedido": "21807",
+      "CodigoPedidoProduto": 0,
+      "CodigoProduto": 141193,
+      "ValorProduto": 33.96,
+      "ValorVenda": 79.9,
+      "PedidoProdutoEstoque": [
+        {
+          "CodigoProdutoEstoque": 14119301,
+          "PedidoProdutoEstoqueEmpresa": [
+            { "CodigoEmpresa": "1", "Quantidade": 1 },
+            { "CodigoEmpresa": "3", "Quantidade": 2 }
+          ],
+          "ProdutoEstoque": {
+            "CodigoProdutoEstoque": 14119301
+          }
+        }
+      ]
+    }
+  ]
+}
+
+###
+
+POST https://modaverao.tagone.com.br/odata/PedidoProduto/Deletar
+content-type: application/json;charset=UTF-8
+
+{"CodigoPedido":21807,"CodigoPedidoProduto":[1,2,3,4,5]}
+
+###
+
+GET https://modaverao.tagone.com.br/odata/PedidoProduto
+?$select=CodigoPedidoProduto
+&$filter=CodigoPedido eq 21807
