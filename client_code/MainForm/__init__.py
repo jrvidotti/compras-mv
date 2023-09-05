@@ -51,8 +51,9 @@ class MainForm(MainFormTemplate):
     def open_login_dialog(self, **event_args):
         """Log in by popping up the custom LoginDialog"""
         d = LoginDialog()
-        # d.username_box.text = "TEST"
-        # d.password_box.text = "TEST"
+        if consts.DEBUG:
+            d.username_box.text = "TEST"
+            d.password_box.text = "TEST"
     
         while True:
             choice = alert(

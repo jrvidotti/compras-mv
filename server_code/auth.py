@@ -5,8 +5,7 @@ import anvil.server
 from datetime import datetime
 import os
 from .tagone import AuthenticationFailed, TagoneClient
-
-DEBUG = False
+from .utils import consts
 
 @anvil.server.callable
 def do_login_with_tagone(username, password):
@@ -14,7 +13,7 @@ def do_login_with_tagone(username, password):
     Faz login com TagOne
     Se usuário não existe, é incluído ao fazer login.
     """
-    if DEBUG == True and username == 'TEST' and password == 'TEST':
+    if consts.DEBUG and username == 'TEST' and password == 'TEST':
         username = anvil.secrets.get_secret('TEST_USER')
         password = anvil.secrets.get_secret('TEST_PASSWORD')
         

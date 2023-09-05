@@ -1,5 +1,6 @@
 from collections import defaultdict
 import anvil.server
+import anvil.users
 import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
@@ -9,6 +10,7 @@ from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
 from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao, get_pedido_payload_from_distribuicao_obs
 import openpyxl
 from datetime import datetime
+from ..tagone import tagone_post, tagone_get
 
 
 @anvil.server.callable
@@ -26,6 +28,13 @@ def import_pedido_distribuicao(arquivo):
 
 @anvil.server.callable
 def import_pedido_distribuicao_obs(arquivo):
+    user = anvil.users.get_user()
+    task = anvil.server.launch_background_task('task_import_pedido_distribuicao_obs', arquivo, user)
+    return task
+
+@anvil.server.background_task
+def task_import_pedido_distribuicao_obs(arquivo, user):
+    anvil.users.force_login(user, remember=True)    
     content = io.BytesIO(arquivo.get_bytes())
     workbook = openpyxl.load_workbook(content, data_only=True)
     pedido = get_pedido_payload_from_distribuicao_obs(workbook)
@@ -63,13 +72,13 @@ def remove_pedido_produtos(pedido):
             "CodigoPedido": pedido['PedidoProduto'][0]['CodigoPedido'],
             "CodigoPedidoProduto": [p['CodigoPedidoProduto'] for p in pedido['PedidoProduto']]
         }
-        resp = anvil.server.call('tagone_post', '/PedidoProduto/Deletar', payload)
+        resp = tagone_post('/PedidoProduto/Deletar', payload)
         print(resp)
     else:
         print('Náo há itens a deletar')
 
 def insert_pedido_produtos(pedido):
-    resp = anvil.server.call('tagone_post', '/PedidoProduto/Gravar', pedido)
+    resp = tagone_post('/PedidoProduto/Gravar', pedido)
     print(resp)
 
 def get_pedido_by_codigo(codigo_pedido):
@@ -83,7 +92,7 @@ def get_pedido_by_codigo(codigo_pedido):
                 ;$expand=PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)
                 ,ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProduto)))"""
     url = url.replace("    ", "").replace("\n", "")
-    pedidos = anvil.server.call("tagone_get", url=url)
+    pedidos = tagone_get(url)
     if len(pedidos) == 0:
         raise Exception(f"Pedido {codigo_pedido} não encontrado")
     return pedidos[0]
