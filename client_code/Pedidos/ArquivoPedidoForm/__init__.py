@@ -37,10 +37,7 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
             Notification("Pedido não encontrado", style="warning").show()
 
     def file_loader_1_change(self, file, **event_args):
-        if len(self.file_loader_1.files):
-            arquivo = self.file_loader_1.files[0]
-            anvil.server.call("import_pedido_distribuicao", arquivo=arquivo)
-            event_args["sender"].clear()
+        pass
 
     def btn_exportar_pedido_por_empresa_click(self, **event_args):
         anvil.server.call("open_test_sheet")
@@ -57,6 +54,7 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
             anvil.server.call("import_pedido_distribuicao_obs", arquivo=arquivo)
             self.get_tasks()
             event_args["sender"].clear()
+            self.refresh_data_bindings()
 
     def get_tasks(self):
         self.repeating_panel_1.items = anvil.server.call("get_user_pedidos_info")

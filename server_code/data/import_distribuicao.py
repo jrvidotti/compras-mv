@@ -1,33 +1,11 @@
-from collections import defaultdict
 import anvil.server
 import anvil.users
-import anvil.tables as tables
-import anvil.tables.query as q
 from anvil.tables import app_tables
-import xlsxwriter
 import io
-from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
-from ..utils.pedido.import_distribuicao import (
-    get_pedido_payload_from_distribuicao,
-    get_pedido_payload_from_distribuicao_obs,
-)
 import openpyxl
 from datetime import datetime
 from ..tagone import tagone_post, tagone_get
-
-
-@anvil.server.callable
-def import_pedido_distribuicao(arquivo):
-    content = io.BytesIO(arquivo.get_bytes())
-    workbook = openpyxl.load_workbook(content, data_only=True)
-    pedido = get_pedido_payload_from_distribuicao(workbook)
-    if not len(pedido["PedidoProduto"]):
-        raise Exception("Não há itens a serem importados")
-    codigo_pedido = pedido["PedidoProduto"][0]["CodigoPedido"]
-    pedido_atual = backup_pedido_produtos(codigo_pedido)
-    remove_pedido_produtos(pedido_atual)
-    insert_pedido_produtos(pedido)
-    return codigo_pedido
+from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_obs
 
 
 @anvil.server.callable
@@ -93,15 +71,13 @@ def remove_pedido_produtos(pedido):
             "CodigoPedido": pedido["PedidoProduto"][0]["CodigoPedido"],
             "CodigoPedidoProduto": [p["CodigoPedidoProduto"] for p in pedido["PedidoProduto"]],
         }
-        resp = tagone_post("/PedidoProduto/Deletar", payload)
-        print(resp)
+        tagone_post("/PedidoProduto/Deletar", payload)
     else:
         print("Náo há itens a deletar")
 
 
 def insert_pedido_produtos(pedido):
-    resp = tagone_post("/PedidoProduto/Gravar", pedido)
-    print(resp)
+    tagone_post("/PedidoProduto/Gravar", pedido)
 
 
 def get_pedido_by_codigo(codigo_pedido):

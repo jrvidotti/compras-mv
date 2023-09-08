@@ -8,7 +8,6 @@ from anvil.tables import app_tables
 import xlsxwriter
 import io
 from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
-from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao
 
 
 @anvil.server.callable
@@ -196,7 +195,6 @@ def get_pedido_arvore_produtos(pedido):
     arvore = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(list)))))
     qt_tamanhos = 0
     for item in pedido["PedidoProduto"]:
-        # print(json.dumps(item, indent=4))
         marca = item["Produto"]["Marca"]["NomeMarca"]
         classificacao = item["Produto"]["Classificacao"]["NomeClassificacao"]
         departamento = item["Produto"]["Departamento"]["NomeDepartamento"]
@@ -211,8 +209,6 @@ def get_pedido_arvore_produtos(pedido):
 
         arvore_item_atual = arvore[marca][classificacao][departamento][grupo_modelo_material][referencia_fabricante]
         if arvore_item_atual:
-            print("arvore_item_atual: " + json.dumps(arvore_item_atual["Grades"], indent=4))
-            print("arvore_item: " + json.dumps(arvore_item["Grades"], indent=4))
             arvore_item_atual["Grades"] = arvore_item_atual["Grades"] + arvore_item["Grades"]
         else:
             arvore[marca][classificacao][departamento][grupo_modelo_material][referencia_fabricante] = arvore_item
@@ -283,7 +279,6 @@ def get_arvore_produto(item, empresas):
 
     # tuple (cor, grade, empresa)
     grades = []
-    print("cores_empresas_grade: " + json.dumps(list(cores_empresas_grade.items()), indent=4))
     for k, v in cores_empresas_grade.items():
         if sum(v.values()) != 0:
             # adiciona tamanhos que não existem no pedido, mas existem no produto estoque
