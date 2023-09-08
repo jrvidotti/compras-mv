@@ -45,21 +45,4 @@ class HomeForm(HomeFormTemplate):
 
     def link_1_click(self, **event_args):
         d = AnexoDialog()
-    
-        choice = alert(
-            d, 
-            title="Adicionar Imagem", 
-            dismissible=True, 
-            buttons=[("Ok", "ok", "primary"), ("Cancelar", "cancel", "secondary")]
-        )
-
-        if choice == "ok":
-            Notification('Adicionando', style='info').show()
-            
-
-
-
-            
-
-
-
+        choice = alert(d, large=True)

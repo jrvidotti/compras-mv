@@ -1,6 +1,3 @@
-container:
-  type: HtmlTemplate
-  properties: {html: "<div id=\"drag-drop-area\"></div>\n<script>\n  const uppy =\
-      \ new Uppy()\n  uppy.use(DragDrop, { target: '#drag-drop-area' })\n</script>"}
+container: {type: ColumnPanel}
 components: []
 is_package: true
