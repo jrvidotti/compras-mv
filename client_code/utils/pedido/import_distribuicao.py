@@ -110,7 +110,9 @@ def get_pedido_payload_from_distribuicao_obs(workbook):
     for rn in range(3, sheet.max_row + 1):
         row = sheet[rn]
         row_type = row[params.produto_col - 1].value
-        if row_type is not None:
+        cel_qt_subtotal = row[params.empresas_fim_col].value
+        is_qt_subtotal = cel_qt_subtotal and cel_qt_subtotal != consts.produto_qt_2
+        if row_type is not None or is_qt_subtotal:
             if row_type == consts.produto_produto:
                 if produto_data and len(produto_data["GradeQtd"]) > 0:
                     data[codigo_produto] = produto_data
@@ -128,6 +130,7 @@ def get_pedido_payload_from_distribuicao_obs(workbook):
                 }
             else:
                 if codigo_produto is not None:
+                    print(f"codigo_produto: {codigo_produto}")
                     grade_qtd = [
                         cell.value if (type(cell.value) == int or type(cell.value) == float) else 0
                         for cell in row[params.grade_ini_col - 1 : params.grade_fim_col]

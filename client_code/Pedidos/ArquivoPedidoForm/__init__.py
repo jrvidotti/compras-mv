@@ -39,7 +39,8 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def file_loader_1_change(self, file, **event_args):
         if len(self.file_loader_1.files):
             arquivo = self.file_loader_1.files[0]
-            pedido = anvil.server.call("import_pedido_distribuicao", arquivo=arquivo)
+            anvil.server.call("import_pedido_distribuicao", arquivo=arquivo)
+            event_args["sender"].clear()
 
     def btn_exportar_pedido_por_empresa_click(self, **event_args):
         anvil.server.call("open_test_sheet")
@@ -53,13 +54,12 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def file_loader_obs_change(self, file, **event_args):
         if len(self.file_loader_obs.files):
             arquivo = self.file_loader_obs.files[0]
-            task = anvil.server.call("import_pedido_distribuicao_obs", arquivo=arquivo)
-            print(task.get_state())
+            anvil.server.call("import_pedido_distribuicao_obs", arquivo=arquivo)
+            self.get_tasks()
+            event_args["sender"].clear()
 
     def get_tasks(self):
-        self.repeating_panel_1.items = anvil.server.call('get_user_pedidos_info')
+        self.repeating_panel_1.items = anvil.server.call("get_user_pedidos_info")
 
     def button_atualizar_click(self, **event_args):
         self.get_tasks()
-
-

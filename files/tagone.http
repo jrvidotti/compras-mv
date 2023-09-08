@@ -8,6 +8,11 @@ GET https://modaverao.tagone.com.br/odata/Pedido
 
 ###
 
+GET https://modaverao.tagone.com.br/odata/PedidoProduto
+?$filter=CodigoPedido eq 21825
+
+###
+
 POST https://modaverao.tagone.com.br/odata/PedidoProduto/Gravar
 content-type: application/json;charset=UTF-8
 

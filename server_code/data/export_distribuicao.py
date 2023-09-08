@@ -1,6 +1,10 @@
 from collections import defaultdict
 import copy
+import json
 import anvil.server
+import anvil.tables as tables
+import anvil.tables.query as q
+from anvil.tables import app_tables
 import xlsxwriter
 import io
 from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
@@ -8,16 +12,18 @@ from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribui
 
 
 @anvil.server.callable
-def export_pedido_distribuicao(codigo_pedido = int):
+def export_pedido_distribuicao(codigo_pedido=int):
     pedido_raw = get_pedido_by_codigo(codigo_pedido)
     pedido = get_pedido_arvore_produtos(pedido_raw)
     content = io.BytesIO()
     workbook = xlsxwriter.Workbook(content)
     pedido_distribuicao_to_workbook(pedido, workbook)
     content.seek(0, 0)
-    return anvil.BlobMedia(content=content.read(), 
-                           content_type="application/vnd.ms-excel", 
-                           name=f"pedido-{codigo_pedido}-distribuicao.xlsx")
+    return anvil.BlobMedia(
+        content=content.read(),
+        content_type="application/vnd.ms-excel",
+        name=f"pedido-{codigo_pedido}-distribuicao.xlsx",
+    )
 
 
 def get_pedido_by_codigo(codigo_pedido):
@@ -26,7 +32,7 @@ def get_pedido_by_codigo(codigo_pedido):
         ?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa)
         ,PedidoProduto(
             $orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,Produto/ReferenciaFabricante;
-            $select=ValorProduto,ValorVenda;
+            $select=CodigoPedidoProduto,ValorProduto,ValorVenda;
             $expand=Produto(
                 $select=CodigoProduto,ReferenciaFabricante,Complemento,Anotacao;
                 $expand=Departamento($select=CodigoDepartamento,NomeDepartamento),
@@ -170,9 +176,27 @@ def get_pedido_arvore_produtos(pedido):
         }
 
     """
+    pedido_info = app_tables.pedido_info.search(
+        tables.order_by("data_criacao", ascending=False),
+        codigo_pedido=pedido["CodigoPedido"],
+    )
+    if len(pedido_info):
+        extra_info = pedido_info[0]["extra_info"]
+    else:
+        extra_info = []
+
+    def get_obs_produto(codigo_produto, codigo_pedido_produto):
+        info = [
+            i
+            for i in extra_info
+            if i["CodigoProduto"] == codigo_produto and i["CodigoPedidoProduto"] == codigo_pedido_produto
+        ]
+        return info[0]["ObsProduto"] if len(info) else ""
+
     arvore = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(list)))))
     qt_tamanhos = 0
     for item in pedido["PedidoProduto"]:
+        # print(json.dumps(item, indent=4))
         marca = item["Produto"]["Marca"]["NomeMarca"]
         classificacao = item["Produto"]["Classificacao"]["NomeClassificacao"]
         departamento = item["Produto"]["Departamento"]["NomeDepartamento"]
@@ -180,13 +204,25 @@ def get_pedido_arvore_produtos(pedido):
         referencia_fabricante = item["Produto"]["ReferenciaFabricante"]
         empresas = [int(e) for e in pedido["CodigoEmpresas"].split(";")]
         arvore_item = get_arvore_produto(item, empresas)
-        arvore[marca][classificacao][departamento][grupo_modelo_material][referencia_fabricante] = arvore_item
-        for tamanhos in arvore_item["ProdutoEstoque"].values():
-            qt_tamanhos = max(qt_tamanhos, len(tamanhos))
+
+        obs_produto = get_obs_produto(item["Produto"]["CodigoProduto"], item["CodigoPedidoProduto"])
+        for g in arvore_item["Grades"]:
+            g["NomeGrade"] = obs_produto
+
+        arvore_item_atual = arvore[marca][classificacao][departamento][grupo_modelo_material][referencia_fabricante]
+        if arvore_item_atual:
+            print("arvore_item_atual: " + json.dumps(arvore_item_atual["Grades"], indent=4))
+            print("arvore_item: " + json.dumps(arvore_item["Grades"], indent=4))
+            arvore_item_atual["Grades"] = arvore_item_atual["Grades"] + arvore_item["Grades"]
+        else:
+            arvore[marca][classificacao][departamento][grupo_modelo_material][referencia_fabricante] = arvore_item
+            for tamanhos in arvore_item["ProdutoEstoque"].values():
+                qt_tamanhos = max(qt_tamanhos, len(tamanhos))
     pedido["PedidoProduto"] = arvore
     pedido["Empresas"] = [int(e) for e in pedido["CodigoEmpresas"].split(";")]
     del pedido["CodigoEmpresas"]
     pedido["QtdeTamanhos"] = qt_tamanhos
+    # exit()
     return pedido
 
 
@@ -247,11 +283,13 @@ def get_arvore_produto(item, empresas):
 
     # tuple (cor, grade, empresa)
     grades = []
+    print("cores_empresas_grade: " + json.dumps(list(cores_empresas_grade.items()), indent=4))
     for k, v in cores_empresas_grade.items():
-        # adiciona tamanhos que não existem no pedido, mas existem no produto estoque
-        tamanho_qt = {tamanho: 0 for tamanho in arvore_pe[k[0]].keys()}
-        tamanho_qt = {**tamanho_qt, **v}
-        grades.append((k[0], tuple(tamanho_qt.items()), k[1]))
+        if sum(v.values()) != 0:
+            # adiciona tamanhos que não existem no pedido, mas existem no produto estoque
+            tamanho_qt = {tamanho: 0 for tamanho in arvore_pe[k[0]].keys()}
+            tamanho_qt = {**tamanho_qt, **v}
+            grades.append((k[0], tuple(tamanho_qt.items()), k[1]))
     # unique tuples (cor, grade)
     tipos_grade = list(set([(g[0], g[1]) for g in grades]))
     # dict {tipo_grade: [empresa]}
