@@ -90,3 +90,9 @@ class ListForm(ListFormTemplate):
 
     def btn_empty_click(self, **event_args):
         local_storage[consts.key_selecionados] = {}
+
+    def update_carrinho(self):
+        selecionados = local_storage.get(consts.key_selecionados, {})
+        codigos = [k for k in selecionados.keys() if selecionados[k]]
+        self.btn_copy.text = f'Copiar carrinho ({len(codigos)})'
+        
