@@ -11,6 +11,7 @@ from anvil_extras import augment, routing
 import webbrowser
 from anvil_extras.storage import local_storage
 from ....utils import consts
+from ...AnexoDialog import AnexoDialog
 
 
 class RowTemplate1(RowTemplate1Template):
@@ -58,3 +59,21 @@ class RowTemplate1(RowTemplate1Template):
         selecionados[str(self.item["CodigoProduto"])] = event_args["sender"].checked
         local_storage.store(consts.key_selecionados, selecionados)
         self.parent.parent.parent.update_carrinho()
+
+    def btn_add_image_click(self, **event_args):
+        """This method is called when the button is clicked"""
+        self.open_attachment_dialog()
+        
+    def open_attachment_dialog(self, **event_args):
+        d = AnexoDialog()
+    
+        choice = alert(
+            d, 
+            title="Adicionar Imagem", 
+            dismissible=True, 
+            buttons=[("Ok", "ok", "primary"), ("Cancelar", "cancel", "secondary")]
+        )
+
+        if choice == "ok":
+            Notification('Adicionando', style='info').show()
+            

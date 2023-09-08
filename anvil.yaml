@@ -25,8 +25,11 @@ allow_embedding: false
 name: Compras MV - M3
 runtime_options: {version: 2, client_version: '3', server_version: python3-full, server_spec: null}
 startup_form: null
-native_deps: {head_html: "<script src=\"https://unpkg.com/imask\"></script>\n\n<script>\n\
-    \    function refreshSession() {\n        location.reload();\n    }    \n</script>"}
+native_deps: {head_html: "<script src=\"https://unpkg.com/imask\"></script>\n<link\
+    \ href=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.css\" rel=\"stylesheet\"\
+    >\n\n<script type=\"module\">\n  import { Uppy, DragDrop } from \"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.mjs\"\
+    \n</script>\n\n<script>\n    function refreshSession() {\n        location.reload();\n\
+    \    }    \n</script>"}
 db_schema:
   fornecedores:
     client: none

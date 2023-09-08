@@ -11,6 +11,7 @@ components:
   layout_properties: {column: PMOMGS}
   data_bindings:
   - {property: visible, code: 'not bool(self.item[''ImagemThumb''])'}
+  event_bindings: {click: btn_add_image_click}
 - type: Image
   properties: {role: null, vertical_align: center, height: '80', tooltip: '', border: '',
     foreground: '', visible: true, display_mode: shrink_to_fit, spacing_above: small,

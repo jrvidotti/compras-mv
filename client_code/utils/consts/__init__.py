@@ -27,4 +27,4 @@ cache_expiration_minutes = 60 * 24  # 1 day
 tagone_base_url = "https://modaverao.tagone.com.br"
 key_selecionados = "produtos-selecionados"
 
-DEBUG = False
+DEBUG = True
