@@ -51,7 +51,9 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def file_loader_obs_change(self, file, **event_args):
         if len(self.file_loader_obs.files):
             arquivo = self.file_loader_obs.files[0]
-            anvil.server.call("import_pedido_distribuicao_obs", arquivo=arquivo)
+            anvil.server.call("import_pedido_distribuicao_obs", 
+                              arquivo=arquivo, 
+                              qtd_zero=self.check_qtd_zero.checked)
             self.get_tasks()
             event_args["sender"].clear()
             self.refresh_data_bindings()

@@ -9,12 +9,12 @@ from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribui
 
 
 @anvil.server.callable
-def import_pedido_distribuicao_obs(arquivo):
+def import_pedido_distribuicao_obs(arquivo, qtd_zero=True):
     user = anvil.users.get_user()
     content = io.BytesIO(arquivo.get_bytes())
     workbook = openpyxl.load_workbook(content, data_only=True)
 
-    pedido = get_pedido_payload_from_distribuicao_obs(workbook)
+    pedido = get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero)
     if not len(pedido["PedidoProduto"]):
         raise Exception("Não há itens a serem importados")
 
