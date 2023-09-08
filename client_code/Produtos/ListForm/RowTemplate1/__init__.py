@@ -57,3 +57,4 @@ class RowTemplate1(RowTemplate1Template):
         selecionados = local_storage.get(consts.key_selecionados, {})
         selecionados[str(self.item["CodigoProduto"])] = event_args["sender"].checked
         local_storage.store(consts.key_selecionados, selecionados)
+        self.parent.parent.parent.update_carrinho()

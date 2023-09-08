@@ -29,6 +29,7 @@ class ListForm(ListFormTemplate):
         )
         self.show_filters = True
         self.init_components(**properties)
+        self.update_carrinho()
 
     def get_filters(self):
         user_prefs = anvil.server.call("get_user_prefs")
@@ -90,6 +91,7 @@ class ListForm(ListFormTemplate):
 
     def btn_empty_click(self, **event_args):
         local_storage[consts.key_selecionados] = {}
+        self.update_carrinho()
 
     def update_carrinho(self):
         selecionados = local_storage.get(consts.key_selecionados, {})

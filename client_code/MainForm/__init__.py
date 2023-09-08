@@ -20,6 +20,23 @@ from .LoginDialog import LoginDialog
 from ..utils import consts
 from ..utils.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
 
+def error_handler(err):
+  if type(err) == anvil.server.SessionExpiredError:
+    alert('Sua sessão expirou. Por favor recarregue a página para continuar.', 
+          title='Sessão expirada', 
+          buttons=[('Recarregar página', None)],
+          dismissible=False)
+    try:
+      anvil.server.reset_session()
+    except:
+      anvil.js.call_js('refreshSession')
+  else:
+    alert(err.args[0], 
+          title="Erro")
+    anvil.js.call_js('refreshSession')
+
+set_default_error_handling(error_handler)
+
 @routing.main_router
 class MainForm(MainFormTemplate):
     def __init__(self, **properties):
