@@ -20,22 +20,25 @@ from .LoginDialog import LoginDialog
 from ..utils import consts
 from ..utils.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
 
+
 def error_handler(err):
-  if type(err) == anvil.server.SessionExpiredError:
-    alert('Sua sessão expirou. Por favor recarregue a página para continuar.', 
-          title='Sessão expirada', 
-          buttons=[('Recarregar página', None)],
-          dismissible=False)
-    try:
-      anvil.server.reset_session()
-    except:
-      anvil.js.call_js('refreshSession')
-  else:
-    alert(err.args[0], 
-          title="Erro")
-    anvil.js.call_js('refreshSession')
+    if type(err) == anvil.server.SessionExpiredError:
+        alert(
+            "Sua sessão expirou. Por favor recarregue a página para continuar.",
+            title="Sessão expirada",
+            buttons=[("Recarregar página", None)],
+            dismissible=False,
+        )
+        try:
+            anvil.server.reset_session()
+        except:
+            anvil.js.call_js("refreshSession")
+    else:
+        alert(err.args[0], title="Erro")
+
 
 set_default_error_handling(error_handler)
+
 
 @routing.main_router
 class MainForm(MainFormTemplate):
@@ -43,7 +46,7 @@ class MainForm(MainFormTemplate):
         self.user = anvil.users.get_user(allow_remembered=True)
         while not self.user:
             self.open_login_dialog()
-            
+
         self.init_components(**properties)
         self.links = [self.link_fornecedores]
         self.link_home.tag.url_hash = consts.home_page
@@ -53,7 +56,7 @@ class MainForm(MainFormTemplate):
 
     def form_show(self, **event_args):
         pass
-    
+
     def nav_link_click(self, **event_args):
         url_hash = event_args["sender"].tag.url_hash
         routing.set_url_hash(url_hash, load_from_cache=False)
@@ -62,7 +65,7 @@ class MainForm(MainFormTemplate):
         routing.reload_page()
 
     def btn_logout_click(self, **event_args):
-        anvil.server.call('do_logout')
+        anvil.server.call("do_logout")
         routing.reload_page(True)
 
     def open_login_dialog(self, **event_args):
@@ -71,17 +74,15 @@ class MainForm(MainFormTemplate):
         if consts.DEBUG:
             d.username_box.text = "TEST"
             d.password_box.text = "TEST"
-    
+
         while True:
-            choice = alert(
-                d, title="Login TagOne", dismissible=False, buttons=[("Login", "login", "primary")]
-            )
-    
+            choice = alert(d, title="Login TagOne", dismissible=False, buttons=[("Login", "login", "primary")])
+
             if choice == "login":
                 try:
                     result = anvil.server.call(
-                        "do_login_with_tagone", 
-                        username=d.username_box.text, 
+                        "do_login_with_tagone",
+                        username=d.username_box.text,
                         password=d.password_box.text,
                     )
                     self.user = anvil.users.get_user(allow_remembered=True)
@@ -97,7 +98,6 @@ class MainForm(MainFormTemplate):
                     print(type(e))
                     d.login_err_lbl.text = str(e.args[0])
                     d.login_err_lbl.visible = True
-                
 
 
 routing.logger.debug = True  # Toggle this setting for logging print statements

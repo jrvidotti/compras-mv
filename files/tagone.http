@@ -72,3 +72,44 @@ GET https://modaverao.tagone.com.br/odata/Pedido
   ?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa),PedidoProduto($orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,Produto/ReferenciaFabricante;$select=CodigoPedidoProduto,ValorProduto,ValorVenda;$expand=Produto($select=CodigoProduto,ReferenciaFabricante,Complemento,Anotacao;$expand=Departamento($select=CodigoDepartamento,NomeDepartamento),Classificacao($select=CodigoClassificacao,NomeClassificacao),Grupo($select=CodigoGrupo,NomeGrupo),Modelo($select=CodigoModelo,NomeModelo),Material($select=CodigoMaterial,NomeMaterial),Marca($select=CodigoMarca,NomeMarca),Referencias($select=ReferenciaProduto),ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor)),Anexo($filter=Padrao eq true)),PedidoProdutoEstoque($select=CodigoProdutoEstoque,PedidoProdutoEstoqueEmpresa;$expand=PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))&$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento&$filter=CodigoPedido eq 22037
 
 ###
+
+GET https://modaverao.tagone.com.br/odata/Pedido
+  ?$select=CodigoPedido,CodigoEmpresas,CodigoPessoa,CodigoComprador,DataPedido,CodigoSituacaoPedido,Parcelamento,DescontoProduto,DescontoFinanceiro,DescontoValor,DescontoTotal,ValorPedido,Observacao,ObservacaoFinanceira,DataPrevisao,FreteGratis,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia,Situacao
+  &$filter=CodigoPedido eq 20850
+
+###
+
+GET https://modaverao.tagone.com.br/odata/Produto
+  ?$select=Anotacao,Situacao,CodigoProduto,NomeProduto,NomeCompleto,Complemento,ReferenciaFabricante,Unidade,CodigoGrupo,CodigoModelo,CodigoMarca,CodigoDepartamento,CodigoClassificacao,CodigoNCM,CodigoTributacaoGrupo,CodigoProdutoTamanhoGrupo,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia
+  &$filter=CodigoProduto in (139079,139080)
+
+
+###
+POST https://modaverao.tagone.com.br/odata/Produto
+content-type: application/json;charset=UTF-8
+
+{
+  "Anotacao": "TESTE 2",
+  "Situacao": true,
+  "CodigoProduto": 139079,
+  "NomeProduto": "CHINELO DEDO   HAVAIANAS 7008390 BEGE PALHA",
+  "NomeCompleto": "CHINELO DEDO   HAVAIANAS 7008390 BEGE PALHA AD FEM FLAT MIX",
+  "Complemento": "AD FEM FLAT MIX",
+  "ReferenciaFabricante": "7008390 BEGE PALHA",
+  "Unidade": "PARES",
+  "CodigoGrupo": 34,
+  "CodigoModelo": 219,
+  "CodigoMarca": 710,
+  "CodigoDepartamento": 43,
+  "CodigoClassificacao": 34,
+  "CodigoNCM": 64022000,
+  "CodigoTributacaoGrupo": 1,
+  "CodigoProdutoTamanhoGrupo": 3,
+  "DataCriacao": "2023-03-16T13:39:49.78Z",
+  "UsuarioCriacao": "GUILHERME.HENRIQUE",
+  "DataAlteracao": "2023-03-16T13:39:49.78Z",
+  "UsuarioAlteracao": "GUILHERME.HENRIQUE",
+  "BitSincronia": 0
+}
+
+

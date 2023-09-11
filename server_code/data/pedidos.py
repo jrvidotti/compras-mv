@@ -1,3 +1,4 @@
+import json
 import anvil.secrets
 import anvil.google.auth, anvil.google.drive, anvil.google.mail
 from anvil.google.drive import app_files
@@ -19,25 +20,27 @@ from ..utils import auth
 
 @anvil.server.callable
 def get_pedido_arquivo(codigo_pedido: int, tipo: str):
-    auth.check_user_authorisation('pedidos.read')
-    if tipo != 'master' and tipo != 'filhos':
-        raise Exception('Tipo deve ser master ou filhos')
+    auth.check_user_authorisation("pedidos.read")
+    if tipo != "master" and tipo != "filhos":
+        raise Exception("Tipo deve ser master ou filhos")
     client = TagonePedidosClient()
     pedido_raw = client.get_pedido(codigo_pedido)
     pedido_fitted = fit_pedido(pedido_raw)
-    if tipo == 'filhos':
+    if tipo == "filhos":
         pedido_flatened = flat_pedido_filhos(pedido_fitted)
-        sort_by = ['CodigoPedido', 'Empresa_Codigo', 'Sku_CodigoBarra']
-    else: 
+        sort_by = ["CodigoPedido", "Empresa_Codigo", "Sku_CodigoBarra"]
+        if not len(pedido_flatened):
+            raise Exception("Não há pedidos filhos para este pedido. O pedido já foi CONFIRMADO?")
+    else:
         pedido_flatened = flat_pedido_master(pedido_fitted)
-        sort_by = ['CodigoPedido', 'Sku_CodigoBarra']
+        sort_by = ["CodigoPedido", "Sku_CodigoBarra"]
     df = pd.DataFrame(pedido_flatened, columns=pedido_flatened[0].keys()).sort_values(by=sort_by)
     content = io.BytesIO()
     df.to_excel(content, index=False)
     content.seek(0, 0)
-    return anvil.BlobMedia(content=content.read(), 
-                           content_type="application/vnd.ms-excel", 
-                           name=f"pedido-{codigo_pedido}-{tipo}.xlsx")
+    return anvil.BlobMedia(
+        content=content.read(), content_type="application/vnd.ms-excel", name=f"pedido-{codigo_pedido}-{tipo}.xlsx"
+    )
 
 
 # reduce complexity of pedido_produto
@@ -51,9 +54,7 @@ def fit_pedido_produto(pedido_produto: dict) -> dict:
                 "CodigoBarra": str(pe["CodigoProdutoEstoque"]).zfill(10),
                 "Tamanho": pe["ProdutoEstoque"]["ProdutoTamanho"]["NomeProdutoTamanho"],
                 "Cor": (
-                    pe["ProdutoEstoque"]["ProdutoCor"]["NomeProdutoCor"]
-                    if pe["ProdutoEstoque"]["ProdutoCor"]
-                    else None
+                    pe["ProdutoEstoque"]["ProdutoCor"]["NomeProdutoCor"] if pe["ProdutoEstoque"]["ProdutoCor"] else None
                 ),
                 "Qtde": pe["Quantidade"],
             }
@@ -80,78 +81,80 @@ def fit_pedido(pedido: dict) -> dict:
                 "Empresa_Codigo": pf["CodigoEmpresa"],
                 "Empresa_Nome": pf["Empresa"]["Pessoa"]["NomePessoa"],
                 "Empresa_Cnpj": pf["Empresa"]["Pessoa"]["CpfCnpj"],
-                "PedidoProdutos": [
-                    fit_pedido_produto(pedido_produto)
-                    for pedido_produto in pf["PedidoProduto"]
-                ],
+                "PedidoProdutos": [fit_pedido_produto(pedido_produto) for pedido_produto in pf["PedidoProduto"]],
             }
             for pf in pedido["PedidoFilhos"]
         ],
-        "PedidoProdutos": [
-            fit_pedido_produto(pedido_produto)
-            for pedido_produto in pedido["PedidoProduto"]
-        ],
+        "PedidoProdutos": [fit_pedido_produto(pedido_produto) for pedido_produto in pedido["PedidoProduto"]],
     }
 
 
 # flatten pedido by master
 def flat_pedido_master(pedido):
-    return list(chain(*[
-        [
-            {
-                "CodigoPedido": pedido["CodigoPedido"],
-                "PedidoFornecedor": pedido["PedidoFornecedor"],
-                "DataPedido": str(pedido["DataPedido"])[:10],
-                "DataPrevisao": str(pedido["DataPrevisao"])[:10],
-                "Fornecedor_Nome": pedido["Fornecedor_Nome"],
-                "Fornecedor_Cnpj": pedido["Fornecedor_Cnpj"],
-                "CodPed": f'{str(pedido["DataPrevisao"])[2:7].replace("-","")}/{pedido["CodigoPedido"]}',
-                "Produto_Codigo": ped_prod["Produto_Codigo"],
-                "Produto_Nome": ped_prod["Produto_Nome"],
-                "Produto_Referencia": ped_prod["Produto_Referencia"],
-                "Produto_Preco": ped_prod["Preco"],
-                "Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
-                "Sku_Tamanho": ped_prod_est["Tamanho"],
-                "Sku_Cor": ped_prod_est["Cor"],
-                "Sku_Qtde": ped_prod_est["Qtde"],
-            }
-            for ped_prod_est in ped_prod["PedidoProdutoEstoque"]
-        ]
-        for ped_prod in pedido["PedidoProdutos"]
-    ]))
+    return list(
+        chain(
+            *[
+                [
+                    {
+                        "CodigoPedido": pedido["CodigoPedido"],
+                        "PedidoFornecedor": pedido["PedidoFornecedor"],
+                        "DataPedido": str(pedido["DataPedido"])[:10],
+                        "DataPrevisao": str(pedido["DataPrevisao"])[:10],
+                        "Fornecedor_Nome": pedido["Fornecedor_Nome"],
+                        "Fornecedor_Cnpj": pedido["Fornecedor_Cnpj"],
+                        "CodPed": f'{str(pedido["DataPrevisao"])[2:7].replace("-","")}/{pedido["CodigoPedido"]}',
+                        "Produto_Codigo": ped_prod["Produto_Codigo"],
+                        "Produto_Nome": ped_prod["Produto_Nome"],
+                        "Produto_Referencia": ped_prod["Produto_Referencia"],
+                        "Produto_Preco": ped_prod["Preco"],
+                        "Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
+                        "Sku_Tamanho": ped_prod_est["Tamanho"],
+                        "Sku_Cor": ped_prod_est["Cor"],
+                        "Sku_Qtde": ped_prod_est["Qtde"],
+                    }
+                    for ped_prod_est in ped_prod["PedidoProdutoEstoque"]
+                ]
+                for ped_prod in pedido["PedidoProdutos"]
+            ]
+        )
+    )
 
 
 # flatten pedido by children
 def flat_pedido_filhos(pedido):
-    return list(chain(*chain(*[
-        [
-            [
-                {
-                    "CodigoPedido": pedido["CodigoPedido"],
-                    "CodigoPedidoFilho": ped_filho["Codigo"],
-                    "PedidoFornecedor": pedido["PedidoFornecedor"],
-                    "Empresa_Codigo": ped_filho["Empresa_Codigo"],
-                    "Empresa_Nome": ped_filho["Empresa_Nome"],
-                    "Empresa_Cnpj": ped_filho["Empresa_Cnpj"],
-                    "DataPedido": str(pedido["DataPedido"])[:10],
-                    "DataPrevisao": str(pedido["DataPrevisao"])[:10],
-                    "Fornecedor_Nome": pedido["Fornecedor_Nome"],
-                    "Fornecedor_Cnpj": pedido["Fornecedor_Cnpj"],
-                    "CodPed": f'{str(pedido["DataPrevisao"])[2:7].replace("-","")}/{pedido["CodigoPedido"]}',
-                    "Produto_Codigo": ped_prod["Produto_Codigo"],
-                    "Produto_Nome": ped_prod["Produto_Nome"],
-                    "Produto_Referencia": ped_prod["Produto_Referencia"],
-                    "Produto_Preco": ped_prod["Preco"],
-                    "Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
-                    "Sku_Tamanho": ped_prod_est["Tamanho"],
-                    "Sku_Cor": ped_prod_est["Cor"],
-                    "Sku_Qtde": ped_prod_est["Qtde"],
-                }
-                for ped_prod_est in ped_prod["PedidoProdutoEstoque"]
-            ]
-            for ped_prod in ped_filho["PedidoProdutos"]
-        ]
-        for ped_filho in pedido["PedidoFilhos"]
-    ])))
-
-
+    return list(
+        chain(
+            *chain(
+                *[
+                    [
+                        [
+                            {
+                                "CodigoPedido": pedido["CodigoPedido"],
+                                "CodigoPedidoFilho": ped_filho["Codigo"],
+                                "PedidoFornecedor": pedido["PedidoFornecedor"],
+                                "Empresa_Codigo": ped_filho["Empresa_Codigo"],
+                                "Empresa_Nome": ped_filho["Empresa_Nome"],
+                                "Empresa_Cnpj": ped_filho["Empresa_Cnpj"],
+                                "DataPedido": str(pedido["DataPedido"])[:10],
+                                "DataPrevisao": str(pedido["DataPrevisao"])[:10],
+                                "Fornecedor_Nome": pedido["Fornecedor_Nome"],
+                                "Fornecedor_Cnpj": pedido["Fornecedor_Cnpj"],
+                                "CodPed": f'{str(pedido["DataPrevisao"])[2:7].replace("-","")}/{pedido["CodigoPedido"]}',
+                                "Produto_Codigo": ped_prod["Produto_Codigo"],
+                                "Produto_Nome": ped_prod["Produto_Nome"],
+                                "Produto_Referencia": ped_prod["Produto_Referencia"],
+                                "Produto_Preco": ped_prod["Preco"],
+                                "Sku_CodigoBarra": ped_prod_est["CodigoBarra"],
+                                "Sku_Tamanho": ped_prod_est["Tamanho"],
+                                "Sku_Cor": ped_prod_est["Cor"],
+                                "Sku_Qtde": ped_prod_est["Qtde"],
+                            }
+                            for ped_prod_est in ped_prod["PedidoProdutoEstoque"]
+                        ]
+                        for ped_prod in ped_filho["PedidoProdutos"]
+                    ]
+                    for ped_filho in pedido["PedidoFilhos"]
+                ]
+            )
+        )
+    )

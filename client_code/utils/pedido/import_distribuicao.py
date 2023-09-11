@@ -21,6 +21,9 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
     codigo_produto = None
     produto_data = None
     data = {}
+    obs_pedido = params.obs if bool(params.obs) else ""
+    obs_financ = params.obs_financ if bool(params.obs_financ) else ""
+    anotacoes_produtos = {}
 
     # 1: extrai dados da planilha para um dicionario
     for rn in range(3, sheet.max_row + 1):
@@ -46,6 +49,8 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
                 }
             else:
                 if codigo_produto is not None:
+                    if row_type == consts.produto_obs:
+                        anotacoes_produtos[str(codigo_produto)] = row[params.produto_col].value
                     grade_qtd = [
                         cell.value if (type(cell.value) == int or type(cell.value) == float) else 0
                         for cell in row[params.grade_ini_col - 1 : params.grade_fim_col]
@@ -104,4 +109,9 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
                     ],
                 }
 
-    return get_pedido_data(data)
+    return {
+        "payload_pedido_produto": get_pedido_data(data),
+        "obs_pedido": obs_pedido,
+        "obs_financ": obs_financ,
+        "anotacoes_produtos": anotacoes_produtos,
+    }
