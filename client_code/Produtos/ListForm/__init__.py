@@ -48,7 +48,7 @@ class ListForm(ListFormTemplate):
         self.select_max_dias_produto.selected_value = self.filters["Value"].get("MaxDiasProduto")
 
     def multiselect_grupos_change(self, **event_args):
-        self.data = get_items_produtos_atributos(codigo_grupo=self.multiselect_grupos.selected)
+        self.data = get_items_produtos_atributos(CodigoGrupo=self.multiselect_grupos.selected)
         empty_option = [("--EM BRANCO--", 0)]
         self.multiselect_modelos.items = empty_option + self.data["modelos"]
         self.multiselect_materiais.items = empty_option + self.data["materiais"]
@@ -96,5 +96,4 @@ class ListForm(ListFormTemplate):
     def update_carrinho(self):
         selecionados = local_storage.get(consts.key_selecionados, {})
         codigos = [k for k in selecionados.keys() if selecionados[k]]
-        self.btn_copy.text = f'Copiar carrinho ({len(codigos)})'
-        
+        self.btn_copy.text = f"Copiar carrinho ({len(codigos)})"

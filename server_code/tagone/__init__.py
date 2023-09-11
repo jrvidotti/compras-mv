@@ -8,19 +8,20 @@ from ..utils.exceptions import AuthenticationFailed, NotLoggedInException, ApiEx
 
 DEBUG = False
 
+
 class TagoneClient:
     BASE_URL = anvil.secrets.get_secret("TAGONE_BASE_URL")
-    
+
     def __init__(self, use_user_cookie=True):
         if DEBUG:
             print("init called")
         self.session = requests.Session()
         if use_user_cookie:
             user = anvil.users.get_user()
-            cookie = anvil.secrets.decrypt_with_key('COOKIE_KEY', user['tagone_cookie'])
+            cookie = anvil.secrets.decrypt_with_key("COOKIE_KEY", user["tagone_cookie"])
             if cookie:
                 self.set_cookie(cookie)
-        
+
     def set_cookie(self, cookie):
         if DEBUG:
             print("_update_cookie called: cookie set?", cookie is not None)
@@ -78,15 +79,12 @@ class TagoneClient:
         logged_claims = resp.json()
 
         # usa claims do tagone e converte em um dict
-        self.user_data = dict([
-            (field, logged_claims["Values"][logged_claims["Keys"].index(key)])
-            for field, key in claims.items()
-        ])
+        self.user_data = dict(
+            [(field, logged_claims["Values"][logged_claims["Keys"].index(key)]) for field, key in claims.items()]
+        )
         self.user_data["username"] = self.user_data["username"].upper()
         self.user_data["empresa_padrao"] = int(self.user_data["empresa_padrao"])
-        self.user_data["empresas"] = [
-            int(e) for e in self.user_data["empresas"].split(",")
-        ]
+        self.user_data["empresas"] = [int(e) for e in self.user_data["empresas"].split(",")]
         if not check_email(self.user_data["email"]):
             self.user_data["email"] = None
 
@@ -95,6 +93,7 @@ class TagoneClient:
     def do_logout(self):
         self.set_cookie(None)
         self.user_data = None
+
 
 @anvil.server.callable
 def tagone_get(url):
@@ -105,16 +104,16 @@ def tagone_get(url):
         data = resp.json()
     except:
         return resp.text
-    return data['value'] if 'value' in data else data
+    return data["value"] if "value" in data else data
+
 
 @anvil.server.callable
 def tagone_post(url, payload):
     auth.check_user_authorisation()
     client = TagoneClient()
-    resp = client.session.post(client.BASE_URL + url, json = payload)
+    resp = client.session.post(client.BASE_URL + url, json=payload)
     try:
         data = resp.json()
     except:
         return resp.text
-    return data['value'] if 'value' in data else data
-
+    return data["value"] if "value" in data else data

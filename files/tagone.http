@@ -68,6 +68,7 @@ content-type: application/json;charset=UTF-8
 
 ###
 
-GET https://modaverao.tagone.com.br/odata/PedidoProduto
-?$select=CodigoPedidoProduto
-&$filter=CodigoPedido eq 21807
+GET https://modaverao.tagone.com.br/odata/Pedido
+  ?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa),PedidoProduto($orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,Produto/ReferenciaFabricante;$select=CodigoPedidoProduto,ValorProduto,ValorVenda;$expand=Produto($select=CodigoProduto,ReferenciaFabricante,Complemento,Anotacao;$expand=Departamento($select=CodigoDepartamento,NomeDepartamento),Classificacao($select=CodigoClassificacao,NomeClassificacao),Grupo($select=CodigoGrupo,NomeGrupo),Modelo($select=CodigoModelo,NomeModelo),Material($select=CodigoMaterial,NomeMaterial),Marca($select=CodigoMarca,NomeMarca),Referencias($select=ReferenciaProduto),ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor)),Anexo($filter=Padrao eq true)),PedidoProdutoEstoque($select=CodigoProdutoEstoque,PedidoProdutoEstoqueEmpresa;$expand=PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))&$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento&$filter=CodigoPedido eq 22037
+
+###

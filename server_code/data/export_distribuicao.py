@@ -7,6 +7,8 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import xlsxwriter
 import io
+
+from ..tagone import tagone_get
 from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
 
 
@@ -57,7 +59,8 @@ def get_pedido_by_codigo(codigo_pedido):
         &$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento
         &$filter=CodigoPedido eq {codigo_pedido}"""
     url = url.replace("    ", "").replace("\n", "")
-    pedidos = anvil.server.call("tagone_get", url=url)
+    print(url)
+    pedidos = tagone_get(url=url)
     if len(pedidos) == 0:
         raise Exception(f"Pedido {codigo_pedido} não encontrado")
     return pedidos[0]

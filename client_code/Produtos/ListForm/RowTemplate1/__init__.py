@@ -62,18 +62,24 @@ class RowTemplate1(RowTemplate1Template):
 
     def btn_add_image_click(self, **event_args):
         """This method is called when the button is clicked"""
-        self.open_attachment_dialog()
-        
+        # self.open_attachment_dialog()
+
+        # def button_1_click(self, **event_args):
+        # Display a blank page
+        d = AnexoDialog()
+        open_form(d)
+        # # Display this form again
+        # open_form(self.parent)
+
     def open_attachment_dialog(self, **event_args):
         d = AnexoDialog()
-    
+
         choice = alert(
-            d, 
-            title="Adicionar Imagem", 
-            dismissible=True, 
-            buttons=[("Ok", "ok", "primary"), ("Cancelar", "cancel", "secondary")]
+            d,
+            title="Adicionar Imagem",
+            dismissible=True,
+            buttons=[("Ok", "ok", "primary"), ("Cancelar", "cancel", "secondary")],
         )
 
         if choice == "ok":
-            Notification('Adicionando', style='info').show()
-            
+            Notification("Adicionando", style="info").show()
