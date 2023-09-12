@@ -56,6 +56,6 @@ class AnexoDialog(AnexoDialogTemplate):
                     content=content,
                 )
                 self.url = resp["Url"]
-                print(resp["Url"])
+                self.raise_event("x-close-alert", value=self.url)
 
             reader.onloadend = on_load_end

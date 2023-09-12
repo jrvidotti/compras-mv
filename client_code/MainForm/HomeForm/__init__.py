@@ -44,17 +44,17 @@ class HomeForm(HomeFormTemplate):
         pass
 
     def link_1_click(self, **event_args):
-        # pass
-        d = AnexoDialog()
-        choice = alert(
-            d,
-            # title="Adicionar Imagem",
-            dismissible=True,
-            buttons=None,
-            role="uppy",
-            large=True,
-            # buttons=[("Ok", "ok", "primary"), ("Cancelar", "cancel", "secondary")],
-        )
+        pass
+        # d = AnexoDialog()
+        # choice = alert(
+        #     d,
+        #     # title="Adicionar Imagem",
+        #     dismissible=True,
+        #     buttons=None,
+        #     role="uppy",
+        #     large=True,
+        #     # buttons=[("Ok", "ok", "primary"), ("Cancelar", "cancel", "secondary")],
+        # )
 
-        if choice == "ok":
-            Notification("Adicionando", style="info").show()
+        # if choice == "ok":
+        #     Notification("Adicionando", style="info").show()

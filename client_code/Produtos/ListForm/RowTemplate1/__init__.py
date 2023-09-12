@@ -66,7 +66,7 @@ class RowTemplate1(RowTemplate1Template):
     def open_attachment_dialog(self, **event_args):
         d = AnexoDialog(codigo_produto=self.item["CodigoProduto"])
 
-        alert(
+        url = alert(
             d,
             dismissible=True,
             buttons=None,
@@ -74,6 +74,6 @@ class RowTemplate1(RowTemplate1Template):
             large=True,
         )
 
-        if d.url:
-            self.item['ImagemThumb'] = d.url
+        if url:
+            self.item["ImagemThumb"] = url
             self.refresh_data_bindings()
