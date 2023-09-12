@@ -31,6 +31,8 @@ class ListForm(ListFormTemplate):
         self.init_components(**properties)
         self.update_carrinho()
         self.produtos = []
+        self.refresh_list_running = False
+        self.debounce_timer.interval = 0
 
     def get_filters(self):
         user_prefs = anvil.server.call("get_user_prefs")
@@ -105,7 +107,8 @@ class ListForm(ListFormTemplate):
         self.btn_search_click()
 
     def text_search_change(self, **event_args):
-        self.refresh_list()
+        # aciona temporizador
+        self.debounce_timer.interval = 0.5
 
     def refresh_list(self):
         search_text = self.text_search.text.upper().strip()
@@ -120,6 +123,19 @@ class ListForm(ListFormTemplate):
         else:
             self.repeating_panel_produtos.items = self.produtos
         self.refresh_data_bindings()
+
+    def debounce_timer_tick(self, **event_args):
+        if self.refresh_list_running:
+            # nao roda se a tarefa ja estiver em andamento
+            return
+        self.refresh_list_running = True
+        self.refresh_list()
+        self.refresh_list_running = False
+        # desativa temporizador
+        self.debounce_timer.interval = 0
+
+
+
 
 
 

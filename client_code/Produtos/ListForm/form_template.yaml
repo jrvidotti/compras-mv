@@ -187,4 +187,8 @@ components:
     col_widths: {}
     grid_position: DUYAAQ,OXWUWN
   event_bindings: {click: btn_empty_click}
+- type: Timer
+  properties: {}
+  name: debounce_timer
+  event_bindings: {tick: debounce_timer_tick}
 is_package: true
