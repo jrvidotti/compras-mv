@@ -6,7 +6,7 @@ container:
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: medium, spacing_above: small, col_widths: '{"AAFKIH":40,"UBLCNS":20}',
+    wrap_on: mobile, col_spacing: medium, spacing_above: small, col_widths: '{"AAFKIH":21,"UBLCNS":18,"JTTFGQ":14}',
     spacing_below: small, background: ''}
   name: column_panel_1
   layout_properties: {grid_position: 'WVTFEN,TFCWEK', full_width_row: true}
@@ -18,14 +18,14 @@ components:
       underline: false, icon: ''}
     name: label_1
     layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
-  - type: Button
-    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Adicionar produto, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: 'fa:plus'}
-    name: btn_add
-    layout_properties: {grid_position: 'OQLHHQ,OIAZQS', full_width_row: true}
-    event_bindings: {click: btn_add_click}
+  - type: TextBox
+    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Pesquisar...,
+      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
+      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
+      background: '', bold: false, underline: false}
+    name: text_search
+    layout_properties: {grid_position: 'OQLHHQ,JTTFGQ', full_width_row: true}
+    event_bindings: {change: text_search_change}
   - type: Button
     properties: {role: tonal-button, align: right, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Opções de filtro, font_size: null, font: '',
@@ -100,6 +100,7 @@ components:
         background: '', bold: false, underline: false}
       name: inp_ref_complemento
       layout_properties: {grid_position: 'EKLMSR,KKDTEQ'}
+      event_bindings: {pressed_enter: inp_ref_complemento_pressed_enter}
     - type: DropDown
       properties:
         role: null

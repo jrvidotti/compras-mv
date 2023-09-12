@@ -70,7 +70,7 @@ def remap_produto_list(produto):
     cores = get_cores_produto(produto["ProdutoEstoque"])
     tamanhos = get_tamanhos_produto(produto["ProdutoEstoque"])
     
-    return {
+    resp = {
         "CodigoProduto": produto["CodigoProduto"],
         "Departamento": produto["Departamento"]["NomeDepartamento"],
         "Classificacao": produto["Classificacao"]["NomeClassificacao"],
@@ -83,8 +83,13 @@ def remap_produto_list(produto):
         "Tamanhos": ', '.join(get_tamanhos_nome(tamanhos)),
         "ImagemThumb": anexo_padrao[0]["Thumb"] if len(anexo_padrao) else None,
         "ImagemUrl": anexo_padrao[0]["Url"] if len(anexo_padrao) else None,
-        "ProdutoCompleto": produto
+        "ProdutoCompleto": produto,
     }
+
+    search_fields = ["CodigoProduto", "Departamento", "Classificacao", "GrupoModeloMaterial", "Marca", "Referencia", "Complemento", "Anotacao", "Cores", "Tamanhos"]
+    resp["BuscaProduto"] = ' '.join([str(resp[k]) for k in search_fields])
+    return resp
+    
     
 def get_items_produtos_atributos(
     CodigoGrupo = None, 

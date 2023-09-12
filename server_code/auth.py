@@ -14,7 +14,7 @@ def do_login_with_tagone(username, password):
     Faz login com TagOne
     Se usuário não existe, é incluído ao fazer login.
     """
-    if consts.DEBUG and username == "TEST" and password == "TEST":
+    if consts.DEBUG and username == "" and password == "":
         username = anvil.secrets.get_secret("TEST_USER")
         password = anvil.secrets.get_secret("TEST_PASSWORD")
 
