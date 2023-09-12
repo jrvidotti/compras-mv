@@ -113,3 +113,18 @@ content-type: application/json;charset=UTF-8
 }
 
 
+###
+POST "https://modaverao.tagone.com.br/odata/Anexo/Upload"
+content-type: multipart/form-data; boundary=----WebKitFormBoundarycTYZYrBBcMYcqF83
+
+------WebKitFormBoundarycTYZYrBBcMYcqF83
+Content-Disposition: form-data; name="file"; filename="diagrama.drawio.png"
+Content-Type: image/png
+
+
+------WebKitFormBoundarycTYZYrBBcMYcqF83
+Content-Disposition: form-data; name="Anexo"
+
+{"CodigoProduto":144161,"Observacao":"","CodigoAnexoTipo":1}
+------WebKitFormBoundarycTYZYrBBcMYcqF83--
+

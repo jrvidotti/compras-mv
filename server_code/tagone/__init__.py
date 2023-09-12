@@ -1,3 +1,5 @@
+import io
+import json
 import anvil.secrets
 import anvil.users
 import os
@@ -112,6 +114,28 @@ def tagone_post(url, payload):
     auth.check_user_authorisation()
     client = TagoneClient()
     resp = client.session.post(client.BASE_URL + url, json=payload)
+    try:
+        data = resp.json()
+    except:
+        return resp.text
+    return data["value"] if "value" in data else data
+
+
+@anvil.server.callable
+def tagone_upload_anexo(codigo_produto: int, content: anvil.BlobMedia):
+    print("tagone_upload_anexo called")
+    auth.check_user_authorisation()
+    client = TagoneClient()
+
+    payload = {"CodigoProduto": codigo_produto, "Observacao": "", "CodigoAnexoTipo": 1}
+
+    files = {
+        "Anexo": (None, json.dumps(payload), "application/json"),
+        "file": (content.name, content.get_bytes(), "application/octet-stream"),
+    }
+
+    resp = client.session.post(client.BASE_URL + "/Anexo/Upload", files=files)
+
     try:
         data = resp.json()
     except:

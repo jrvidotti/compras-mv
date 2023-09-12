@@ -22,7 +22,6 @@ class RowTemplate1(RowTemplate1Template):
         self.check_sel.checked = selecionados.get(str(self.item["CodigoProduto"]), False)
 
     def row_click(self, **event_args):
-        # routing.set_url_hash(f"{consts.produto_edit}?codigo={self.item['CodigoProduto']}", load_from_cache=False)
         pass
 
     def image_produto_mouse_down(self, x, y, button, **event_args):
@@ -62,24 +61,18 @@ class RowTemplate1(RowTemplate1Template):
 
     def btn_add_image_click(self, **event_args):
         """This method is called when the button is clicked"""
-        # self.open_attachment_dialog()
-
-        # def button_1_click(self, **event_args):
-        # Display a blank page
-        d = AnexoDialog()
-        open_form(d)
-        # # Display this form again
-        # open_form(self.parent)
+        self.open_attachment_dialog()
 
     def open_attachment_dialog(self, **event_args):
-        d = AnexoDialog()
+        d = AnexoDialog(codigo_produto=self.item["CodigoProduto"])
 
-        choice = alert(
+        alert(
             d,
-            title="Adicionar Imagem",
             dismissible=True,
-            buttons=[("Ok", "ok", "primary"), ("Cancelar", "cancel", "secondary")],
+            buttons=None,
+            role="uppy",
+            large=True,
         )
 
-        if choice == "ok":
-            Notification("Adicionando", style="info").show()
+        if d.url:
+            self.image_produto.source = d.url
