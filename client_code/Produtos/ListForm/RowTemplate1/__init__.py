@@ -75,4 +75,5 @@ class RowTemplate1(RowTemplate1Template):
         )
 
         if d.url:
-            self.image_produto.source = d.url
+            self.item['ImagemThumb'] = d.url
+            self.refresh_data_bindings()
