@@ -4,8 +4,9 @@ import anvil.users
 import anvil.server
 from datetime import datetime
 import os
-from .tagone import AuthenticationFailed, TagoneClient
+from .tagone import TagoneClient
 from .utils import consts
+from .utils.exceptions import AuthenticationFailed
 
 
 @anvil.server.callable
@@ -14,17 +15,19 @@ def do_login_with_tagone(username, password):
     Faz login com TagOne
     Se usuário não existe, é incluído ao fazer login.
     """
-    if consts.DEBUG and username == "" and password == "":
-        username = anvil.secrets.get_secret("TEST_USER")
-        password = anvil.secrets.get_secret("TEST_PASSWORD")
+    try:
+        if consts.DEBUG and username == "" and password == "":
+            username = anvil.secrets.get_secret("TEST_USER")
+            password = anvil.secrets.get_secret("TEST_PASSWORD")
+    except:
+        pass
 
     print('do_login_with_tagone called with username="{}"'.format(username))
     client = TagoneClient(False)
     try:
         user_data = client.do_login(username, password)
     except Exception as e:
-        print(type(e), ", Erro ao fazer login no TagOne: {}".format(e))
-        raise Exception("Erro ao fazer login no TagOne: {}".format(e))
+        raise AuthenticationFailed("Erro ao fazer login no TagOne: {}".format(e))
     return authenticate_user_with_tagone(user_data=user_data, tagone_cookie=client.get_cookie())
 
 
