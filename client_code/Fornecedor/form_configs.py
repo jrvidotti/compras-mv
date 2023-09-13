@@ -177,4 +177,41 @@ form_configs[consts.fornecedor] = [
             ],
         ],
     },
+    {
+        "type": "section",
+        "label": "Política de Devoluções",
+        "content": [
+            [
+                {
+                    "key": "politica_defeito.prazo",
+                    "type": "text",
+                    "label": "Prazo para devolução",
+                },
+                {
+                    "key": "politica_defeito.tipo",
+                    "type": "text",
+                    "label": "Tipo de devolução",
+                },
+            ],
+            [
+                {
+                    "key": "politica_defeito.forma_ressarcimento",
+                    "type": "text",
+                    "label": "Forma de ressarcimento",
+                },
+                {
+                    "key": "politica_defeito.responsavel",
+                    "type": "text",
+                    "label": "Responsavel no fornecedor",
+                },
+            ],
+            [
+                {
+                    "key": "politica_defeito.obs",
+                    "type": "text",
+                    "label": "Observação devolução",
+                },
+            ],
+        ],
+    },
 ]
