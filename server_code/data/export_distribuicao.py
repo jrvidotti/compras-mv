@@ -197,12 +197,18 @@ def get_pedido_arvore_produtos(pedido):
 
     arvore = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(list)))))
     qt_tamanhos = 0
+
+    if not len(pedido["PedidoProduto"]):
+        raise Exception("Pedido não possui produtos")
+
     for item in pedido["PedidoProduto"]:
         marca = item["Produto"]["Marca"]["NomeMarca"]
         classificacao = item["Produto"]["Classificacao"]["NomeClassificacao"]
         departamento = item["Produto"]["Departamento"]["NomeDepartamento"]
         grupo_modelo_material = get_grupo_modelo_material(item)
         referencia_fabricante = item["Produto"]["ReferenciaFabricante"]
+        if not pedido["CodigoEmpresas"].strip():
+            raise Exception("Pedido não possui empresas")
         empresas = [int(e) for e in pedido["CodigoEmpresas"].split(";")]
         arvore_item = get_arvore_produto(item, empresas)
 
