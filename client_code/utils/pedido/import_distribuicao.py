@@ -1,12 +1,8 @@
 import json
 import anvil.server
+
+from ...Globals import AttributeDict
 from ..pedido import consts
-
-
-class AttributeDict(dict):
-    __getattr__ = dict.__getitem__
-    __setattr__ = dict.__setitem__
-    __delattr__ = dict.__delitem__
 
 
 def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
