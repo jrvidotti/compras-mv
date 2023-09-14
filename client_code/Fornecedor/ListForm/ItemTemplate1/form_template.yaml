@@ -1,7 +1,6 @@
 container:
   type: ColumnPanel
-  data_bindings:
-  - {property: tag, code: 'self.item[''razao_social'']'}
+  data_bindings: []
   properties: {col_widths: '{}'}
 components:
 - type: ColumnPanel
@@ -9,13 +8,6 @@ components:
   name: outlined_card_1
   layout_properties: {grid_position: 'KAOSWG,OFNUDI'}
   components:
-  - type: Label
-    properties: {role: body, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: 'Razão social:', font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: label_1
-    layout_properties: {grid_position: 'AXFFBO,DPGSFX'}
   - type: Link
     properties: {role: title, url: '', align: left, tooltip: '', border: '', foreground: '',
       visible: true, text: '', font_size: null, wrap_on: mobile, font: '', col_spacing: medium,
@@ -27,6 +19,6 @@ components:
       grid_position: BJHZVN,WMINXJ
     components: []
     data_bindings:
-    - {property: text, code: 'self.item[''razao_social'']'}
+    - {property: text, code: 'self.item[''nome'']'}
     event_bindings: {click: title_link_click}
 is_package: true

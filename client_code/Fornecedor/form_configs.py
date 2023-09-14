@@ -23,7 +23,7 @@ form_configs[consts.fornecedor] = [
         "type": "section",
         "label": "Fornecedor",
         "content": [
-            {"key": "razao_social", "type": "text", "label": "Razão social"},
+            {"key": "nome", "type": "text", "label": "Nome do fornecedor"},
             [
                 {"key": "cnpj", "type": "text", "label": "CNPJ", "mask": "00.000.000/0000-00"},
                 {

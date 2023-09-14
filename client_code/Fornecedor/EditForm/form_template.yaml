@@ -4,11 +4,12 @@ container:
   event_bindings: {show: form_show}
 components:
 - type: FlowPanel
-  properties: {}
+  properties: {role: null, spacing: medium, align: left, tooltip: '', border: '',
+    foreground: '', visible: true, spacing_above: small, spacing_below: small, background: ''}
   name: flow_panel_1
   layout_properties:
     col_widths: {}
-    grid_position: GIQIIT,OCSGFF
+    grid_position: ERJSNN,CLCRLI
   components:
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
@@ -28,20 +29,30 @@ components:
       col_widths: {}
       grid_position: FJEVBD,FNFUTJ
     data_bindings: []
+  - type: Label
+    properties: {role: headline, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Editar fornecedor, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: title_label_copy
+    layout_properties:
+      col_widths: {}
+      grid_position: FJEVBD,FNFUTJ
+    data_bindings: []
+  - type: Button
+    properties: {role: filled-button, align: right, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Gravar, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:floppy-o'}
+    name: save_button
+    layout_properties:
+      col_widths: {}
+      grid_position: PQVGQP,NHNAGI
+    event_bindings: {click: save_button_click}
 - type: ColumnPanel
   properties: {}
   name: fields_panel
   layout_properties:
     col_widths: {}
-    grid_position: VVPZLN,DOGOFV
-- type: Button
-  properties: {role: filled-button, align: right, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Gravar, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: 'fa:floppy-o'}
-  name: save_button
-  layout_properties:
-    col_widths: {}
-    grid_position: PQVGQP,NHNAGI
-  event_bindings: {click: save_button_click}
+    grid_position: VVPZLN,AJTTGG
 is_package: true

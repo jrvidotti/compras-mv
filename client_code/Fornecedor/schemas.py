@@ -25,12 +25,12 @@ schemas[consts.contato] = z.typed_dict({
 schemas[consts.fornecedor] = z.typed_dict(
     {
         "_id": z.string().min(24).max(24).optional(),
-        "razao_social": (z.string()
-                         .min(3, message="Razão social é obrigatória")
+        "nome": (z.string()
+                         .min(3, message="Nome é obrigatória")
                         .strip()
                         .transform(to_upper)),
                         # .refine(lambda s: s != "Admin", message="You can't be an admin"),
-        "cnpj": z.string().refine(validateCnpj, message="CNPJ inválido"),
+        "cnpj": z.list(z.string().refine(validateCnpj, message="CNPJ inválido")),
         "codigo_tagone": z.string().optional(),
         "tags": z.list(z.string()).optional(),
         "marcas": z.list(z.string()).min(1, message="É necessário ao menos uma marca"),
