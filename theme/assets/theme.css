@@ -1092,29 +1092,6 @@ div.plot-container.plotly svg.main-svg {
     padding: 15px;
 }
 
-.anvil-role-sticky-header {
-    position: fixed;
-/*     top: 50; */
-    z-index:12;
-/*     width: 100%; */
-}
-
-.anvil-role-form-content {
-    padding-top: 70px;
-}
-
-/* 
-.anvil-role-scrollable-sticky > ul {
-    overflow-y: auto;
-    max-height: 300px;
-}
-
-.anvil-role-scrollable-sticky > ul > li:first-child {
-    position: sticky;
-    top: 0;
-    box-shadow: 0px 5px 20px 1px;
-} */
-
 .flow-panel>.flow-panel-gutter {
   align-items:center;
 }

@@ -53,10 +53,6 @@ roles:
   components: [Label]
 - name: form-input
   components: [TextBox, TextArea, DropDown, MultiSelectDropDown, DatePicker]
-- name: sticky-header
-  components: [FlowPanel, ColumnPanel]
-- name: form-content
-  components: [ColumnPanel, FlowPanel]
 color_scheme:
   preset_groups:
   - name: Colour Scheme
