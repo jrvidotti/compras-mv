@@ -147,6 +147,11 @@ db_schema:
     - name: tags
       admin_ui: {}
       type: simpleObject
+    - {name: politica_defeito.forma_ressarcimento, admin_ui: null, type: string}
+    - {name: politica_defeito.obs, admin_ui: null, type: string}
+    - {name: politica_defeito.prazo, admin_ui: null, type: string}
+    - {name: politica_defeito.responsavel, admin_ui: null, type: string}
+    - {name: politica_defeito.tipo, admin_ui: null, type: string}
     title: Fornecedores
   users:
     client: none
