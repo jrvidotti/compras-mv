@@ -31,7 +31,12 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
 
     def btn_exportar_pedido_click(self, **event_args):
         try:
-            result = anvil.server.call("export_pedido_distribuicao", codigo_pedido=int(self.inp_codigo_pedido.text))
+            codigo_pedido = int(self.inp_codigo_pedido.text)
+        except:
+            raise Exception("Código do pedido inválido")
+            
+        try:
+            result = anvil.server.call("export_pedido_distribuicao", codigo_pedido=codigo_pedido)
             anvil.media.download(result)
         except NotFoundException:
             Notification("Pedido não encontrado", style="warning").show()
