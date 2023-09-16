@@ -14,9 +14,8 @@ from ...utils.form_builder import form_builder
 from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 
-@routing.route(
-    consts.fornecedor_edit, url_keys=["id", routing.ANY], title=f"{consts.fornecedor} | {consts.app_name}"
-)
+
+@routing.route(consts.fornecedor_edit, url_keys=["id", routing.ANY], title=f"{consts.fornecedor} | {consts.app_name}")
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
@@ -28,7 +27,7 @@ class EditForm(EditFormTemplate):
         self.item = {}
         try:
             if self.item_id:
-                self.item = anvil.server.call('get_fornecedor_by_id', id=self.item_id)
+                self.item = anvil.server.call("get_fornecedor_by_id", id=self.item_id)
         except (NotAuthorisedException, NotLoggedInException) as e:
             Notification(str(e), style="danger").show()
             routing.go_back()
@@ -45,7 +44,7 @@ class EditForm(EditFormTemplate):
             initial_data=self.item,
         )
         self.validation_errors = {}
-    
+
     def validate_field(self, **event_args):
         sender = event_args["sender"]
 
@@ -80,7 +79,6 @@ class EditForm(EditFormTemplate):
 
         error_count = len(self.validation_errors.keys())
         if error_count > 0:
-            print(self.validation_errors)
             Notification(
                 "Existem erros de validação. Corrija-os antes de gravar!",
                 title="Erros de validação",
@@ -88,7 +86,7 @@ class EditForm(EditFormTemplate):
             ).show()
             return
 
-        anvil.server.call('upsert_fornecedor', item=self.item, id=self.item_id)
+        anvil.server.call("upsert_fornecedor", item=self.item, id=self.item_id)
         self.changed = False
         routing.set_url_hash(consts.fornecedor_list, load_from_cache=False)
 
@@ -105,7 +103,6 @@ class EditForm(EditFormTemplate):
                 self.save_button_click()
             if r == "N":
                 self.btn_back_click()
-                
+
     def btn_back_click(self, **event_args):
         routing.set_url_hash(consts.fornecedor_list)
-
