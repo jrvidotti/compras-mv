@@ -11,6 +11,7 @@ from anvil_extras import routing
 
 from .HomeForm import HomeForm
 from .ErrorForm import ErrorForm
+from .TestForm import TestForm
 from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from ..Produtos.ListForm import ListForm as ProdutoListForm
