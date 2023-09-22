@@ -45,7 +45,6 @@ class HomeForm(HomeFormTemplate):
 
     def link_1_click(self, **event_args):
         pass
-        app_tables.fornecedores.search(tables.order_by())
         # d = AnexoDialog()
         # choice = alert(
         #     d,
