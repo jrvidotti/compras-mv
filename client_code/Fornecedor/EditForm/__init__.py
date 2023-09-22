@@ -11,8 +11,8 @@ from anvil_extras import routing
 from ..schemas import schemas
 from ..form_configs import form_configs
 from ...utils.form_builder import form_builder
-from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 from ...Globals import consts
+from ...Globals.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
 
 
 @routing.route(consts.fornecedor_edit, url_keys=["id", routing.ANY], title=f"{consts.fornecedor} | {consts.app_name}")

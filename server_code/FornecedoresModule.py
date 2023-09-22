@@ -7,16 +7,17 @@ import anvil.tables.query as q
 import anvil.tables as tables
 import anvil.server
 
+
 try:
-    from apps.ComprasMV.client_code.utils.auth import check_user_authorisation
+    from apps.ComprasMV.client_code.Globals.auth import check_user_authorisation
     from apps.ComprasMV.client_code.Globals.Fornecedor import Contato, Fornecedor
     from apps.ComprasMV.client_code.Globals.DataRow import ValidationErrors
-    from apps.AnvilExtras.client_code.zod import ParseError
+    from apps.ComprasMV.client_code.Globals.exceptions import NotFoundException
 except:
-    from .utils.auth import check_user_authorisation
+    from .Globals.auth import check_user_authorisation
     from .Globals.Fornecedor import Contato, Fornecedor
     from .Globals.DataRow import ValidationErrors
-    from anvil_extras.zod import ParseError
+    from .Globals.exceptions import NotFoundException
 
 
 @anvil.server.callable
@@ -24,6 +25,8 @@ def fornecedor_get(id):
     # print(f"fornecedor_get, id: {id}")
     check_user_authorisation("fornecedores.read")
     row = app_tables.fornecedores.get_by_id(id)
+    if not row:
+        raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
     f = Fornecedor(**dict(row))
     f.id = id
     return f
@@ -32,7 +35,7 @@ def fornecedor_get(id):
 @anvil.server.callable
 def fornecedor_save(fornecedor: Fornecedor):
     # print("fornecedor_save")
-    check_user_authorisation("fornecedores.write")
+    check_user_authorisation(["fornecedores.create", "fornecedores.update"])
     try:
         fornecedor.validate()
     except ValidationErrors as e:
@@ -43,11 +46,22 @@ def fornecedor_save(fornecedor: Fornecedor):
     if "id" in json_data:
         id = json_data.pop("id")
     if not id:
+        check_user_authorisation("fornecedores.create")
         row = app_tables.fornecedores.add_row(**json_data)
     else:
+        check_user_authorisation("fornecedores.update")
         row = app_tables.fornecedores.get_by_id(id)
         row.update(**json_data)
     return row.get_id()
+
+
+@anvil.server.callable
+def fornecedor_delete(id):
+    check_user_authorisation("fornecedores.delete")
+    row = app_tables.fornecedores.get_by_id(id)
+    if not row:
+        raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
+    row.delete()
 
 
 #     try:

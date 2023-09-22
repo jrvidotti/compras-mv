@@ -4,9 +4,15 @@ import anvil.users
 import anvil.server
 from datetime import datetime
 import os
-from .tagone import TagoneClient
-from .Globals import consts
-from .utils.exceptions import AuthenticationFailed
+
+try:
+    from apps.ComprasMV.server_code.tagone import TagoneClient
+    from apps.ComprasMV.client_code.Globals import consts
+    from apps.ComprasMV.client_code.Globals.exceptions import AuthenticationFailed
+except:
+    from .tagone import TagoneClient
+    from .Globals import consts
+    from .Globals.exceptions import AuthenticationFailed
 
 
 @anvil.server.callable

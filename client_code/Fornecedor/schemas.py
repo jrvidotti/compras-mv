@@ -1,14 +1,11 @@
-import anvil.google.auth, anvil.google.drive
-from anvil.google.drive import app_files
-import anvil.users
-import anvil.tables as tables
-import anvil.tables.query as q
-from anvil.tables import app_tables
-import anvil.server
 from anvil_extras import zod as z
-from datetime import date, timedelta
-from ..utils import validateCnpj, to_upper
-from ..Globals import consts
+
+try:
+    from apps.ComprasMV.client_code.Globals.utils import to_upper, validate_cnpj
+    from apps.ComprasMV.client_code.Globals import consts
+except:
+    from ..Globals.utils import to_upper, validate_cnpj
+    from ..Globals import consts
 
 enums = {}
 enums["divisoes"] = ["MASC", "FEM", "INF", "CMB", "ORP", "BAGAGEM", "ESPORT"]
@@ -29,7 +26,7 @@ schemas[consts.fornecedor] = z.typed_dict(
         "_id": z.string().min(24).max(24).optional(),
         "nome": (z.string().min(3, message="Nome é obrigatória").strip().transform(to_upper)),
         # .refine(lambda s: s != "Admin", message="You can't be an admin"),
-        "cnpj": z.list(z.string().refine(validateCnpj, message="CNPJ inválido")),
+        "cnpj": z.list(z.string().refine(validate_cnpj, message="CNPJ inválido")),
         "codigo_tagone": z.string().optional(),
         "tags": z.list(z.string()).optional(),
         "marcas": z.list(z.string()).min(1, message="É necessário ao menos uma marca"),

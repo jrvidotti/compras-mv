@@ -3,7 +3,7 @@ import types
 
 import anvil.server
 
-from .utils import validate_cnpj
+from .utils import check_email, validate_cnpj
 
 invalid_type_msg = "Tipo inválido"
 validation_error_msg = "Existem erros de validação"
@@ -54,8 +54,9 @@ Field = namedtuple(
         "name",
         "type",
         "validators",
+        "options",
     ],
-    defaults=[None, str, []],
+    defaults=[None, str, [], None],
 )
 
 
@@ -130,7 +131,7 @@ class DataRow(dict):
     def delete(self):
         if "id" not in [field.name for field in self.fields]:
             raise AttributeError(f"{self.__class__.__name__} does not support this method")
-        anvil.server.call(f"{self.__class__.__name__.lower()}_delete", self)
+        anvil.server.call(f"{self.__class__.__name__.lower()}_delete", self.id)
         self.id = None
 
     @classmethod
@@ -194,6 +195,14 @@ def is_required(message=None):
     def fn(value):
         if value is None:
             return message or "Atributo obrigatório"
+
+    return fn
+
+
+def is_email(message=None):
+    def fn(value):
+        if value and not check_email(value):
+            return message or "E-mail inválido"
 
     return fn
 

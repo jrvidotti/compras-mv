@@ -2,19 +2,14 @@ from ._anvil_designer import ListFormTemplate
 from anvil import *
 import anvil.server
 import anvil.google.auth, anvil.google.drive
-from anvil.google.drive import app_files
 import anvil.users
-import anvil.tables as tables
-import anvil.tables.query as q
-from anvil.tables import app_tables
 from anvil_extras import routing
-from datetime import datetime, timedelta
-from ...Globals import consts
-from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
-from ..data import get_items_produtos_atributos, atributos_produtos, remap_produto_list
-import webbrowser
 from anvil.js.window import navigator
 from anvil_extras.storage import local_storage
+import webbrowser
+
+from ...Globals import consts
+from ..data import get_items_produtos_atributos, atributos_produtos, remap_produto_list
 
 
 @routing.route(

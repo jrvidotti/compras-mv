@@ -9,15 +9,19 @@ from anvil.tables import app_tables
 import anvil.server
 from datetime import datetime, timedelta
 
-from ..tagone import tagone_upload_anexo
-from ..tagone.produtos import TagoneProdutosClient
-from ..utils.exceptions import NotFoundException
-from ..utils import auth
+try:
+    from apps.ComprasMV.client_code.Globals.auth import check_user_authorisation
+    from apps.ComprasMV.client_code.Globals.exceptions import NotFoundException
+    from apps.ComprasMV.server_code.tagone.produtos import TagoneProdutosClient
+except:
+    from ..Globals.auth import check_user_authorisation
+    from ..Globals.exceptions import NotFoundException
+    from ..tagone.produtos import TagoneProdutosClient
 
 
 @anvil.server.callable
 def get_all_produtos_atributos():
-    auth.check_user_authorisation("produtos.read")
+    check_user_authorisation("produtos.read")
     client = TagoneProdutosClient()
     print(f"now: {datetime.now()}")
     cache_prefix = "produtos"
@@ -28,7 +32,7 @@ def get_all_produtos_atributos():
 
 @anvil.server.callable
 def get_produtos(filters: dict):
-    auth.check_user_authorisation("produtos.read")
+    check_user_authorisation("produtos.read")
     client = TagoneProdutosClient()
     filterStr = "Situacao eq true"
     lists = [
@@ -55,7 +59,7 @@ def get_produtos(filters: dict):
 
 @anvil.server.callable
 def get_produto_by_codigo(codigo_produto: int):
-    auth.check_user_authorisation("produtos.read")
+    check_user_authorisation("produtos.read")
     if not codigo_produto:
         raise NotFoundException()
     client = TagoneProdutosClient()

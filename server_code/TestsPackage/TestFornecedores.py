@@ -15,9 +15,11 @@ import anvil.server
 try:
     from apps.ComprasMV.client_code.Globals.DataRow import ValidationErrors
     from apps.ComprasMV.client_code.Globals.Fornecedor import Fornecedor, Contato
+    from apps.ComprasMV.client_code.Globals.exceptions import NotFoundException
 except:
     from ..Globals.DataRow import ValidationErrors
     from ..Globals.Fornecedor import Fornecedor, Contato
+    from ..Globals.exceptions import NotFoundException
 
 
 cnpj_ok = "54.812.806/0001-03"
@@ -115,6 +117,11 @@ class TestsFornecedor(TestCase):
 
         f2 = Fornecedor.get_by_id(f.id)
         self.assertDictEqual(f.to_dict(), f2.to_dict())
+
+        f2.delete()
+        self.assertIsNone(f2.id)
+        print(f"f2.id: {f2.id}, f.id: {f.id}")
+        self.assertRaises(NotFoundException, Fornecedor.get_by_id, f.id)
 
     # def test_success(self):
     #     # test interactions with the database

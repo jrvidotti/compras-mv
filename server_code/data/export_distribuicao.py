@@ -8,8 +8,12 @@ from anvil.tables import app_tables
 import xlsxwriter
 import io
 
-from ..tagone import tagone_get
-from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
+try:
+    from apps.ComprasMV.server_code.tagone import tagone_get
+    from apps.ComprasMV.client_code.utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
+except:
+    from ..tagone import tagone_get
+    from ..utils.pedido.export_distribuicao import pedido_distribuicao_to_workbook
 
 
 @anvil.server.callable

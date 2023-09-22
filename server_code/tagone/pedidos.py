@@ -8,7 +8,11 @@ from anvil.tables import app_tables
 import anvil.server
 from datetime import datetime, timedelta
 from .produtos import TagoneProdutosClient
-from ..utils.exceptions import NotFoundException
+
+try:
+    from apps.ComprasMV.client_code.Globals.exceptions import NotFoundException
+except:
+    from ..Globals.exceptions import NotFoundException
 
 
 class TagonePedidosClient(TagoneProdutosClient):

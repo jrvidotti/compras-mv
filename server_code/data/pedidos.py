@@ -1,26 +1,22 @@
-import json
 import anvil.secrets
 import anvil.google.auth, anvil.google.drive, anvil.google.mail
-from anvil.google.drive import app_files
 import anvil.users
-import anvil.tables as tables
-import anvil.tables.query as q
-from anvil.tables import app_tables
 import anvil.server
-from datetime import datetime, timedelta
 import io
 import pandas as pd
 from itertools import chain
-import xlsxwriter
 
-from ..tagone.pedidos import TagonePedidosClient
-from ..utils.exceptions import NotFoundException
-from ..utils import auth
+try:
+    from apps.ComprasMV.client_code.Globals.auth import check_user_authorisation
+    from apps.ComprasMV.server_code.tagone.pedidos import TagonePedidosClient
+except:
+    from ..Globals.auth import check_user_authorisation
+    from ..tagone.pedidos import TagonePedidosClient
 
 
 @anvil.server.callable
 def get_pedido_arquivo(codigo_pedido: int, tipo: str):
-    auth.check_user_authorisation("pedidos.read")
+    check_user_authorisation("pedidos.read")
     if tipo != "master" and tipo != "filhos":
         raise Exception("Tipo deve ser master ou filhos")
     client = TagonePedidosClient()

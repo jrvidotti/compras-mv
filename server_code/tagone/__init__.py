@@ -1,12 +1,25 @@
-import io
 import json
 import anvil.secrets
 import anvil.users
-import os
 import requests
-from ..utils import check_email
-from ..utils import auth
-from ..utils.exceptions import AuthenticationFailed, NotLoggedInException, ApiException
+
+
+try:
+    from apps.ComprasMV.client_code.Globals.auth import check_user_authorisation
+    from apps.ComprasMV.client_code.Globals.utils import check_email
+    from apps.ComprasMV.client_code.Globals.exceptions import (
+        ApiException,
+        AuthenticationFailed,
+        NotLoggedInException,
+    )
+except:
+    from ..Globals.auth import check_user_authorisation
+    from ..Globals.utils import check_email
+    from ..Globals.exceptions import (
+        ApiException,
+        AuthenticationFailed,
+        NotLoggedInException,
+    )
 
 DEBUG = False
 
@@ -99,7 +112,7 @@ class TagoneClient:
 
 @anvil.server.callable
 def tagone_get(url):
-    auth.check_user_authorisation()
+    check_user_authorisation()
     client = TagoneClient()
     resp = client.session.get(client.BASE_URL + url)
     try:
@@ -111,7 +124,7 @@ def tagone_get(url):
 
 @anvil.server.callable
 def tagone_post(url, payload):
-    auth.check_user_authorisation()
+    check_user_authorisation()
     client = TagoneClient()
     resp = client.session.post(client.BASE_URL + url, json=payload)
     try:
@@ -124,7 +137,7 @@ def tagone_post(url, payload):
 @anvil.server.callable
 def tagone_upload_anexo(codigo_produto: int, content: anvil.BlobMedia):
     print("tagone_upload_anexo called")
-    auth.check_user_authorisation()
+    check_user_authorisation()
     client = TagoneClient()
 
     payload = {"CodigoProduto": codigo_produto, "Observacao": "", "CodigoAnexoTipo": 1}

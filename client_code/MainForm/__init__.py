@@ -19,7 +19,7 @@ from ..Produtos.EditForm import EditForm as ProdutoEditForm
 from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
 from ..Globals import consts
-from ..utils.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
+from ..Globals.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
 
 
 def error_handler(err):

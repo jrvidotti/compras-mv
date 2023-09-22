@@ -1,4 +1,4 @@
-from ..utils import form_config_prefix_key as prefix_key
+from ..Globals.utils import form_config_prefix_key as prefix_key
 from ..Globals import consts
 from .schemas import enums
 

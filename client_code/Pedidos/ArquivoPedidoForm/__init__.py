@@ -9,7 +9,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 from anvil_extras import routing
 from ...Globals import consts
-from ...utils.exceptions import NotAuthorisedException, NotLoggedInException, NotFoundException
+from ...Globals.exceptions import NotAuthorisedException, NotLoggedInException, NotFoundException
 
 
 @routing.route(consts.pedido_arquivo_form, title=f"Gerar arquivo de pedido | {consts.app_name}")
