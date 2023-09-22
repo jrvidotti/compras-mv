@@ -64,7 +64,7 @@ class TestsFornecedor(TestCase):
         # test functionalities that don't need to save or read from database
         fornecedor1 = Fornecedor(**dados[0])
         self.assertEqual(fornecedor1.nome, dados[0].nome)
-        self.assertEqual(fornecedor1.to_json(), dados[0])
+        self.assertEqual(fornecedor1.to_dict(), dados[0])
         self.assertEqual(fornecedor1.nome_cnpj, f"{dados[0].nome} - {dados[0].cnpj}")
 
     def test_invalid_fornecedor(self):
@@ -81,20 +81,20 @@ class TestsFornecedor(TestCase):
         # test interactions with the database
         fornecedor = Fornecedor(**dados[0])
         fornecedor.save()
-        self.assertIsNotNone(fornecedor._id)
+        self.assertIsNotNone(fornecedor.id)
 
-        fornecedor2 = Fornecedor.get_by_id(fornecedor._id)
-        self.assertDictEqual(fornecedor.to_json(), fornecedor2.to_json())
+        fornecedor2 = Fornecedor.get_by_id(fornecedor.id)
+        self.assertDictEqual(fornecedor.to_dict(), fornecedor2.to_json())
 
         # test update
         fornecedor.nome = "Fornecedor 1 - atualizado"
         fornecedor.save()
 
-        fornecedor2 = Fornecedor.get_by_id(fornecedor._id)
-        self.assertDictEqual(fornecedor.to_json(), fornecedor2.to_json())
+        fornecedor2 = Fornecedor.get_by_id(fornecedor.id)
+        self.assertDictEqual(fornecedor.to_dict(), fornecedor2.to_json())
 
         # test delete
-        id = fornecedor._id
+        id = fornecedor.id
         fornecedor.delete()
         self.assertRaises(NotFoundException, Fornecedor.get_by_id, id)
 

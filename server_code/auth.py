@@ -5,7 +5,7 @@ import anvil.server
 from datetime import datetime
 import os
 from .tagone import TagoneClient
-from .utils import consts
+from .Globals import consts
 from .utils.exceptions import AuthenticationFailed
 
 

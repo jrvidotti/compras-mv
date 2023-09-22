@@ -1,13 +1,6 @@
-import anvil.google.auth, anvil.google.drive
-from anvil.google.drive import app_files
-import anvil.users
-import anvil.tables as tables
-import anvil.tables.query as q
-from anvil.tables import app_tables
-import anvil.server
 from ..utils import form_config_prefix_key as prefix_key
-from ..utils import consts
-from .schemas import enums, schemas
+from ..Globals import consts
+from .schemas import enums
 
 form_configs = {}
 

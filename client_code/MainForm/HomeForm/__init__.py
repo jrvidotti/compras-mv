@@ -8,7 +8,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
-from ...utils import consts
+from ...Globals import consts
 from ...utils.local_cache import refresh_fn
 from ...Produtos.AnexoDialog import AnexoDialog
 

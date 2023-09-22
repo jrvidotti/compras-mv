@@ -9,7 +9,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 from anvil_extras import routing
 from datetime import datetime, timedelta
-from ...utils import consts
+from ...Globals import consts
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from ..data import get_items_produtos_atributos, atributos_produtos, remap_produto_list
 import webbrowser
@@ -77,7 +77,7 @@ class ListForm(ListFormTemplate):
         }
         # store filters for user
         produtos = anvil.server.call("get_produtos", filters=self.filters["Value"])
-        self.text_search.text = ''
+        self.text_search.text = ""
         self.produtos = list(map(remap_produto_list, produtos))
         self.refresh_list()
 
@@ -112,13 +112,15 @@ class ListForm(ListFormTemplate):
 
     def refresh_list(self):
         search_text = self.text_search.text.upper().strip()
-        search_exp = search_text.split(' ')
+        search_exp = search_text.split(" ")
         if bool(search_text):
+
             def show_produto(produto: dict) -> bool:
                 for exp in search_exp:
-                    if exp not in produto['BuscaProduto']:
+                    if exp not in produto["BuscaProduto"]:
                         return False
                 return True
+
             self.repeating_panel_produtos.items = [p for p in self.produtos if show_produto(p)]
         else:
             self.repeating_panel_produtos.items = self.produtos
@@ -133,9 +135,3 @@ class ListForm(ListFormTemplate):
         self.refresh_list_running = False
         # desativa temporizador
         self.debounce_timer.interval = 0
-
-
-
-
-
-

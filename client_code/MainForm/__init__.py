@@ -18,7 +18,7 @@ from ..Produtos.ListForm import ListForm as ProdutoListForm
 from ..Produtos.EditForm import EditForm as ProdutoEditForm
 from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
-from ..utils import consts
+from ..Globals import consts
 from ..utils.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
 
 

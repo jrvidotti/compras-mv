@@ -1,3 +1,4 @@
+import json
 import anvil.secrets
 import anvil.google.auth, anvil.google.drive, anvil.google.mail
 import anvil.users
@@ -6,106 +7,151 @@ import anvil.tables.query as q
 import anvil.tables as tables
 import anvil.server
 
-from .utils.auth import check_user_authorisation
-from .Globals import AttributeDict
-from .Globals.exceptions import ValidationException, NotFoundException
-from .Globals.Fornecedor import Fornecedor
+try:
+    from apps.ComprasMV.client_code.utils.auth import check_user_authorisation
+    from apps.ComprasMV.client_code.Globals.Fornecedor import Contato, Fornecedor
+    from apps.ComprasMV.client_code.Globals.DataRow import ValidationErrors
+    from apps.AnvilExtras.client_code.zod import ParseError
+except:
+    from .utils.auth import check_user_authorisation
+    from .Globals.Fornecedor import Contato, Fornecedor
+    from .Globals.DataRow import ValidationErrors
+    from anvil_extras.zod import ParseError
 
 
 @anvil.server.callable
-def fornecedor_upsert(id, **data):
-    print("fornecedor_upsert")
+def fornecedor_get(id):
+    # print(f"fornecedor_get, id: {id}")
+    check_user_authorisation("fornecedores.read")
+    row = app_tables.fornecedores.get_by_id(id)
+    f = Fornecedor(**dict(row))
+    f.id = id
+    return f
 
+
+@anvil.server.callable
+def fornecedor_save(fornecedor: Fornecedor):
+    # print("fornecedor_save")
     check_user_authorisation("fornecedores.write")
-
-    fornecedor = Fornecedor(**data)
-
-    if not fornecedor.is_valid():
-        raise ValidationException("Fornecedor invalido")
-
-    return _fornecedor_upsert(id, fornecedor)
-
-
-def _fornecedor_upsert(id, fornecedor: Fornecedor):
-    data = fornecedor.to_json()
-    if data.get("_id"):
-        del data["_id"]
-
-    if id:
-        row = app_tables.fornecedores.get_by_id(id)
-
-        if not row:
-            raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
-
-        row.update(**data)
+    try:
+        fornecedor.validate()
+    except ValidationErrors as e:
+        print(e.errors)
+        raise e
+    json_data = json.loads(json.dumps(fornecedor))
+    id = None
+    if "id" in json_data:
+        id = json_data.pop("id")
+    if not id:
+        row = app_tables.fornecedores.add_row(**json_data)
     else:
-        row = app_tables.fornecedores.add_row(**data)
-
+        row = app_tables.fornecedores.get_by_id(id)
+        row.update(**json_data)
     return row.get_id()
 
 
-@anvil.server.callable
-def fornecedor_get_by_id(id):
-    check_user_authorisation("fornecedores.read")
-    row = app_tables.fornecedores.get_by_id(id)
-    if not row:
-        raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
-    return dict(row)
+#     try:
+#         fornecedor.is_valid()
+#     except ParseError as e:
+#         raise ValidationException("Fornecedor invalido")
+
+#     return _fornecedor_upsert(fornecedor)
 
 
-@anvil.server.callable
-def fornecedor_delete(id):
-    check_user_authorisation("fornecedores.delete")
-    row = app_tables.fornecedores.get_by_id(id)
-    if not row:
-        raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
-    row.delete()
+# @anvil.server.callable
+# def fornecedor_upsert(**data):
+#     print("fornecedor_upsert")
+
+#     check_user_authorisation("fornecedores.write")
+#     fornecedor = Fornecedor(**data)
+
+#     try:
+#         fornecedor.is_valid()
+#     except ParseError as e:
+#         raise ValidationException("Fornecedor invalido")
+
+#     return _fornecedor_upsert(fornecedor)
 
 
-@anvil.server.callable
-def fornecedores_get(texto_pesquisa: str = ""):
-    check_user_authorisation("fornecedores.read")
+# def _fornecedor_upsert(fornecedor: Fornecedor):
+#     print(f"_fornecedor_upsert, fornecedor: {fornecedor}")
+#     if fornecedor.id:
+#         row = app_tables.fornecedores.get_by_id(fornecedor.id)
 
-    qry = []
-    if texto_pesquisa:
-        qry = [
-            q.any_of(
-                nome=q.ilike("%" + texto_pesquisa + "%"),
-                cnpj=q.ilike("%" + texto_pesquisa + "%"),
-                marcas=q.any_of([texto_pesquisa]),
-            )
-        ]
+#         if not row:
+#             raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
+#         row.update(**fornecedor.to_json())
+#     else:
+#         row = app_tables.fornecedores.add_row(**fornecedor.to_json())
 
-    result = []
-    for row in app_tables.fornecedores.search(
-        *qry,
-        tables.order_by("nome"),
-    ):
-        out = dict(row)
-        out["_id"] = row.get_id()
-        result.append(out)
-    return result
+#     fornecedor.id = row.get_id()
+#     print(f"fornecedor.id: {fornecedor.id}")
+
+#     return fornecedor.id
 
 
-@anvil.server.callable
-@anvil.tables.in_transaction
-def fornecedores_bulk_upsert(lst):
-    print("fornecedores_bulk_upsert")
-    check_user_authorisation("fornecedores.write")
-    ids = []
-    for data in lst:
-        id = data.get("_id", None)
-        print(id)
-        fornecedor = Fornecedor(**data)
-        if not fornecedor.is_valid():
-            raise ValidationException("Fornecedor invalido: " + str(fornecedor.get_errors()))
-        ids.append(_fornecedor_upsert(id, fornecedor))
-
-    return ids
+# @anvil.server.callable
+# def fornecedor_get_by_id(id):
+#     check_user_authorisation("fornecedores.read")
+#     row = app_tables.fornecedores.get_by_id(id)
+#     if not row:
+#         raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
+#     return dict(row)
 
 
-@anvil.server.callable
-def fornecedores_bulk_delete():
-    check_user_authorisation("fornecedores.delete")
-    for row in app_tables.fornecedores.search():
-        row.delete()
+# @anvil.server.callable
+# def fornecedor_delete(id):
+#     check_user_authorisation("fornecedores.delete")
+#     row = app_tables.fornecedores.get_by_id(id)
+#     if not row:
+#         raise NotFoundException(f"Fornecedor não encontrado! ID {id}")
+#     row.delete()
+
+
+# @anvil.server.callable
+# def fornecedores_get(texto_pesquisa: str = ""):
+#     check_user_authorisation("fornecedores.read")
+
+#     qry = []
+#     if texto_pesquisa:
+#         qry = [
+#             q.any_of(
+#                 nome=q.ilike("%" + texto_pesquisa + "%"),
+#                 cnpj=q.ilike("%" + texto_pesquisa + "%"),
+#                 marcas=q.any_of([texto_pesquisa]),
+#             )
+#         ]
+
+#     result = []
+#     for row in app_tables.fornecedores.search(
+#         *qry,
+#         tables.order_by("nome"),
+#     ):
+#         out = dict(row)
+#         out["_id"] = row.get_id()
+#         result.append(out)
+#     return result
+
+
+# @anvil.server.callable
+# @anvil.tables.in_transaction
+# def fornecedores_bulk_upsert(lst):
+#     print("fornecedores_bulk_upsert")
+#     check_user_authorisation("fornecedores.write")
+#     ids = []
+#     for data in lst:
+#         id = data.get("_id", None)
+#         print(id)
+#         fornecedor = Fornecedor(**data)
+#         if not fornecedor.is_valid():
+#             raise ValidationException("Fornecedor invalido: " + str(fornecedor.get_errors()))
+#         ids.append(_fornecedor_upsert(id, fornecedor))
+
+#     return ids
+
+
+# @anvil.server.callable
+# def fornecedores_bulk_delete():
+#     check_user_authorisation("fornecedores.delete")
+#     for row in app_tables.fornecedores.search():
+#         row.delete()

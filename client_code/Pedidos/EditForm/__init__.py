@@ -8,20 +8,22 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
+
 # from ..schemas import schemas
 # from ..form_configs import form_configs
 # from ...utils.form_builder import form_builder
 from ...utils.form_builder.FormInput import FormInput
 from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
-from ...utils import consts
+from ...Globals import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
 from ..data import get_pedido_grades, get_grade_empresa, get_letra_grade
+
 
 @routing.route(consts.pedido_edit, url_keys=["codigo", routing.ANY], title=f"{consts.pedido} | {consts.app_name}")
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
-        self.visao = 'Empresa'
+        self.visao = "Empresa"
         self.codigo_pedido = self.url_dict["codigo"]
         self.get_data()
         # self.get_select_data()
@@ -32,11 +34,11 @@ class EditForm(EditFormTemplate):
     def get_data(self):
         try:
             if self.codigo_pedido:
-                self.item = anvil.server.call('get_pedido', self.codigo_pedido)
+                self.item = anvil.server.call("get_pedido", self.codigo_pedido)
                 if consts.DEBUG:
-                    print('PEDIDO: ' + str(self.item))
-                self.repeating_panel_1.items = self.item['PedidoProduto']
-                self.repeating_panel_1.empresas = self.item["CodigoEmpresas"].split(';')
+                    print("PEDIDO: " + str(self.item))
+                self.repeating_panel_1.items = self.item["PedidoProduto"]
+                self.repeating_panel_1.empresas = self.item["CodigoEmpresas"].split(";")
                 self.repeating_panel_1.grades = get_pedido_grades(self.item)
         except (NotAuthorisedException, NotLoggedInException) as e:
             Notification(str(e), style="danger").show()
@@ -48,9 +50,9 @@ class EditForm(EditFormTemplate):
     def get_select_data(self):
         # get data for selects
         self.data = get_items_produtos_atributos(
-            CodigoGrupo = self.item['CodigoGrupo'],
-            CodigoProdutoTamanhoGrupo = self.item['CodigoProdutoTamanhoGrupo'],
-            CodigoProdutoCorGrupo = self.item['CodigoProdutoCorGrupo'],
+            CodigoGrupo=self.item["CodigoGrupo"],
+            CodigoProdutoTamanhoGrupo=self.item["CodigoProdutoTamanhoGrupo"],
+            CodigoProdutoCorGrupo=self.item["CodigoProdutoCorGrupo"],
         )
 
     def form_show(self, **event_args):
@@ -210,21 +212,20 @@ class EditForm(EditFormTemplate):
         # self.refresh_labels()
         pass
 
-
     def insert_field(self, container, onchange_fn=None, **attr):
         input = FormInput(**attr)
-        input.value = self.item.get(attr['key'], None)
+        input.value = self.item.get(attr["key"], None)
         input.add_event_handler("validate", onchange_fn if onchange_fn else self.onchange_field)
-        self.inputs[attr['key']] = input
+        self.inputs[attr["key"]] = input
         container.add_component(input, expand=True)
 
     def onchange_requery(self, **event_args):
         self.onchange_field(**event_args)
         self.get_select_data()
-        self.inputs["CodigoModelo"].options = self.data['modelos']
-        self.inputs["CodigoMaterial"].options = self.data['materiais']
-        self.inputs["CodigoCor"].options = self.data['cores']
-        self.inputs["CodigoTamanho"].options = self.data['tamanhos']
+        self.inputs["CodigoModelo"].options = self.data["modelos"]
+        self.inputs["CodigoMaterial"].options = self.data["materiais"]
+        self.inputs["CodigoCor"].options = self.data["cores"]
+        self.inputs["CodigoTamanho"].options = self.data["tamanhos"]
 
     def onchange_field(self, **event_args):
         sender = event_args["sender"]
@@ -233,14 +234,14 @@ class EditForm(EditFormTemplate):
         self.refresh_labels()
 
     def refresh_labels(self):
-        self.label_cores.text = '\n'.join([str(i) for i in self.item['CodigoCor']])
-        self.label_tamanhos.text = '\n'.join([str(i) for i in self.item['CodigoTamanho']])
+        self.label_cores.text = "\n".join([str(i) for i in self.item["CodigoCor"]])
+        self.label_tamanhos.text = "\n".join([str(i) for i in self.item["CodigoTamanho"]])
 
     def save_button_click(self, **event_args):
         for input in self.inputs:
             self.onchange_field(sender=input)
 
-        print('save clicked: ' + str(self.item))
+        print("save clicked: " + str(self.item))
 
         # error_count = len(self.validation_errors.keys())
         # if error_count > 0:

@@ -10,7 +10,7 @@ from anvil.tables import app_tables
 from anvil_extras import augment, routing
 import webbrowser
 from anvil_extras.storage import local_storage
-from ....utils import consts
+from ....Globals import consts
 from ...AnexoDialog import AnexoDialog
 
 

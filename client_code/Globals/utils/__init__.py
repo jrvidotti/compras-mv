@@ -4,17 +4,17 @@ from itertools import cycle
 import re
 
 
-def parseNumberList(str, sep):
+def parse_number_list(str, sep):
     # raises value ValueError
     if not str.strip():
         return []
     return list(map(lambda n: float(n.strip()), str.strip().replace(",", ".").split(sep)))
 
 
-def calculateCumulativeDiscount(str):
+def calculate_cumulative_discount(str):
     # 10+10+10 = 27.1
     # raises value ValueError
-    discounts = parseNumberList(str, "+")
+    discounts = parse_number_list(str, "+")
     return 100 - functools.reduce(
         lambda val, disc: val * (1 - disc / 100),
         discounts,
@@ -22,16 +22,16 @@ def calculateCumulativeDiscount(str):
     )
 
 
-def calculateAveragePeriod(str):
+def calculate_average_period(str):
     # 30/60/90/120 = 75.0
     # raises value ValueError
-    periods = parseNumberList(str, "/")
+    periods = parse_number_list(str, "/")
     if len(periods) == 0:
         return 0
     return sum(periods) / len(periods)
 
 
-def validateCnpj(cnpj: str) -> bool:
+def validate_cnpj(cnpj: str) -> bool:
     LENGTH_CNPJ = 14
     cnpj = cnpj.replace(".", "").replace("/", "").replace("-", "")
 
