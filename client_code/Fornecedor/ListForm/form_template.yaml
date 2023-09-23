@@ -18,18 +18,4 @@ components:
   name: repeating_panel_1
   layout_properties: {grid_position: 'KRDFDT,QZTNPE'}
   data_bindings: []
-- type: DataGrid
-  properties:
-    columns:
-    - {id: PNGXMR, title: Column 1, data_key: column_1}
-    - {id: LHXXBN, title: Column 2, data_key: column_2}
-    - {id: YOABUJ, title: Column 3, data_key: column_3}
-  name: data_grid_1
-  layout_properties: {grid_position: 'PTNCQU,MEHPCA'}
-  components:
-  - type: RepeatingPanel
-    properties: {spacing_above: none, spacing_below: none, item_template: Fornecedor.ListForm.RowTemplate5}
-    name: repeating_panel_2
-    layout_properties: {}
-  data_bindings: []
 is_package: true
