@@ -11,6 +11,7 @@ from anvil_extras import routing
 from ...utils.exceptions import NotAuthorisedException, NotLoggedInException
 from ...utils import consts
 
+from tabulator.Tabulator import Tabulator
 
 @routing.route(consts.fornecedor_list, title=f"{consts.fornecedor_plural} | {consts.app_name}")
 class ListForm(ListFormTemplate):
