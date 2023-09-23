@@ -20,7 +20,7 @@ class ListForm(ListFormTemplate):
         self.init_components(**properties)
         
         self.tabulator_1.langs = {
-            "fr":{ 
+            "default":{ 
                 "columns":{
                     "name":"Nom",
                     "progress":"Progression",
@@ -42,7 +42,7 @@ class ListForm(ListFormTemplate):
                 },
             },
         }
-        self.tabulator_1.set_locale('fr')        
+        # self.tabulator_1.set_locale('fr')        
 
     def get_data(self):
         self.items = []
