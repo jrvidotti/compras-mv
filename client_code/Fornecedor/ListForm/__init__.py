@@ -17,6 +17,31 @@ class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.get_data()
         self.init_components(**properties)
+        
+        self.tabulator_1.langs = {
+            "fr":{ 
+                "columns":{
+                    "name":"Nom",
+                    "progress":"Progression",
+                    "gender":"Genre",
+                    "rating":"Évaluation",
+                    "col":"Couleur",
+                    "dob":"Date de Naissance",
+                },
+                "pagination":{
+                    "first":"Premier",
+                    "first_title":"Première Page",
+                    "last":"Dernier",
+                    "last_title":"Dernière Page",
+                    "prev":"Précédent",
+                    "prev_title":"Page Précédente",
+                    "next":"Suivant",
+                    "next_title":"Page Suivante",
+                    "all":"Toute",
+                },
+            },
+        }
+        self.tabulator_1.set_locale('fr')        
 
     def get_data(self):
         self.items = []
