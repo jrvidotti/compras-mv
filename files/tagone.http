@@ -1,19 +1,19 @@
-GET https://modaverao.tagone.com.br/odata/Usuario/Login(UserName='JUNIOR.VIDOTTI',PassWord='2duolin4',Remember=true)
+GET https://modaverao.treina.tagone.com.br/odata/Usuario/Login(UserName='JUNIOR.VIDOTTI',PassWord='2duolin4',Remember=true)
 ###
 
-GET https://modaverao.tagone.com.br/odata/Pedido
+GET https://modaverao.treina.tagone.com.br/odata/Pedido
 ?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa),PedidoProduto($orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,Produto/ReferenciaFabricante;$select=ValorProduto;$expand=Produto($select=CodigoProduto,NomeCompleto,Anotacao;$expand=Anexo($filter=Padrao eq true),ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor))),PedidoProdutoEstoque($select=ProdutoEstoque,PedidoProdutoEstoqueEmpresa;$expand=ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor)),PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))
 &$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento
 &$filter=CodigoPedido eq 21825
 
 ###
 
-GET https://modaverao.tagone.com.br/odata/PedidoProduto
+GET https://modaverao.treina.tagone.com.br/odata/PedidoProduto
 ?$filter=CodigoPedido eq 21825
 
 ###
 
-POST https://modaverao.tagone.com.br/odata/PedidoProduto/Gravar
+POST https://modaverao.treina.tagone.com.br/odata/PedidoProduto/Gravar
 content-type: application/json;charset=UTF-8
 
 {
@@ -61,31 +61,31 @@ content-type: application/json;charset=UTF-8
 
 ###
 
-POST https://modaverao.tagone.com.br/odata/PedidoProduto/Deletar
+POST https://modaverao.treina.tagone.com.br/odata/PedidoProduto/Deletar
 content-type: application/json;charset=UTF-8
 
 {"CodigoPedido":21807,"CodigoPedidoProduto":[1,2,3,4,5]}
 
 ###
 
-GET https://modaverao.tagone.com.br/odata/Pedido
+GET https://modaverao.treina.tagone.com.br/odata/Pedido
   ?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa),PedidoProduto($orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,Produto/ReferenciaFabricante;$select=CodigoPedidoProduto,ValorProduto,ValorVenda;$expand=Produto($select=CodigoProduto,ReferenciaFabricante,Complemento,Anotacao;$expand=Departamento($select=CodigoDepartamento,NomeDepartamento),Classificacao($select=CodigoClassificacao,NomeClassificacao),Grupo($select=CodigoGrupo,NomeGrupo),Modelo($select=CodigoModelo,NomeModelo),Material($select=CodigoMaterial,NomeMaterial),Marca($select=CodigoMarca,NomeMarca),Referencias($select=ReferenciaProduto),ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProdutoCor,CodigoProdutoTamanho,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true;$expand=ProdutoTamanho($select=NomeProdutoTamanho,Ordem),ProdutoCor($select=NomeProdutoCor)),Anexo($filter=Padrao eq true)),PedidoProdutoEstoque($select=CodigoProdutoEstoque,PedidoProdutoEstoqueEmpresa;$expand=PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)))&$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento&$filter=CodigoPedido eq 22037
 
 ###
 
-GET https://modaverao.tagone.com.br/odata/Pedido
+GET https://modaverao.treina.tagone.com.br/odata/Pedido
   ?$select=CodigoPedido,CodigoEmpresas,CodigoPessoa,CodigoComprador,DataPedido,CodigoSituacaoPedido,Parcelamento,DescontoProduto,DescontoFinanceiro,DescontoValor,DescontoTotal,ValorPedido,Observacao,ObservacaoFinanceira,DataPrevisao,FreteGratis,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia,Situacao
   &$filter=CodigoPedido eq 20850
 
 ###
 
-GET https://modaverao.tagone.com.br/odata/Produto
+GET https://modaverao.treina.tagone.com.br/odata/Produto
   ?$select=Anotacao,Situacao,CodigoProduto,NomeProduto,NomeCompleto,Complemento,ReferenciaFabricante,Unidade,CodigoGrupo,CodigoModelo,CodigoMarca,CodigoDepartamento,CodigoClassificacao,CodigoNCM,CodigoTributacaoGrupo,CodigoProdutoTamanhoGrupo,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia
   &$filter=CodigoProduto in (139079,139080)
 
 
 ###
-POST https://modaverao.tagone.com.br/odata/Produto
+POST https://modaverao.treina.tagone.com.br/odata/Produto
 content-type: application/json;charset=UTF-8
 
 {
@@ -114,7 +114,7 @@ content-type: application/json;charset=UTF-8
 
 
 ###
-POST "https://modaverao.tagone.com.br/odata/Anexo/Upload"
+POST "https://modaverao.treina.tagone.com.br/odata/Anexo/Upload"
 content-type: multipart/form-data; boundary=----WebKitFormBoundarycTYZYrBBcMYcqF83
 
 ------WebKitFormBoundarycTYZYrBBcMYcqF83
@@ -128,3 +128,145 @@ Content-Disposition: form-data; name="Anexo"
 {"CodigoProduto":144161,"Observacao":"","CodigoAnexoTipo":1}
 ------WebKitFormBoundarycTYZYrBBcMYcqF83--
 
+
+###
+# 1) Busca produtos estoque dos produtos de origem e destino.
+
+GET https://modaverao.treina.tagone.com.br/odata/ProdutoEstoque
+  ?$filter=CodigoProduto eq 143150 and Situacao eq true
+  &$select=CodigoProduto,CodigoProdutoEstoque,NomeProdutoEstoque
+  &$expand=EstoqueEmpresa($select=CodigoEmpresa,QuantidadeEstoque,QuantidadeDefeito,QuantidadeConsignado;$filter=Situacao eq true)
+
+###
+
+GET https://modaverao.treina.tagone.com.br/odata/ProdutoEstoque
+  ?$filter=CodigoProduto eq 143210 and Situacao eq true
+  &$select=CodigoProduto,CodigoProdutoEstoque,NomeProdutoEstoque
+  &$expand=EstoqueEmpresa($select=CodigoEmpresa,QuantidadeEstoque,QuantidadeDefeito,QuantidadeConsignado;$filter=Situacao eq true)
+
+###
+# 2) Verifica se todos existem todos os NomeProdutoEstoque do produto de origem no produto de destino.
+
+###
+# 3) Lista todos os códigos de barra do produto de origem.
+
+GET https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia
+  ?$filter=CodigoProdutoEstoque in (14315001,14315002)
+  &$select=CodigoProdutoEstoque,CodigoProdutoEstoqueReferencia
+
+###
+# 4) Remove os códigos de barra do produto de origem
+
+DELETE https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia('7909989059197')
+
+###
+DELETE https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia('0014315002')
+
+###
+# 5) Insere os códigos de barra no produto de estoque
+
+POST https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia
+content-type: application/json;charset=UTF-8
+
+{
+  "CodigoProdutoEstoque": 14315002,
+  "CodigoProdutoEstoqueReferencia": "0014315002",
+  "Situacao": false
+}
+
+###
+# 6) Faz saída de estoque do produto de origem. 
+# Mesmo que estoque esteja 0, faz o lançamento para constar no histórico de ajuste. 
+# Modelo de obs: "ESTOQUE ENVIADO PARA PRODUTO ESTOQUE <CODIGO_DESTINO>"
+
+POST https://modaverao.treina.tagone.com.br/odata/EstoqueAjuste
+content-type: application/json;charset=UTF-8
+
+{
+    "CodigoEstoqueAjuste": 0,
+    "CodigoEmpresa": 16,
+    "CodigoProduto": 143150,
+    "CodigoProdutoEstoque": 14315001,
+    "QuantidadeAjuste": 0,
+    "ObservacaoAjuste": "ESTOQUE ENVIADO PARA PRODUTO ESTOQUE 14321001",
+    "CodigoEstoqueAjusteTipo": 1,
+    "DataHoraAjusteEstoque": "2023-09-25T14:05:30.4740224Z",
+    "DataAjusteEstoque": "2023-09-25T04:00:00Z",
+    "Entrada": false,
+    "QuantidadeEstoque": 0,
+    "QuantidadeSaldo": 0,
+    "Defeito": false,
+    "EnumEstoqueAjusteTipo": "Ajuste",
+    "DataCriacao": "0001-01-01T00:00:00Z",
+    "DataAlteracao": "0001-01-01T00:00:00Z",
+    "BitSincronia": 0,
+    "Situacao": true
+}
+
+###
+# 7) Faz entrada de estoque do produto de destino.
+# Modelo de obs: "ESTOQUE RECEBIDO DO PRODUTO ESTOQUE <CODIGO_ORIGEM>"
+
+POST https://modaverao.treina.tagone.com.br/odata/EstoqueAjuste
+content-type: application/json;charset=UTF-8
+
+{
+    "CodigoEstoqueAjuste": 0,
+    "CodigoEmpresa": 16,
+    "CodigoProduto": 143210,
+    "CodigoProdutoEstoque": 14321001,
+    "QuantidadeAjuste": 0,
+    "ObservacaoAjuste": "ESTOQUE RECEBIDO DO PRODUTO ESTOQUE 14315001",
+    "CodigoEstoqueAjusteTipo": 1,
+    "DataHoraAjusteEstoque": "2023-09-25T14:05:30.4740224Z",
+    "DataAjusteEstoque": "2023-09-25T04:00:00Z",
+    "Entrada": false,
+    "QuantidadeEstoque": 0,
+    "QuantidadeSaldo": 0,
+    "Defeito": false,
+    "EnumEstoqueAjusteTipo": "Ajuste",
+    "DataCriacao": "0001-01-01T00:00:00Z",
+    "DataAlteracao": "0001-01-01T00:00:00Z",
+    "BitSincronia": 0,
+    "Situacao": true
+}
+
+###
+# 8) Atualiza o produto de origem para inativo e adiciona observação "PRODUTO MIGRADO PARA CODIGO 143210".
+
+GET https://modaverao.treina.tagone.com.br/odata/Produto(143150)
+
+###
+POST https://modaverao.treina.tagone.com.br/odata/Produto
+content-type: application/json;charset=UTF-8
+
+{
+  "@odata.context": "https://modaverao.treina.tagone.com.br/odata/$metadata#Produto/$entity",
+  "CodigoProduto": 143150,
+  "NomeProduto": "CHINELO DEDO HAVAIANAS 7003354 VENTO TREND",
+  "NomeCompleto": "CHINELO DEDO HAVAIANAS 7003354 VENTO TREND AD MASC",
+  "Complemento": "AD MASC",
+  "ReferenciaFabricante": "7003354 VENTO",
+  "Unidade": "PARES",
+  "CodigoGrupo": 34,
+  "CodigoModelo": 219,
+  "CodigoMaterial": null,
+  "CodigoMarca": 710,
+  "CodigoDepartamento": 43,
+  "CodigoClassificacao": 51,
+  "CodigoNCM": 64022000,
+  "CodigoTributacaoGrupo": 6,
+  "CodigoProdutoTamanhoGrupo": 3,
+  "CodigoProdutoCorGrupo": null,
+  "CodigoGrupoFornecedor": null,
+  "CodigoFaixaPrecoValor": null,
+  "CodigoMigracao": null,
+  "Anotacao": "PRODUTO MIGRADO PARA CODIGO 143210",
+  "CodigoCEST": null,
+  "DataCriacao": "2023-08-11T14:56:45.307Z",
+  "UsuarioCriacao": "RAFAELLA",
+  "DataAlteracao": "2023-08-11T14:56:45.307Z",
+  "UsuarioAlteracao": "RAFAELLA",
+  "BitSincronia": 0,
+  "Situacao": false
+}

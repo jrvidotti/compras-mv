@@ -1,3 +1,4 @@
+from collections import namedtuple
 import anvil.server
 
 from .DataRow import DataRow, Field, has_min_length, has_valid_cnpj, is_email, is_required
@@ -29,6 +30,58 @@ class Fornecedor(DataRow):
         Field("tags", list[str]),
         Field("divisoes", list[str], options=enums["divisoes"]),
     ]
+
+
+class Fornecedores(list):
+    Single = Fornecedor
+    default_sort_column = "nome"
+    search_fields = ["nome", "cnpj", "codigo_tagone", "contatos", "marcas", "tags", "divisoes"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.search_text = ""
+        self.set_order_by(self.default_sort_column)
+
+    def set_order_by(self, value):
+        # sort must be:
+        # - a list of dicts ({'colum_name': str, 'ascending': bool})
+        # - a list of strings (field names)
+        # - a string (comma separated fields)
+        if not value:
+            self.order_by = [{"column_name": self.default_sort_column, "ascending": True}]
+            return
+
+        lst = None
+        print(f"set_order_by: {value}")
+        if isinstance(value, list):
+            if isinstance(value[0], str):
+                lst = [{"column_name": field, "ascending": True} for field in value]
+            elif not len(value) or isinstance(value[0], dict):
+                lst = value
+        elif isinstance(value, str):
+            lst = []
+            for field in value.split(","):
+                terms = (field.strip() + " asc").split(" ")
+                column_name = terms[0]
+                ascending = terms[1] != "desc"
+                if column_name not in self.search_fields:
+                    raise ValueError(f"Invalid field name: {field}")
+                lst.append({"column_name": column_name, "ascending": ascending})
+        if not lst:
+            raise ValueError("Invalid order_by value")
+        self.order_by = lst
+
+    def get(self, search_text: str = ""):
+        self.search_text = search_text
+        # self.set_order_by(order_by)
+        self.clear()
+        lst = anvil.server.call(
+            f"{self.Single.__name__.lower()}_list",
+            search_text=self.search_text,
+            order_by=self.order_by,
+        )
+        self.extend(lst)
+        return self
 
 
 #         "divisoes": z.list(z.enum(enums["divisoes"], invalid_type_error="Opção inválida")),

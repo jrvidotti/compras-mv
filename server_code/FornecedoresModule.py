@@ -21,6 +21,25 @@ except:
 
 
 @anvil.server.callable
+def fornecedor_list(search_text: str = "", order_by: list = []):
+    check_user_authorisation("fornecedores.read")
+    rows = app_tables.fornecedores.search(
+        q.any_of(
+            nome=q.ilike("%" + search_text + "%"),
+            cnpj=q.ilike("%" + search_text + "%"),
+            marcas=q.any_of([search_text]),
+        ),
+        *[tables.order_by(**item) for item in order_by],
+    )
+    result = []
+    for row in rows:
+        out = Fornecedor(**dict(row))
+        out["id"] = row.get_id()
+        result.append(out)
+    return result
+
+
+@anvil.server.callable
 def fornecedor_get(id):
     # print(f"fornecedor_get, id: {id}")
     check_user_authorisation("fornecedores.read")

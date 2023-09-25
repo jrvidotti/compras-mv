@@ -11,18 +11,22 @@ import anvil.tables.query as q
 import anvil.tables as tables
 import anvil.server
 
-
 try:
     from apps.ComprasMV.client_code.Globals.DataRow import ValidationErrors
-    from apps.ComprasMV.client_code.Globals.Fornecedor import Fornecedor, Contato
+    from apps.ComprasMV.client_code.Globals.Fornecedor import Fornecedor, Contato, Fornecedores
     from apps.ComprasMV.client_code.Globals.exceptions import NotFoundException
 except:
     from ..Globals.DataRow import ValidationErrors
-    from ..Globals.Fornecedor import Fornecedor, Contato
+    from ..Globals.Fornecedor import Fornecedor, Contato, Fornecedores
     from ..Globals.exceptions import NotFoundException
 
-
-cnpj_ok = "54.812.806/0001-03"
+cnpjs_ok = [
+    "54.812.806/0001-03",
+    "80.140.158/0001-04",
+    "66.030.820/0001-34",
+    "73.072.837/0001-10",
+]
+cnpj_ok = cnpjs_ok[0]
 cnpj_errado = "11.111.111/1111-11"
 
 
@@ -33,9 +37,39 @@ def run_tests():
     unittest.TextTestRunner(stream=sys.stdout).run(test)
 
 
+def setUpModule():
+    # this method is called before any test
+    app_tables.fornecedores.delete_all_rows()
+    # insert some data
+    app_tables.fornecedores.add_row(
+        nome="LPH INDUSTRIA E COMERCIO LTDA",
+        cnpj=cnpjs_ok[0],
+        marcas=["COBRA DAGUA"],
+        contatos=[Contato(nome="MARIA", telefone="123456789")],
+    )
+    app_tables.fornecedores.add_row(
+        nome="GRENDENE CALCADOS S/A",
+        cnpj=cnpjs_ok[1],
+        marcas=["GRENDHA", "CARTAGO", "IPANEMA", "RIDER"],
+        contatos=[Contato(nome="JOSE", telefone="123456789")],
+    )
+    app_tables.fornecedores.add_row(
+        nome="CALCADOS PEGADA LTDA",
+        cnpj=cnpjs_ok[2],
+        marcas=["PEGADA", "PGD"],
+        contatos=[Contato(nome="JOAO", telefone="123456789")],
+    )
+
+
+def tearDownModule():
+    # this method is called after any test
+    print("Running tearDownModule")
+
+
 class TestsFornecedor(TestCase):
     def setUp(self) -> None:
-        app_tables.fornecedores.delete_all_rows()
+        # this method is called before each test
+        pass
 
     def test_fornecedor_validate_1(self):
         f = Fornecedor(nome="Fornecedor 1", cnpj=cnpj_ok, marcas=["Marca 1", "Marca 2"])
@@ -123,63 +157,20 @@ class TestsFornecedor(TestCase):
         print(f"f2.id: {f2.id}, f.id: {f.id}")
         self.assertRaises(NotFoundException, Fornecedor.get_by_id, f.id)
 
-    # def test_success(self):
-    #     # test interactions with the database
-    #     fornecedor = Fornecedor(**dados[0])
-    #     fornecedor.save()
-    #     self.assertIsNotNone(fornecedor.id)
+    def test_fornecedor_list(self):
+        print("test_fornecedor_list")
+        fs = Fornecedores()
+        fs.get()
+        self.assertEqual(len(fs), 3)
+        self.assertEqual(fs[0].nome, "CALCADOS PEGADA LTDA")
+        self.assertEqual(fs[1].nome, "GRENDENE CALCADOS S/A")
+        self.assertEqual(fs[2].nome, "LPH INDUSTRIA E COMERCIO LTDA")
 
-    #     fornecedor2 = Fornecedor.get_by_id(fornecedor._id)
-    #     self.assertDictEqual(fornecedor.to_json(), fornecedor2.to_json())
-
-    #     # test update
-    #     fornecedor.nome = "Fornecedor 1 - atualizado"
-    #     fornecedor.save()
-
-    #     fornecedor2 = Fornecedor.get_by_id(fornecedor._id)
-    #     self.assertDictEqual(fornecedor.to_json(), fornecedor2.to_json())
-
-    #     # test delete
-    #     id = fornecedor._id
-    #     fornecedor.delete()
-    #     self.assertRaises(NotFoundException, Fornecedor.get_by_id, id)
-
-    # def test_bulk_upsert_load_ok(self):
-    #     fornecedores = Fornecedores()
-    #     fornecedores.delete_all()
-    #     fornecedores.list = [Fornecedor(**fornecedor) for fornecedor in dados]
-    #     fornecedores.save()
-    #     self.assertEqual(len(fornecedores.list), len(dados))
-
-    #     fornecedores.list[0].save()
-    #     self.assertEqual(len(fornecedores.list), len(dados))
-
-    #     fornecedores.get()
-    #     self.assertEqual(len(fornecedores.list), len(dados))
-
-    #     fornecedores.save()
-    #     self.assertEqual(len(fornecedores.list), len(dados))
-
-    #     fornecedores2 = Fornecedores()
-    #     fornecedores2.get()
-    #     self.assertEqual(len(fornecedores2.list), len(dados))
-    #     fornecedores2.get(texto_pesquisa="dor 1")
-    #     self.assertEqual(len(fornecedores2.list), 1)
-    #     fornecedores2.get(texto_pesquisa="851")
-    #     self.assertEqual(len(fornecedores2.list), 1)
-    #     fornecedores2.get(texto_pesquisa="Marca 2")
-    #     self.assertEqual(len(fornecedores2.list), 1)
-
-    # def test_bulk_upsert_load_error_rollback(self):
-    #     fornecedores = Fornecedores()
-    #     fornecedores.delete_all()
-    #     fornecedores.list = [Fornecedor(**fornecedor) for fornecedor in dados] + [
-    #         Fornecedor(nome="Fornecedor inválido 1", cnpj=cnpj_ok)
-    #     ]
-    #     # must give an validation error
-    #     self.assertRaises(ValidationException, fornecedores.save)
-
-    #     fornecedores2 = Fornecedores()
-    #     fornecedores2.get()
-    #     # all saves must be rolled back
-    #     self.assertEqual(len(fornecedores2.list), 0)
+    def test_fornecedor_list_2(self):
+        print("test_fornecedor_list_2")
+        fs = Fornecedores()
+        fs.set_order_by("nome desc, cnpj")
+        fs.get(search_text="CALCADOS")
+        self.assertEqual(len(fs), 2)
+        self.assertEqual(fs[0].nome, "GRENDENE CALCADOS S/A")
+        self.assertEqual(fs[1].nome, "CALCADOS PEGADA LTDA")

@@ -101,33 +101,33 @@ class TestsFornecedor(TestCase):
     def test_bulk_upsert_load_ok(self):
         fornecedores = Fornecedores()
         fornecedores.delete_all()
-        fornecedores.list = [Fornecedor(**fornecedor) for fornecedor in dados]
+        fornecedores.get = [Fornecedor(**fornecedor) for fornecedor in dados]
         fornecedores.save()
-        self.assertEqual(len(fornecedores.list), len(dados))
+        self.assertEqual(len(fornecedores.get), len(dados))
 
-        fornecedores.list[0].save()
-        self.assertEqual(len(fornecedores.list), len(dados))
+        fornecedores.get[0].save()
+        self.assertEqual(len(fornecedores.get), len(dados))
 
         fornecedores.get()
-        self.assertEqual(len(fornecedores.list), len(dados))
+        self.assertEqual(len(fornecedores.get), len(dados))
 
         fornecedores.save()
-        self.assertEqual(len(fornecedores.list), len(dados))
+        self.assertEqual(len(fornecedores.get), len(dados))
 
         fornecedores2 = Fornecedores()
         fornecedores2.get()
-        self.assertEqual(len(fornecedores2.list), len(dados))
+        self.assertEqual(len(fornecedores2.get), len(dados))
         fornecedores2.get(texto_pesquisa="dor 1")
-        self.assertEqual(len(fornecedores2.list), 1)
+        self.assertEqual(len(fornecedores2.get), 1)
         fornecedores2.get(texto_pesquisa="851")
-        self.assertEqual(len(fornecedores2.list), 1)
+        self.assertEqual(len(fornecedores2.get), 1)
         fornecedores2.get(texto_pesquisa="Marca 2")
-        self.assertEqual(len(fornecedores2.list), 1)
+        self.assertEqual(len(fornecedores2.get), 1)
 
     def test_bulk_upsert_load_error_rollback(self):
         fornecedores = Fornecedores()
         fornecedores.delete_all()
-        fornecedores.list = [Fornecedor(**fornecedor) for fornecedor in dados] + [
+        fornecedores.get = [Fornecedor(**fornecedor) for fornecedor in dados] + [
             Fornecedor(nome="Fornecedor inválido 1", cnpj=cnpj_ok)
         ]
         # must give an validation error
@@ -136,4 +136,4 @@ class TestsFornecedor(TestCase):
         fornecedores2 = Fornecedores()
         fornecedores2.get()
         # all saves must be rolled back
-        self.assertEqual(len(fornecedores2.list), 0)
+        self.assertEqual(len(fornecedores2.get), 0)
