@@ -264,6 +264,42 @@ db_schema:
     - name: pedido
       admin_ui: {width: 221, order: 1.5}
       type: simpleObject
+  tasks_merge_produto:
+    client: none
+    server: full
+    columns:
+    - name: codigo_origem
+      admin_ui: {width: 200, order: 0}
+      type: number
+    - name: codigo_destino
+      admin_ui: {width: 200, order: 1}
+      type: number
+    - name: produtos_estoque
+      admin_ui: {width: 200, order: 2}
+      type: simpleObject
+    - name: produtos_estoque_destino
+      admin_ui: {width: 200, order: 3}
+      type: simpleObject
+    - name: codigos_barra
+      admin_ui: {width: 200, order: 4}
+      type: simpleObject
+    - name: http_commands
+      admin_ui: {width: 200, order: 5}
+      type: simpleObject
+    - name: data_criacao
+      admin_ui: {width: 200, order: 6}
+      type: datetime
+    - name: user
+      admin_ui: {width: 200, order: 7}
+      type: link_single
+      target: users
+    - name: status
+      admin_ui: {width: 200, order: 8}
+      type: string
+    - name: error
+      admin_ui: {width: 200, order: 9}
+      type: bool
+    title: TasksMergeProduto
 secrets:
   TAGONE_BASE_URL:
     value: {34CEGQPX7VZHHI4L: x1Nxo0G7JAVbls5kMVvaub6RZwagHaLv0Zryk+8qgP0H5YuJfjMui2yr+oNbgqknVqBfkfVUWzlPJ7nMjSGZjnmIUIleNCQmtqPUCh9wOq59DdEWHpKJWlrmCJICmybQl/0iVuqTwGEzLpaaw+O1sWVA/1xMyuiRq9D382qU8tJJV0NSXEsA}

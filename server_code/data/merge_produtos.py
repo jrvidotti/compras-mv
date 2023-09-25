@@ -1,8 +1,19 @@
 import anvil.server
+import anvil.secrets
+import anvil.users
+import anvil.tables as tables
+from anvil.tables import app_tables
 import datetime
 import json
 from apps.ComprasMV.server_code.tagone import tagone_get, tagone_http
 
+
+@anvil.server.callable
+def get_user_pedidos_info():
+    pedidos_info = app_tables.task
+        tables.order_by("data_criacao", ascending=False), user=anvil.users.get_user()
+    )
+    return pedidos_info
 
 @anvil.server.callable
 def tagone_merge_produtos(codigo_origem: int, codigo_destino: int):

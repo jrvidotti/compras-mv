@@ -11,3 +11,4 @@ def get_user_pedidos_info():
         tables.order_by("data_criacao", ascending=False), user=anvil.users.get_user()
     )
     return pedidos_info
+
