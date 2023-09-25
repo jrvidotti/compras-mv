@@ -12,7 +12,7 @@ from ...Globals import consts
 from ...Globals.DataRow import ValidationErrors
 from ...Globals.exceptions import NotAuthorisedException, NotLoggedInException
 
-from tabulator.Tabulator import Tabulator
+# from tabulator.Tabulator import Tabulator
 
 
 @routing.route(consts.fornecedor_list, title=f"{consts.fornecedor_plural} | {consts.app_name}")
@@ -21,29 +21,29 @@ class ListForm(ListFormTemplate):
         self.get_data()
         self.init_components(**properties)
 
-        self.tabulator_1.langs = {
-            "default": {
-                "columns": {
-                    "name": "Nom",
-                    "progress": "Progression",
-                    "gender": "Genre",
-                    "rating": "Évaluation",
-                    "col": "Couleur",
-                    "dob": "Date de Naissance",
-                },
-                "pagination": {
-                    "first": "Premier",
-                    "first_title": "Première Page",
-                    "last": "Dernier",
-                    "last_title": "Dernière Page",
-                    "prev": "Précédent",
-                    "prev_title": "Page Précédente",
-                    "next": "Suivant",
-                    "next_title": "Page Suivante",
-                    "all": "Toute",
-                },
-            },
-        }
+        # self.tabulator_1.langs = {
+        #     "default": {
+        #         "columns": {
+        #             "name": "Nom",
+        #             "progress": "Progression",
+        #             "gender": "Genre",
+        #             "rating": "Évaluation",
+        #             "col": "Couleur",
+        #             "dob": "Date de Naissance",
+        #         },
+        #         "pagination": {
+        #             "first": "Premier",
+        #             "first_title": "Première Page",
+        #             "last": "Dernier",
+        #             "last_title": "Dernière Page",
+        #             "prev": "Précédent",
+        #             "prev_title": "Page Précédente",
+        #             "next": "Suivant",
+        #             "next_title": "Page Suivante",
+        #             "all": "Toute",
+        #         },
+        #     },
+        # }
         # self.tabulator_1.set_locale('fr')
 
         f1 = anvil.server.call("fornecedor_get", 1)

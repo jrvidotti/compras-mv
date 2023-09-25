@@ -62,7 +62,6 @@ def get_pedido_by_codigo(codigo_pedido):
         )
         &$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento
         &$filter=CodigoPedido eq {codigo_pedido}"""
-    url = url.replace("    ", "").replace("\n", "")
     print(url)
     pedidos = tagone_get(url=url)
     if len(pedidos) == 0:

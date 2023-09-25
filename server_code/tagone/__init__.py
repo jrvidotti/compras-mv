@@ -110,28 +110,38 @@ class TagoneClient:
         self.user_data = None
 
 
-@anvil.server.callable
-def tagone_get(url):
+def tagone_http(method: str, url: str, payload: dict = None):
     check_user_authorisation()
     client = TagoneClient()
-    resp = client.session.get(client.BASE_URL + url)
+    url = url.replace("    ", "").replace("\n", "")
+    if method == "GET":
+        resp = client.session.get(client.BASE_URL + url)
+    elif method == "POST":
+        resp = client.session.post(client.BASE_URL + url, json=payload)
+    elif method == "DELETE":
+        resp = client.session.delete(client.BASE_URL + url, json=payload)
+    else:
+        raise Exception(f"Method {method} not implemented")
     try:
         data = resp.json()
     except:
         return resp.text
     return data["value"] if "value" in data else data
+
+
+@anvil.server.callable
+def tagone_get(url):
+    return tagone_http("GET", url)
 
 
 @anvil.server.callable
 def tagone_post(url, payload):
-    check_user_authorisation()
-    client = TagoneClient()
-    resp = client.session.post(client.BASE_URL + url, json=payload)
-    try:
-        data = resp.json()
-    except:
-        return resp.text
-    return data["value"] if "value" in data else data
+    return tagone_http("POST", url, payload)
+
+
+@anvil.server.callable
+def tagone_delete(url, payload):
+    return tagone_http("DELETE", url, payload)
 
 
 @anvil.server.callable

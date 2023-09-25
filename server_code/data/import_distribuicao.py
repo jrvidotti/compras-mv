@@ -95,7 +95,6 @@ def update_pedido_obs(codigo_pedido, obs_pedido, obs_financ):
         url = f"""/Pedido
             ?$select=CodigoPedido,CodigoEmpresas,CodigoPessoa,CodigoComprador,DataPedido,CodigoSituacaoPedido,Parcelamento,DescontoProduto,DescontoFinanceiro,DescontoValor,DescontoTotal,ValorPedido,Observacao,ObservacaoFinanceira,DataPrevisao,FreteGratis,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia,Situacao
             &$filter=CodigoPedido eq {codigo_pedido}"""
-        url = url.replace("    ", "").replace("\n", "")
         pedidos = tagone_get(url)
         if len(pedidos) != 1:
             raise Exception(f"Erro ao buscar pedido {codigo_pedido}: existe?")
@@ -112,7 +111,6 @@ def update_produtos_anotacoes(anotacoes_produtos):
         url = f"""/Produto
             ?$select=Anotacao,Situacao,CodigoProduto,NomeProduto,NomeCompleto,Complemento,ReferenciaFabricante,Unidade,CodigoGrupo,CodigoModelo,CodigoMarca,CodigoDepartamento,CodigoClassificacao,CodigoNCM,CodigoTributacaoGrupo,CodigoProdutoTamanhoGrupo,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia
             &$filter=CodigoProduto in ({','.join(codigos_produtos)})"""
-        url = url.replace("    ", "").replace("\n", "")
         produtos = tagone_get(url)
         for produto in produtos:
             produto["Anotacao"] = anotacoes_produtos[str(produto["CodigoProduto"])]
@@ -133,7 +131,6 @@ def get_pedido_by_codigo(codigo_pedido):
             ;$expand=PedidoProdutoEstoque($select=CodigoProdutoEstoque
                 ;$expand=PedidoProdutoEstoqueEmpresa($select=CodigoEmpresa,Quantidade)
                 ,ProdutoEstoque($select=CodigoProdutoEstoque,CodigoProduto)))"""
-    url = url.replace("    ", "").replace("\n", "")
     pedidos = tagone_get(url)
     if len(pedidos) == 0:
         raise Exception(f"Pedido {codigo_pedido} não encontrado")
