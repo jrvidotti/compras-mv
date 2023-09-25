@@ -14,45 +14,44 @@ from ...Globals.exceptions import NotAuthorisedException, NotLoggedInException
 
 from tabulator.Tabulator import Tabulator
 
+
 @routing.route(consts.fornecedor_list, title=f"{consts.fornecedor_plural} | {consts.app_name}")
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.get_data()
         self.init_components(**properties)
-<<<<<<< HEAD
-        
+
         self.tabulator_1.langs = {
-            "default":{ 
-                "columns":{
-                    "name":"Nom",
-                    "progress":"Progression",
-                    "gender":"Genre",
-                    "rating":"Évaluation",
-                    "col":"Couleur",
-                    "dob":"Date de Naissance",
+            "default": {
+                "columns": {
+                    "name": "Nom",
+                    "progress": "Progression",
+                    "gender": "Genre",
+                    "rating": "Évaluation",
+                    "col": "Couleur",
+                    "dob": "Date de Naissance",
                 },
-                "pagination":{
-                    "first":"Premier",
-                    "first_title":"Première Page",
-                    "last":"Dernier",
-                    "last_title":"Dernière Page",
-                    "prev":"Précédent",
-                    "prev_title":"Page Précédente",
-                    "next":"Suivant",
-                    "next_title":"Page Suivante",
-                    "all":"Toute",
+                "pagination": {
+                    "first": "Premier",
+                    "first_title": "Première Page",
+                    "last": "Dernier",
+                    "last_title": "Dernière Page",
+                    "prev": "Précédent",
+                    "prev_title": "Page Précédente",
+                    "next": "Suivant",
+                    "next_title": "Page Suivante",
+                    "all": "Toute",
                 },
             },
         }
-        # self.tabulator_1.set_locale('fr')        
-=======
+        # self.tabulator_1.set_locale('fr')
+
         f1 = anvil.server.call("fornecedor_get", 1)
         try:
             print(f1.validate())
         except ValidationErrors as e:
             print(e)
             raise e
->>>>>>> 23a0d80 (datarow)
 
     def get_data(self):
         self.items = []
