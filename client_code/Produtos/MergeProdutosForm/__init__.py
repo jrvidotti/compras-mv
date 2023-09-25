@@ -1,8 +1,8 @@
 from ._anvil_designer import ListFormTemplate
 from anvil import *
 import anvil.server
-import anvil.google.auth, anvil.google.drive
 import anvil.users
+import anvil.tables as tables
 from anvil_extras import routing
 from anvil.js.window import navigator
 from anvil_extras.storage import local_storage
@@ -28,4 +28,10 @@ class MergeProdutosForm(MergeProdutosFormTemplate):
         self.get_tasks()
 
     def get_tasks(self):
-        self.repeating_panel_1.items = anvil.server.call("get_user_pedidos_info")
+        tasks_merge_produto = anvil.server.call("get_client_tasks_merge_produto")
+        self.repeating_panel_1.items = tasks_merge_produto.search(tables.order_by("data_criacao", ascending=False))
+
+    def btn_refresh_click(self, **event_args):
+        self.get_tasks()
+
+        
