@@ -9,7 +9,7 @@ from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
 from ...Globals import consts
-from ...Globals.DataRow import ValidationErrors
+# from ...Globals.DataRow import ValidationErrors
 from ...Globals.exceptions import NotAuthorisedException, NotLoggedInException
 
 # from tabulator.Tabulator import Tabulator
