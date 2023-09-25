@@ -302,6 +302,9 @@ db_schema:
     - name: sucesso
       admin_ui: {order: 10, width: 200}
       type: bool
+    - name: http_cmd_str
+      admin_ui: {width: 200, order: 11}
+      type: string
     title: TasksMergeProduto
 secrets:
   TAGONE_BASE_URL:

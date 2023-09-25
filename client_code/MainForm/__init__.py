@@ -16,6 +16,7 @@ from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from ..Produtos.ListForm import ListForm as ProdutoListForm
 from ..Produtos.EditForm import EditForm as ProdutoEditForm
+from ..Produtos.MergeProdutosForm import MergeProdutosForm
 from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
 from ..Globals import consts
@@ -54,6 +55,7 @@ class MainForm(MainFormTemplate):
         self.link_fornecedores.tag.url_hash = consts.fornecedor_list
         self.link_produtos.tag.url_hash = consts.produto_list
         self.link_arquivo_pedido.tag.url_hash = consts.pedido_arquivo_form
+        self.link_mesclar_produtos.tag.url_hash = consts.produto_merge
 
     def form_show(self, **event_args):
         pass
@@ -96,6 +98,8 @@ class MainForm(MainFormTemplate):
                     print(type(e))
                     d.login_err_lbl.text = str(e.args[0])
                     d.login_err_lbl.visible = True
+
+
 
 
 routing.logger.debug = True  # Toggle this setting for logging print statements

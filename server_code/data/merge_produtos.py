@@ -5,7 +5,11 @@ import anvil.tables as tables
 from anvil.tables import app_tables
 import datetime
 import json
-from apps.ComprasMV.server_code.tagone import tagone_get, tagone_http
+
+try:
+    from apps.ComprasMV.server_code.tagone import tagone_get, tagone_http
+except:
+    from ..tagone import tagone_get, tagone_http
 
 
 @anvil.server.callable
@@ -42,6 +46,7 @@ def tagone_merge_produtos(codigo_origem: int, codigo_destino: int):
 @anvil.server.background_task
 def task_merge_produtos(task_id, test_only=False):
     task = app_tables.tasks_merge_produto.get_by_id(task_id)
+    anvil.users.force_login(task["user"], remember=True)
     
     map_origem_destino = {
         pe["CodigoProdutoEstoque"]: [
@@ -99,18 +104,28 @@ def task_merge_produtos(task_id, test_only=False):
 
     task['http_commands'] = http_cmds
     task.update(http_commands=http_cmds, status="Comandos HTTP gerados")
-
-    if test_only:
-        print(json.dumps(http_cmds, indent=4))
-        task.update(status="Teste finalizado", sucesso=True)
-    else:
+    
+    tagone_url = anvil.secrets.get_secret("TAGONE_BASE_URL")
+    http_cmd_str = ''
+    try:
         for cmd in http_cmds:
-            print(json.dumps(cmd, indent=4))
-            try:
+            if test_only:
+                http_cmd_str += '###\n'
+                http_cmd_str += f'{cmd[0]} {tagone_url}{cmd[1]}\n'
+                if cmd[0] == 'POST':
+                    http_cmd_str += 'content-type: application/json;charset=UTF-8\n\n'
+                    http_cmd_str += json.dumps(cmd[2], indent=4)
+                    http_cmd_str += '\n'
+                http_cmd_str += '\n'
+            else:
                 tagone_http(*cmd)
-                task.update(status="Finalizado", sucesso=True)
-            except:
-                task.update(status="Finalizado com erro", erro=True)
+        
+        if test_only:
+            task.update(http_cmd_str=http_cmd_str, status="Teste finalizado", sucesso=True)
+        else:            
+            task.update(status="Finalizado", sucesso=True)
+    except:
+        task.update(status="Finalizado com erro", erro=True)
 
 
 def get_produtos_estoque(codigo_produto: int):
@@ -121,7 +136,7 @@ def get_produtos_estoque(codigo_produto: int):
     return tagone_http("GET", url, None)
 
 
-def get_codigos_barra(codigos_produto_estoque: list[int]):
+def get_codigos_barra(codigos_produto_estoque: list):
     codigos_str = ",".join([str(codigo) for codigo in codigos_produto_estoque])
     url = f"""/ProdutoEstoqueReferencia
         ?$filter=CodigoProdutoEstoque in ({codigos_str})

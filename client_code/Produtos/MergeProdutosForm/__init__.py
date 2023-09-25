@@ -1,4 +1,4 @@
-from ._anvil_designer import ListFormTemplate
+from ._anvil_designer import MergeProdutosFormTemplate
 from anvil import *
 import anvil.server
 import anvil.users

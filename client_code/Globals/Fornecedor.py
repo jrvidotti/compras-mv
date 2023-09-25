@@ -25,10 +25,11 @@ class Fornecedor(DataRow):
         Field("nome", str, [is_required(), has_min_length(3, "Deve ter mais que 3 caracteres")]),
         Field("cnpj", str, [is_required(), has_valid_cnpj()]),
         Field("codigo_tagone", str),
-        Field("contatos", list[Contato]),
-        Field("marcas", list[str], [is_required(), has_min_length(1, "Deve ser informada ao menos uma marca")]),
-        Field("tags", list[str]),
-        Field("divisoes", list[str], options=enums["divisoes"]),
+        #### TypeError: 'type' object is not subscriptable (se tipo = list, fornecer argumento do subtipo)
+        # Field("contatos", list[Contato]),
+        # Field("marcas", list[str], [is_required(), has_min_length(1, "Deve ser informada ao menos uma marca")]),
+        # Field("tags", list[str]),
+        # Field("divisoes", list[str], options=enums["divisoes"]),
     ]
 
 

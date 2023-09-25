@@ -52,7 +52,7 @@ def fornecedor_get(id):
 
 
 @anvil.server.callable
-def fornecedor_save(fornecedor: Fornecedor):
+def fornecedor_save(fornecedor):
     # print("fornecedor_save")
     check_user_authorisation(["fornecedores.create", "fornecedores.update"])
     try:

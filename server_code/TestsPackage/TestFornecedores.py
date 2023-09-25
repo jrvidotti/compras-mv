@@ -12,11 +12,11 @@ import anvil.tables as tables
 import anvil.server
 
 try:
-    from apps.ComprasMV.client_code.Globals.DataRow import ValidationErrors
+    # from apps.ComprasMV.client_code.Globals.DataRow import ValidationErrors
     from apps.ComprasMV.client_code.Globals.Fornecedor import Fornecedor, Contato, Fornecedores
     from apps.ComprasMV.client_code.Globals.exceptions import NotFoundException
 except:
-    from ..Globals.DataRow import ValidationErrors
+    # from ..Globals.DataRow import ValidationErrors
     from ..Globals.Fornecedor import Fornecedor, Contato, Fornecedores
     from ..Globals.exceptions import NotFoundException
 

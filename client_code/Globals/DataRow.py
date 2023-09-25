@@ -40,7 +40,7 @@ class ValidationErrors(anvil.server.AnvilWrappedError):
     ValueValidationError is raised when the value of a field is invalid.
     """
 
-    def __init__(self, message: str = validation_error_msg, errors: list[ValidationError] = []):
+    def __init__(self, message: str = validation_error_msg, errors: list = []):
         super().__init__(message)
         self.errors = errors
 
@@ -61,7 +61,7 @@ Field = namedtuple(
 
 
 class DataRow(dict):
-    fields: list[Field] = []
+    fields: list = []
 
     def __init__(self, **data):
         super().__init__(**data)
