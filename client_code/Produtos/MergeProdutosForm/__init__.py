@@ -16,10 +16,8 @@ from ...Globals import consts
 )
 class MergeProdutosForm(MergeProdutosFormTemplate):
     def __init__(self, **properties):
-        # Set Form properties and Data Bindings.
         self.init_components(**properties)
-
-        # Any code you write here will run before the form opens.
+        self.get_tasks()
 
     def btn_merge_click(self, **event_args):
         anvil.server.call("tagone_merge_produtos", 

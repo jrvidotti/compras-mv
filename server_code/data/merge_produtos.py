@@ -11,6 +11,8 @@ try:
 except:
     from ..tagone import tagone_get, tagone_http
 
+DEBUG = False
+
 
 @anvil.server.callable
 def get_client_tasks_merge_produto():
@@ -41,7 +43,7 @@ def tagone_merge_produtos(codigo_origem: int, codigo_destino: int):
         status="Iniciado",        
     )
 
-    anvil.server.launch_background_task('task_merge_produtos', task.get_id(), test_only=True)
+    anvil.server.launch_background_task('task_merge_produtos', task.get_id(), test_only=DEBUG)
 
 @anvil.server.background_task
 def task_merge_produtos(task_id, test_only=False):
@@ -124,8 +126,10 @@ def task_merge_produtos(task_id, test_only=False):
             task.update(http_cmd_str=http_cmd_str, status="Teste finalizado", sucesso=True)
         else:            
             task.update(status="Finalizado", sucesso=True)
-    except:
-        task.update(status="Finalizado com erro", erro=True)
+    except Exception as e:
+        print(f'Ocorreu um erro ao executar o comando HTTP: {cmd}')
+        print(str(e))
+        task.update(status=f"Finalizado com erro: {e}", erro=True)
 
 
 def get_produtos_estoque(codigo_produto: int):
@@ -162,7 +166,7 @@ def http_insert_codigo_barra(codigo_barra: str, codigo_produto_estoque: int):
 def http_insert_ajuste_estoque(
     codigo_produto_estoque: int, codigo_produto: int, codigo_empresa: int, quantidade: int, observacao: str
 ):
-    iso_date = datetime.datetime.now().isoformat()
+    iso_date = f'{datetime.datetime.now().isoformat()}Z'
     payload = {
         "CodigoEstoqueAjuste": 0,
         "CodigoEmpresa": codigo_empresa,
@@ -191,5 +195,5 @@ def http_altera_produto(codigo_produto: int, inclui_anotacao: str, situacao: boo
     produto = tagone_get(f"/Produto({codigo_produto})")
     produto["Situacao"] = situacao
     produto["Anotacao"] = ((produto["Anotacao"] or "") + " " + (inclui_anotacao or "")).strip()
-    url = f"/Produto({codigo_produto})"
+    url = f"/Produto"
     return ("POST", url, produto)
