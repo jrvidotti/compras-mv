@@ -10,6 +10,7 @@ unique_ids:
     Produtos.EditForm: '1692456323214876892038994.7845'
     Pedidos.EditForm: '1692711559641470311880617.257'
     Produtos.MergeProdutosForm: '1695666294392481062342863.0918'
+    Produtos.PreCadastroForm: '1695761531471717029722507.329'
     Fornecedor.ListForm.ItemTemplate1: '1692043808427915029929211.8049'
     utils.form_builder.FormInput: '1692048718136668114311162.19'
     Pedidos.ArquivoPedidoForm: '1692282082521421185420190.42303'

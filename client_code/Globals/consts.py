@@ -15,6 +15,7 @@ contato_plural = "Contatos"
 produto_list = "produto/list"
 produto_edit = "produto/edit"
 produto_merge = "produto/merge"
+produto_pre = "produto/pre"
 produto = "Produto"
 produto_plural = "Produtos"
 
