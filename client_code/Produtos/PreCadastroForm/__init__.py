@@ -19,10 +19,58 @@ class PreCadastroForm(PreCadastroFormTemplate):
 
         self.tabulator.data = [{}, {}, {}]
         self.tabulator.columns = [
-            {"title":"Name", "field":"name", "width":150},
-    	 	{"title":"Age", "field":"age", "hoz_align":"left", "formatter":"progress"},
-    	 	{"title":"Favourite Color", "field":"col"},
-    	 	{"title":"Date Of Birth", "field":"dob", "sorter":"date", "hoz_align":"center"},
+            {"title":"Name", "field":"name", "width":150, "editor": True},
+    	 	{"title":"Age", "field":"age", "hoz_align":"left", "formatter":"progress", "editor": True},
+    	 	{"title":"Favourite Color", "field":"col", "editor": "list", 'editorParams': {
+                'values': ["red", "green", "blue", 'orange'], 
+                'valuesURL': "http://myvalues.com", #//a url to load the values from
+                'valuesLookup': "active", #//get the values from the currently active rows in this column
+            
+                #//Value Lookup Configuration (use these with valuesLookup Option)
+                valuesLookupField:"color", //the field to lookup values from
+            
+                #//General Options
+                clearable:true, //show clear "x" button on editpr
+                itemFormatter:(label, value, item, element){
+                    //label - the text lable for the item
+                    //value - the value for the item
+                    //item - the original value object for the item
+                    //element - the DOM element for the item
+            
+                    return "<strong>" + label + " </strong><br/><div>" + item.subtitle + "</div>" : "");
+                },
+                elementAttributes:{ //set attributes on input element
+                    maxlength:"10", //set the maximum character length of the input element to 10 characters
+                },
+                verticalNavigation:"hybrid", //navigate to new row when at the top or bottom of the selection list
+                sort:"asc", sort direction for the values list
+                defaultValue:"Steve Johnson", //the value that should be selected by default if the cells value is undefined
+                emptyValue:null, //the value that should be asigned to the cell if the editor is left with an empty value
+                maxWidth:true, prevent width of list item from exceeding width of cell
+                placeholderLoading:"Loading List...", set custom placeholder when loading list values
+                placeholderEmpty:"No Results Found", set custom placeholder when list is empty
+            
+                //Select Options (only available when autocomplete:false)
+                multiselect:true, //allow selection of multiple items from the list
+            
+                //Autocomplete Options (only available when autocomplete:true)
+                autocomplete:true, //enable autocomplete mode,
+                filterFunc:function(term, label, value, item){ //replace built in filter function with custom
+                    //term - the string being searched for
+                    //label - the text lable for the item
+                    //value - the value for the item
+                    //item - the original value object for the item
+            
+                    return label === term;
+                },
+                filterRemote:true, //pass filter term to remote server in request instead of filtering
+                filterDelay:100, //delay in milliseconds after typing before filter begins
+                allowEmpty:true, //allow the user to leave the cell empty
+                listOnEmpty:true, //show all values in the list if the input is empty
+                mask:"AAA-999", //apply input mask to text entry
+                freetext:true, //allow the user to set the value of the cell to a free text entry
+            }},
+    	 	{"title":"Date Of Birth", "field":"dob", "sorter":"date", "hoz_align":"center", "editor": True},
         ]
 
     def form_show(self, **event_args):
