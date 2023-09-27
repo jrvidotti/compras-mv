@@ -99,19 +99,24 @@ class PreCadastroForm(PreCadastroFormTemplate):
             # "freetext": True,
             "placeholderEmpty": "Nenhum item encontrado",
         }
+        self.tabulator.layout = "fitDataFill"
+        print_icon = lambda cell: "<i class='fa fa-print'></i>"
+        print_click = lambda e, cell: alert("Printing row data for: " + cell.getRow().getData()['ref_fabricante'])
         self.tabulator.columns = [
-    	 	{"title": "Departamento", "field": "departamento", "minWidth": 150, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
-    	 	{"title": "Classificação", "field": "classificacao", "minWidth": 150, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+            {"formatter":"rownum", "hozAlign":"center", "width":40},
+            {"title":"X", "field":"sel", "editor":"tickCross", "hozAlign":"center", "formatter":"tickCross"},
+            {"formatter": print_icon, "width":40, "hozAlign":"center", "cellClick": print_click},
+            {"formatter":"buttonCross", "width":30, "hozAlign":"center"},
+    	 	{"title": "Departamento", "field": "departamento", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Classificação", "field": "classificacao", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
     	 	{"title": "Grupo", "field": "grupo", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
     	 	{"title": "Modelo", "field": "modelo", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
     	 	{"title": "Material", "field": "material", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
     	 	{"title": "Marca", "field": "marca", "minWidth": 150, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
     	 	{"title": "Ref.fabricante", "field": "ref_fabricante", "minWidth": 120, "editor": True},
-    	 	{"title": "Custo", "field": "vlr_custo", "minWidth": 120, "editor": True},
-    	 	{"title": "Preço", "field": "vlr_venda", "minWidth": 120, "editor": "number", "editorParams": {
-                "min": 0,
-                # mask:"999",
-            }},
+    	 	{"title": "Complemento", "field": "complemento", "minWidth": 120, "editor": True},
+    	 	{"title": "Custo", "field": "vlr_custo", "minWidth": 80, "editor": "number"},
+    	 	{"title": "Preço", "field": "vlr_venda", "minWidth": 80, "editor": "number"},
     	 	{"title": "Grupo tamanho", "field": "tamanho_grupo", "minWidth": 150, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
     	 	{"title": "Grupo cor", "field": "cor_grupo", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
     	 	{"title": "Anotação", "field": "anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {
