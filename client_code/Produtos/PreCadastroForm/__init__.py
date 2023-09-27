@@ -20,7 +20,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.tabulator.data = [{
             'departamento': 'ROUPAS - BOTTOMS',
             'classificacao': 'MASC - CASUAL',
-            'grupo': 'CALCA',
+            'grupo': 2,
             'modelo': 'SLIM',
             'material': 'JEANS',
             'marca': 'MAX DENIM',
@@ -28,7 +28,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         }, {
             'departamento': 'ROUPAS - BOTTOMS',
             'classificacao': 'MASC - CASUAL',
-            'grupo': 'BERMUDA',
+            'grupo': 1,
             'modelo': 'JOGGER',
             'material': 'JEANS',
             'marca': 'MAX DENIM',
@@ -36,7 +36,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         }, {
             'departamento': 'ROUPAS - BOTTOMS',
             'classificacao': 'MASC - CASUAL',
-            'grupo': 'CALCA',
+            'grupo': 2,
             'modelo': 'SKINNY',
             'material': 'JEANS',
             'marca': 'MAX DENIM',
@@ -63,14 +63,28 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 {'value': 2, 'label': "SKINNY"},
             ]},
         ]
-        def values_lookup_fn(cell, filter_item):
-            print(cell.get_field())
-            print(cell.get_value())
-            print(filter_item)
-            return ["AAA", "BBB"]
+        def formatter(cell, **params):
+            value = cell.get_value()
+            if cell.get_field() == 'grupo':
+                try:
+                    grupo = [g for g in grupos if g['value'] == value][0]
+                    return grupo['label']
+                except:
+                    print(f'grupo não existe: {value}')
+            return value
+        def values_lookup_fn(cell, _):
+            if cell.get_field() == 'modelo':
+                row = cell.get_data()
+                try:
+                    grupo = [g for g in grupos if g['label'] == row['grupo']][0]
+                except:
+                    print(f'Erro: grupo nao encontrado')
+                    print(row)
+                    return []
+                return [m['label'] for m in grupo['modelos']]
         self.tabulator.columns = [
-    	 	{"title": "Grupo", "field": "grupo", "editor": "list", "editorParams": {
-                "values": [g["label"] for g in grupos],
+    	 	{"title": "Grupo", "field": "grupo", "editor": "list", "formatter": formatter, "editorParams": {
+                "values": grupos,
                 "sort": "asc", 
                 "autocomplete": True, 
                 "allowEmpty": False, 
@@ -96,11 +110,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
     def tabulator_cell_edited(self, cell, **event_args):
         print(cell.get_value())
         print(cell.get_data())
-
-        self.tabulator.columns
-        
         if cell.get_field() == 'grupo':
-            print(cell.getValue())
-            print(cell.getData())
-
+            if cell.get_value() != cell.get_old_value():
+                print('update')
+                row = cell.get_row()
+                row.update({"modelo": None})
         
