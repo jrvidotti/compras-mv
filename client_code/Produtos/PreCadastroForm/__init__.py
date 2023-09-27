@@ -10,109 +10,122 @@ from anvil.tables import app_tables
 from anvil_extras import routing
 
 from ...Globals import consts
+from ..data import get_items_produtos_atributos, get_grupo_modelos, get_grupo_materiais
 
-@routing.route(consts.produto_pre, title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}")
+@routing.route(consts.produto_pre, title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}", 
+               # full_width_row=True
+              )
 class PreCadastroForm(PreCadastroFormTemplate):
+    def list_tuple_to_dict(self, lst):
+        return [{'label': t[0], 'value': t[1]} for t in lst]
+    
+    def load_data(self):
+        self.prod_atributos = get_items_produtos_atributos()
+        self.grupo_modelos = get_grupo_modelos()
+        self.grupo_materiais = get_grupo_materiais()
+        return
+    
     def __init__(self, **properties):
-        # Set Form properties and Data Bindings.
         self.init_components(**properties)
-
+        self.load_data()
+    
         self.tabulator.data = [{
-            'departamento': 'ROUPAS - BOTTOMS',
-            'classificacao': 'MASC - CASUAL',
-            'grupo': 2,
-            'modelo': 'SLIM',
-            'material': 'JEANS',
-            'marca': 'MAX DENIM',
+            'departamento': 48,
+            'classificacao': 23,
+            'grupo': 1,
+            'modelo': 52,
+            'material': None,
+            'marca': 296,
             'ref_fabricante': '12301',
         }, {
-            'departamento': 'ROUPAS - BOTTOMS',
-            'classificacao': 'MASC - CASUAL',
-            'grupo': 1,
-            'modelo': 'JOGGER',
-            'material': 'JEANS',
-            'marca': 'MAX DENIM',
+            'departamento': 47,
+            'classificacao': 23,
+            'grupo': 128,
+            'modelo': 707,
+            'material': None,
+            'marca': 1161,
             'ref_fabricante': '12302',            
         }, {
-            'departamento': 'ROUPAS - BOTTOMS',
-            'classificacao': 'MASC - CASUAL',
-            'grupo': 2,
-            'modelo': 'SKINNY',
-            'material': 'JEANS',
-            'marca': 'MAX DENIM',
+            'departamento': 56,
+            'classificacao': 34,
+            'grupo': 130,
+            'modelo': 324,
+            'material': 5,
+            'marca': 1010,
             'ref_fabricante': '12303',
         }]
 
-        # //label - the text lable for the item
-        # //value - the value for the item
-        # //item - the original value object for the item
-        # //element - the DOM element for the item
-        def item_formatter(label, value, item, element): 
-            print(f'{label}, {value}, {item}, {element}')
-            return label
-        grupos = [
-            {'value': 3, 'label': "CAMISETA", 'modelos': [
-                {'value': 1, 'label': "CARECA"},
-                {'value': 2, 'label': "GOLA V"},
-            ]},
-            {'value': 1, 'label': "BERMUDA", 'modelos': [
-                {'value': 1, 'label': "JOGGER"},
-            ]},
-            {'value': 2, 'label': "CALCA", 'modelos': [
-                {'value': 1, 'label': "SLIM"},
-                {'value': 2, 'label': "SKINNY"},
-            ]},
-        ]
-        def formatter(cell, **params):
-            value = cell.get_value()
-            if cell.get_field() == 'grupo':
-                try:
-                    grupo = [g for g in grupos if g['value'] == value][0]
-                    return grupo['label']
-                except:
-                    print(f'grupo não existe: {value}')
-            return value
-        def values_lookup_fn(cell, _):
-            if cell.get_field() == 'modelo':
+        def get_source(cell):
+            field = cell.get_field()
+            if field in ['modelo', 'material']:
                 row = cell.get_data()
-                try:
-                    grupo = [g for g in grupos if g['label'] == row['grupo']][0]
-                except:
-                    print(f'Erro: grupo nao encontrado')
-                    print(row)
-                    return []
-                return [m['label'] for m in grupo['modelos']]
+                grupo = row['grupo']
+                
+            if field == 'departamento':
+                src = self.prod_atributos['departamentos']
+            elif field == 'classificacao':
+                src = self.prod_atributos['classificacoes']
+            elif field == 'grupo':
+                src = self.prod_atributos['grupos']
+            elif field == 'marca':
+                src = self.prod_atributos['marcas']
+            elif field == 'tamanho_grupo':
+                src = self.prod_atributos['tamanho_grupos']
+            elif field == 'cor_grupo':
+                src = self.prod_atributos['cor_grupos']
+            elif field == 'modelo':
+                src = self.grupo_modelos[grupo]
+            elif field == 'material':
+                src = self.grupo_materiais[grupo]
+            else:
+                raise Exception(f'Lista {field} não encontrada')
+                
+            return src
+        
+        def formatter(cell, **params):
+            src = get_source(cell)
+            value = cell.get_value()
+            filtered = [item for item in src if item[1] == value]
+            return filtered[0][0] if len(filtered) else None
+        
+        def values_lookup(cell, *params):
+            src = get_source(cell)
+            return self.list_tuple_to_dict(src)
+                
+        lookup_editor_params = {
+            "valuesLookup": values_lookup, 
+            "sort": "asc", 
+            "autocomplete": True, 
+            "allowEmpty": False, 
+            "listOnEmpty": True, 
+            # "freetext": True,
+            "placeholderEmpty": "Nenhum item encontrado",
+        }
         self.tabulator.columns = [
-    	 	{"title": "Grupo", "field": "grupo", "editor": "list", "formatter": formatter, "editorParams": {
-                "values": grupos,
-                "sort": "asc", 
-                "autocomplete": True, 
-                "allowEmpty": False, 
-                "listOnEmpty": True, 
-                "freetext": True,
+    	 	{"title": "Departamento", "field": "departamento", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Classificação", "field": "classificacao", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Grupo", "field": "grupo", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Modelo", "field": "modelo", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Material", "field": "material", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Marca", "field": "marca", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Ref.fabricante", "field": "ref_fabricante", "editor": True},
+    	 	{"title": "Grupo tamanho", "field": "tamanho_grupo", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Grupo cor", "field": "cor_grupo", "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params},
+    	 	{"title": "Anotação", "field": "anotacao", "width": 200, "editor": "textarea", "editorParams": {
+                "verticalNavigation": "editor",
             }},
-    	 	{"title": "Modelo", "field": "modelo", "editor": "list", "editorParams": {
-                "valuesLookup": values_lookup_fn,
-                "sort": "asc", 
-                "autocomplete": True, 
-                "allowEmpty": False, 
-                "listOnEmpty": True, 
-                "freetext": True,
-            }},            
-    	 	{"title":"Age", "field":"age", "hoz_align":"left", "formatter":"progress", "editor": True},            
-    	 	{"title":"Date Of Birth", "field":"dob", "sorter":"date", "hoz_align":"center", "editor": True},
         ]
 
     def form_show(self, **event_args):
         """This method is called when the column panel is shown on the screen"""
         pass
 
-    def tabulator_cell_edited(self, cell, **event_args):
-        print(cell.get_value())
-        print(cell.get_data())
-        if cell.get_field() == 'grupo':
-            if cell.get_value() != cell.get_old_value():
-                print('update')
-                row = cell.get_row()
-                row.update({"modelo": None})
+    # def tabulator_cell_edited(self, cell, **event_args):
+    #     print(cell.get_value())
+    #     print(cell.get_data())
+    #     if cell.get_field() == 'grupo':
+    #         if cell.get_value() != cell.get_old_value():
+    #             print('update')
+    #             row = cell.get_row()
+    #             row.update({"modelo": None})
         

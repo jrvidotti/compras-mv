@@ -125,6 +125,24 @@ def get_items_produtos_atributos(
             items[atributo].append(item)
     return items
 
+def get_grupo_modelos():
+    grupos = get_cache(prod_atrib_prefix, 'grupos')
+    return {
+        grupo['CodigoGrupo']: [
+            (r['Modelo']['NomeModelo'], r['Modelo']['CodigoModelo']) 
+            for r in grupo['ModeloGrupo']] 
+        for grupo in grupos
+    }
+
+def get_grupo_materiais():
+    grupos = get_cache(prod_atrib_prefix, 'grupos')
+    return {
+        grupo['CodigoGrupo']: [
+            (r['Material']['NomeMaterial'], r['Material']['CodigoMaterial']) 
+            for r in grupo['MaterialGrupo']] 
+        for grupo in grupos
+    }
+
 def remap_produto_edit(produto):
     return {
         "CodigoProduto": produto["CodigoProduto"],
