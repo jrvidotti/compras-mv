@@ -17,9 +17,33 @@ class PreCadastroForm(PreCadastroFormTemplate):
         # Set Form properties and Data Bindings.
         self.init_components(**properties)
 
-        self.tabulator.data = [{}, {}, {}]
+        self.tabulator.data = [{
+            'departamento': 'ROUPAS - BOTTOMS',
+            'classificacao': 'MASC - CASUAL',
+            'grupo': 'CALCA',
+            'modelo': 'SLIM',
+            'material': 'JEANS',
+            'marca': 'MAX DENIM',
+            'ref_fabricante': '12301',
+        }, {
+            'departamento': 'ROUPAS - BOTTOMS',
+            'classificacao': 'MASC - CASUAL',
+            'grupo': 'CALCA',
+            'modelo': 'SLIM',
+            'material': 'JEANS',
+            'marca': 'MAX DENIM',
+            'ref_fabricante': '12302',            
+        }, {
+            'departamento': 'ROUPAS - BOTTOMS',
+            'classificacao': 'MASC - CASUAL',
+            'grupo': 'CALCA',
+            'modelo': 'SLIM',
+            'material': 'JEANS',
+            'marca': 'MAX DENIM',
+            'ref_fabricante': '12303',
+        }]
         self.tabulator.columns = [
-            {"title":"Name", "field":"name", "width":150, "editor": True},
+            {"title":"Name", "field": "grupo", "width":150, "editor": True},
     	 	{"title":"Age", "field":"age", "hoz_align":"left", "formatter":"progress", "editor": True},
     	 	{"title":"Favourite Color", "field":"col", "editor": "list", 'editorParams': {
                 'values': ["red", "green", "blue", 'orange'], 
@@ -45,14 +69,14 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 # defaultValue:"Steve Johnson", //the value that should be selected by default if the cells value is undefined
                 # emptyValue:null, //the value that should be asigned to the cell if the editor is left with an empty value
                 # maxWidth:true, prevent width of list item from exceeding width of cell
-                # placeholderLoading:"Loading List...", set custom placeholder when loading list values
-                # placeholderEmpty:"No Results Found", set custom placeholder when list is empty
+                "placeholderLoading": "Carregando lista...", #set custom placeholder when loading list values
+                "placeholderEmpty": "Nenhum item foi encontrado", #set custom placeholder when list is empty
             
                 # //Select Options (only available when autocomplete:false)
                 # multiselect:true, //allow selection of multiple items from the list
             
                 # //Autocomplete Options (only available when autocomplete:true)
-                # autocomplete:true, //enable autocomplete mode,
+                "autocomplete": True, #//enable autocomplete mode,
                 # filterFunc:function(term, label, value, item){ //replace built in filter function with custom
                 #     //term - the string being searched for
                 #     //label - the text lable for the item
@@ -64,9 +88,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 # filterRemote:true, //pass filter term to remote server in request instead of filtering
                 # filterDelay:100, //delay in milliseconds after typing before filter begins
                 # allowEmpty:true, //allow the user to leave the cell empty
-                # listOnEmpty:true, //show all values in the list if the input is empty
+                "listOnEmpty": True, #//show all values in the list if the input is empty
                 # mask:"AAA-999", //apply input mask to text entry
-                # freetext:true, //allow the user to set the value of the cell to a free text entry
+                "freetext": True, #//allow the user to set the value of the cell to a free text entry
             }},
     	 	{"title":"Date Of Birth", "field":"dob", "sorter":"date", "hoz_align":"center", "editor": True},
         ]
