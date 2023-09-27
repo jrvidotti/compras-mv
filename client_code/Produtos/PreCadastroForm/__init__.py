@@ -12,9 +12,7 @@ from anvil_extras import routing
 from ...Globals import consts
 from ..data import get_items_produtos_atributos, get_grupo_modelos, get_grupo_materiais
 
-@routing.route(consts.produto_pre, title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}", 
-               # full_width_row=True
-              )
+@routing.route(consts.produto_pre, title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
 class PreCadastroForm(PreCadastroFormTemplate):
     def list_tuple_to_dict(self, lst):
         return [{'label': t[0], 'value': t[1]} for t in lst]
