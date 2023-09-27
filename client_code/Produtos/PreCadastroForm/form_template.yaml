@@ -14,4 +14,5 @@ components:
   properties: {}
   name: tabulator
   layout_properties: {grid_position: 'PFXAPS,HOWPHM'}
+  event_bindings: {cell_edited: tabulator_cell_edited}
 is_package: true

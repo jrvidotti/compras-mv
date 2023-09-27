@@ -28,8 +28,8 @@ class PreCadastroForm(PreCadastroFormTemplate):
         }, {
             'departamento': 'ROUPAS - BOTTOMS',
             'classificacao': 'MASC - CASUAL',
-            'grupo': 'CALCA',
-            'modelo': 'SLIM',
+            'grupo': 'BERMUDA',
+            'modelo': 'JOGGER',
             'material': 'JEANS',
             'marca': 'MAX DENIM',
             'ref_fabricante': '12302',            
@@ -37,65 +37,70 @@ class PreCadastroForm(PreCadastroFormTemplate):
             'departamento': 'ROUPAS - BOTTOMS',
             'classificacao': 'MASC - CASUAL',
             'grupo': 'CALCA',
-            'modelo': 'SLIM',
+            'modelo': 'SKINNY',
             'material': 'JEANS',
             'marca': 'MAX DENIM',
             'ref_fabricante': '12303',
         }]
+
+        # //label - the text lable for the item
+        # //value - the value for the item
+        # //item - the original value object for the item
+        # //element - the DOM element for the item
+        def item_formatter(label, value, item, element): 
+            print(f'{label}, {value}, {item}, {element}')
+            return label
+        grupos = [
+            {'value': 3, 'label': "CAMISETA", 'modelos': [
+                {'value': 1, 'label': "CARECA"},
+                {'value': 2, 'label': "GOLA V"},
+            ]},
+            {'value': 1, 'label': "BERMUDA", 'modelos': [
+                {'value': 1, 'label': "JOGGER"},
+            ]},
+            {'value': 2, 'label': "CALCA", 'modelos': [
+                {'value': 1, 'label': "SLIM"},
+                {'value': 2, 'label': "SKINNY"},
+            ]},
+        ]
+        def values_lookup_fn(cell, filter_item):
+            print(cell.get_field())
+            print(cell.get_value())
+            print(filter_item)
+            return ["AAA", "BBB"]
         self.tabulator.columns = [
-            {"title":"Name", "field": "grupo", "width":150, "editor": True},
-    	 	{"title":"Age", "field":"age", "hoz_align":"left", "formatter":"progress", "editor": True},
-    	 	{"title":"Favourite Color", "field":"col", "editor": "list", 'editorParams': {
-                'values': ["red", "green", "blue", 'orange'], 
-                # 'valuesURL': "http://myvalues.com", #//a url to load the values from
-                # 'valuesLookup': "active", #//get the values from the currently active rows in this column
-                # valuesLookupField:"color", //the field to lookup values from
-            
-                # #//General Options
-                "clearable": True, 
-                # itemFormatter:(label, value, item, element){
-                #     //label - the text lable for the item
-                #     //value - the value for the item
-                #     //item - the original value object for the item
-                #     //element - the DOM element for the item
-            
-                #     return "<strong>" + label + " </strong><br/><div>" + item.subtitle + "</div>" : "");
-                # },
-                # elementAttributes:{ //set attributes on input element
-                #     maxlength:"10", //set the maximum character length of the input element to 10 characters
-                # },
-                # verticalNavigation:"hybrid", //navigate to new row when at the top or bottom of the selection list
-                # sort:"asc", sort direction for the values list
-                # defaultValue:"Steve Johnson", //the value that should be selected by default if the cells value is undefined
-                # emptyValue:null, //the value that should be asigned to the cell if the editor is left with an empty value
-                # maxWidth:true, prevent width of list item from exceeding width of cell
-                "placeholderLoading": "Carregando lista...", #set custom placeholder when loading list values
-                "placeholderEmpty": "Nenhum item foi encontrado", #set custom placeholder when list is empty
-            
-                # //Select Options (only available when autocomplete:false)
-                # multiselect:true, //allow selection of multiple items from the list
-            
-                # //Autocomplete Options (only available when autocomplete:true)
-                "autocomplete": True, #//enable autocomplete mode,
-                # filterFunc:function(term, label, value, item){ //replace built in filter function with custom
-                #     //term - the string being searched for
-                #     //label - the text lable for the item
-                #     //value - the value for the item
-                #     //item - the original value object for the item
-            
-                #     return label === term;
-                # },
-                # filterRemote:true, //pass filter term to remote server in request instead of filtering
-                # filterDelay:100, //delay in milliseconds after typing before filter begins
-                # allowEmpty:true, //allow the user to leave the cell empty
-                "listOnEmpty": True, #//show all values in the list if the input is empty
-                # mask:"AAA-999", //apply input mask to text entry
-                "freetext": True, #//allow the user to set the value of the cell to a free text entry
+    	 	{"title": "Grupo", "field": "grupo", "editor": "list", "editorParams": {
+                "values": [g["label"] for g in grupos],
+                "sort": "asc", 
+                "autocomplete": True, 
+                "allowEmpty": False, 
+                "listOnEmpty": True, 
+                "freetext": True,
             }},
+    	 	{"title": "Modelo", "field": "modelo", "editor": "list", "editorParams": {
+                "valuesLookup": values_lookup_fn,
+                "sort": "asc", 
+                "autocomplete": True, 
+                "allowEmpty": False, 
+                "listOnEmpty": True, 
+                "freetext": True,
+            }},            
+    	 	{"title":"Age", "field":"age", "hoz_align":"left", "formatter":"progress", "editor": True},            
     	 	{"title":"Date Of Birth", "field":"dob", "sorter":"date", "hoz_align":"center", "editor": True},
         ]
 
     def form_show(self, **event_args):
         """This method is called when the column panel is shown on the screen"""
         pass
+
+    def tabulator_cell_edited(self, cell, **event_args):
+        print(cell.get_value())
+        print(cell.get_data())
+
+        self.tabulator.columns
+        
+        if cell.get_field() == 'grupo':
+            print(cell.getValue())
+            print(cell.getData())
+
         
