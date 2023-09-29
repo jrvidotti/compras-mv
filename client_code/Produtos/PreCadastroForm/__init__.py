@@ -57,10 +57,10 @@ class PreCadastroForm(PreCadastroFormTemplate):
         pass
 
 
-def list_tuple_to_dict(lst):
-    return [{'label': t[0], 'value': t[1]} for t in lst]
-
 def format_tabulator(tabulator, data):
+    def list_tuple_to_dict(lst):
+        return [{'label': t[0], 'value': t[1]} for t in lst]
+
     def get_source(cell):
         field = cell.get_field()
         if field in ['CodigoModelo', 'CodigoMaterial']:
@@ -125,9 +125,36 @@ def format_tabulator(tabulator, data):
         "allowEmpty": False, 
         "listOnEmpty": True, 
         "placeholderEmpty": "Nenhum item encontrado",
-    }
+    }    
     tabulator.options["layout"] = "fitDataFill"
     tabulator.options["row_height"] = 40
+    tabulator.options["langs"] = {
+        "pt-br": {
+            "pagination": {
+                "first": "Primeira",
+                "first_title": "Primeira página",
+                "last": "Última",
+                "last_title": "Última página",
+                "prev": "Anterior",
+                "prev_title": "Página anterior",
+                "next": "Próxima",
+                "next_title": "Próxima página",
+                "all": "Todas",
+            },
+        }
+    }
+
+    def on_table_built():
+        tabulator.setLocale("pt-br")
+
+    tabulator.on("tableBuilt", on_table_built)
+    
+    def save_changes(data):
+        print('save')
+        print([dict(row) for row in data])
+        
+    tabulator.on("dataChanged", save_changes)
+
     tabulator.columns = [
         {"title": "Sel", "field": "sel", "hozAlign":"center", "formatter": "tickCross", "cellClick": sel_click, 'frozen': "left", "vertAlign": "middle"},
         {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": fmt_link_codigo, "vertAlign": "middle"},
@@ -146,10 +173,3 @@ def format_tabulator(tabulator, data):
         {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, "vertAlign": "middle"},
         {"title": "", "hozAlign":"center", "formatter": lambda cell: "<i class='fa fa-clone'></i>", "cellClick": clone_click, "frozen": "right", "vertAlign": "middle", "headerSort": False},
     ]
-
-    def save_changes(data):
-        print('save')
-        print([dict(row) for row in data])
-        
-    tabulator.on("dataChanged", save_changes)
-
