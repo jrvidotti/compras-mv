@@ -111,7 +111,13 @@ def format_tabulator(tabulator, data):
         row = cell.get_row()
         sel = bool(cell.get_value())
         row.update({"sel": not sel})
-        
+
+    def clone_click(e, cell):
+        row = cell.get_row()
+        data = dict(row.get_data())
+        del data['ReferenciaFabricante']
+        tabulator.add_row(data, False, 2) #row.getPosition())
+    
     lookup_editor_params = {
         "valuesLookup": values_lookup, 
         "sort": "asc", 
@@ -123,7 +129,7 @@ def format_tabulator(tabulator, data):
     tabulator.options["layout"] = "fitDataFill"
     tabulator.options["row_height"] = 40
     tabulator.columns = [
-        {"title": "X", "field": "sel", "hozAlign":"center", "formatter":"tickCross", "cellClick": sel_click, 'frozen': True, "vertAlign": "middle"},
+        {"title": "Sel", "field": "sel", "hozAlign":"center", "formatter": "tickCross", "cellClick": sel_click, 'frozen': "left", "vertAlign": "middle"},
         {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": fmt_link_codigo, "vertAlign": "middle"},
         {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
         {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
@@ -138,6 +144,7 @@ def format_tabulator(tabulator, data):
         {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
         {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
         {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, "vertAlign": "middle"},
+        {"title": "", "hozAlign":"center", "formatter": lambda cell: "<i class='fa fa-clone'></i>", "cellClick": clone_click, "frozen": "right", "vertAlign": "middle", "headerSort": False},
     ]
 
     def save_changes(data):
@@ -145,13 +152,4 @@ def format_tabulator(tabulator, data):
         print([dict(row) for row in data])
         
     tabulator.on("dataChanged", save_changes)
-
-    def freeze_row(*args, **kwargs):
-        print(args)
-        print(kwargs)
-        rows = tabulator.getRows()
-        if len(rows):
-            rows[0].freeze()
-            
-    tabulator.on("dataProcessed", freeze_row)
 
