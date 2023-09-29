@@ -46,7 +46,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             if field in ['CodigoModelo', 'CodigoMaterial']:
                 row = cell.get_data()
                 grupo = row.get('CodigoGrupo')
-                
+
             if field == 'CodigoDepartamento':
                 src = self.data.departamentos
             elif field == 'CodigoClassificacao':
@@ -65,16 +65,19 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 src = self.data.grupo_materiais.get(grupo, [])
             else:
                 raise Exception(f'Lista para campo {field} não encontrada')
-                
             return src
+
+        def row_fmt(row):
+            data = row.get_data()
+            row.get_element().style.backgroundColor = "white" if not data['sel'] else 'PaleGreen'
         
-        def formatter(cell, **params):
+        def cell_fmt(cell):
             src = get_source(cell)
             value = cell.get_value()
             filtered = [item for item in src if item[1] == value]
             return filtered[0][0] if len(filtered) else None
     
-        def fmt_link_codigo(cell, **params):
+        def fmt_link_codigo(cell):
             value = cell.get_value()
             return f"""
                 <a target='_blank' href='https://modaverao.tagone.com.br/#/produto/{value}'>
@@ -83,7 +86,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
                     </span>
                 </a>""" if value else None
         
-        def values_lookup(cell, *params):
+        def values_lookup(cell, _):
             src = get_source(cell)
             return list_tuple_to_dict(src)
     
@@ -97,15 +100,19 @@ class PreCadastroForm(PreCadastroFormTemplate):
             data = dict(row.get_data())
             del data['ReferenciaFabricante']
             self.tabulator.add_row(data, False, row.getPosition())
-            
-        lookup_editor_params = {
-            "valuesLookup": values_lookup, 
-            "sort": "asc", 
-            "autocomplete": True, 
-            "allowEmpty": False, 
-            "listOnEmpty": True, 
-            "placeholderEmpty": "Nenhum item encontrado",
-        }    
+
+        def delete_click(e, cell):
+            row = cell.get_row()
+            row.delete()
+
+        def on_table_built():
+            self.tabulator.setLocale("pt-br")
+
+        def save_changes(data):
+            produtos = [dict(row) for row in data]
+            local_storage[consts.key_produtos_cadastro] = produtos
+        
+        self.tabulator.options['rowFormatter'] = row_fmt     
         self.tabulator.options["layout"] = "fitDataFill"
         self.tabulator.options["row_height"] = 40
         self.tabulator.options["langs"] = {
@@ -123,33 +130,36 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 },
             }
         }
-
-        def on_table_built():
-            self.tabulator.setLocale("pt-br")
-
-        self.tabulator.on("tableBuilt", on_table_built)
     
-        def save_changes(data):
-            produtos = [dict(row) for row in data]
-            local_storage[consts.key_produtos_cadastro] = produtos
-            
-        self.tabulator.on("dataChanged", save_changes)
-
+        lookup_editor_params = {
+            "valuesLookup": values_lookup, 
+            "sort": "asc", 
+            "autocomplete": True, 
+            "allowEmpty": False, 
+            "listOnEmpty": True, 
+            "placeholderEmpty": "Nenhum item encontrado",
+        }   
+        
         self.tabulator.columns = [
-            {"title": "Sel", "field": "sel", "hozAlign":"center", "formatter": "tickCross", "cellClick": sel_click, 'frozen': "left", "vertAlign": "middle"},
+            {"title": "Sel", "field": "sel", "hozAlign":"center", "formatter": "tickCross", "cellClick": sel_click, 'frozen': "left", "vertAlign": "middle", "headerSort": False},
             {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": fmt_link_codigo, "vertAlign": "middle"},
-            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
             {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, "vertAlign": "middle"},
             {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, "vertAlign": "middle"},
             {"title": "Custo", "field": "ValorCusto", "minWidth": 80, "editor": "number", "vertAlign": "middle"},
             {"title": "Preço", "field": "ValorVenda", "minWidth": 80, "editor": "number", "vertAlign": "middle"},
-            {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, "editor": "list", "formatter": formatter, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
+            {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
             {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, "vertAlign": "middle"},
             {"title": "", "hozAlign":"center", "formatter": lambda cell: "<i class='fa fa-clone'></i>", "cellClick": clone_click, "frozen": "right", "vertAlign": "middle", "headerSort": False},
+            {"title": "", "hozAlign":"center", "formatter": lambda cell: "<i class='fa fa-trash'></i>", "cellClick": delete_click, "frozen": "right", "vertAlign": "middle", "headerSort": False},
         ]
+
+        self.tabulator.on("dataChanged", save_changes)
+        self.tabulator.on("tableBuilt", on_table_built)
+    
