@@ -108,10 +108,14 @@ class PreCadastroForm(PreCadastroFormTemplate):
         def on_table_built():
             self.tabulator.setLocale("pt-br")
 
-        def save_changes(data):
+        def on_data_changed(data):
             produtos = [dict(row) for row in data]
             local_storage[consts.key_produtos_cadastro] = produtos
-        
+
+        def on_cell_edited(cell):
+            if cell.get_field() == "CodigoGrupo":
+                cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})
+            
         self.tabulator.options['rowFormatter'] = row_fmt     
         self.tabulator.options["layout"] = "fitDataFill"
         self.tabulator.options["row_height"] = 40
@@ -137,6 +141,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             "autocomplete": True, 
             "allowEmpty": False, 
             "listOnEmpty": True, 
+            "clearable": True,
             "placeholderEmpty": "Nenhum item encontrado",
         }   
         
@@ -160,6 +165,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
             {"title": "", "hozAlign":"center", "formatter": lambda cell: "<i class='fa fa-trash'></i>", "cellClick": delete_click, "frozen": "right", "vertAlign": "middle", "headerSort": False},
         ]
 
-        self.tabulator.on("dataChanged", save_changes)
+        self.tabulator.on("dataChanged", on_data_changed)
         self.tabulator.on("tableBuilt", on_table_built)
-    
+        self.tabulator.on("cellEdited", on_cell_edited)
