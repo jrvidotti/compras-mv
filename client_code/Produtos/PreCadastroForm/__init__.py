@@ -25,16 +25,17 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.format_tabulator()
         
     def load_data(self):
+        print('load data')
         self.data = get_items_produtos_atributos()
         self.data.grupo_modelos = get_grupo_modelos()
         self.data.grupo_materiais = get_grupo_materiais()
 
     def load_produtos(self):
+        print('load produtos')
         self.tabulator.replace_data(local_storage.get(consts.key_produtos_cadastro, []))
     
     def form_show(self, **event_args):
-        self.tabulator.on("tableBuilt", 
-                          lambda: )
+        self.tabulator.on("tableBuilt", self.load_produtos)
 
     def btn_add_click(self, **event_args):
         self.tabulator.add_row({}, False)
