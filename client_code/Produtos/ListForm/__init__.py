@@ -73,8 +73,8 @@ class ListForm(ListFormTemplate):
         # store filters for user
         produtos = anvil.server.call("get_produtos", filters=self.filters["Value"])
         self.text_search.text = ""
-        self.produtos = list(map(remap_produto_list, produtos))
-        self.refresh_list()
+        self.tabulator.data = list(map(remap_produto_list, produtos))
+        # self.refresh_list()
 
     def btn_show_filters_click(self, **event_args):
         self.show_filters = not self.show_filters
@@ -108,18 +108,18 @@ class ListForm(ListFormTemplate):
     def refresh_list(self):
         search_text = self.text_search.text.upper().strip()
         search_exp = search_text.split(" ")
-        if bool(search_text):
+        # if bool(search_text):
 
-            def show_produto(produto: dict) -> bool:
-                for exp in search_exp:
-                    if exp not in produto["BuscaProduto"]:
-                        return False
-                return True
+        #     def show_produto(produto: dict) -> bool:
+        #         for exp in search_exp:
+        #             if exp not in produto["BuscaProduto"]:
+        #                 return False
+        #         return True
 
-            self.repeating_panel_produtos.items = [p for p in self.produtos if show_produto(p)]
-        else:
-            self.repeating_panel_produtos.items = self.produtos
-        self.refresh_data_bindings()
+        #     self.repeating_panel_produtos.items = [p for p in self.produtos if show_produto(p)]
+        # else:
+        #     self.repeating_panel_produtos.items = self.produtos
+        # self.refresh_data_bindings()
 
     def debounce_timer_tick(self, **event_args):
         if self.refresh_list_running:

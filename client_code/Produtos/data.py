@@ -6,6 +6,7 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 from ..utils.local_cache import prod_atrib_prefix, get_cache
+from ..Globals import AttributeDict
 
 atributos_produtos = {
     'departamentos': 'Departamento', 
@@ -116,7 +117,7 @@ def get_items_produtos_atributos(
 
     # 2nd step: convert raw data into select items tuples
     atributos += ['modelos', 'materiais', 'tamanhos', 'cores'] 
-    items = {}
+    items = AttributeDict()
     for atributo in atributos:
         items[atributo] = []
         for i in data[atributo]:
