@@ -20,6 +20,7 @@ def list_tuple_to_dict(lst):
 @routing.route(consts.produto_pre, title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
 class PreCadastroForm(PreCadastroFormTemplate):    
     def __init__(self, **properties):
+        self.last_id = 0
         self.init_components(**properties)
         self.load_data()
         self.format_tabulator()
@@ -32,13 +33,16 @@ class PreCadastroForm(PreCadastroFormTemplate):
 
     def load_produtos(self):
         print('load produtos')
-        self.tabulator.replace_data(local_storage.get(consts.key_produtos_cadastro, []))
+        produtos = local_storage.get(consts.key_produtos_cadastro, [])
+        self.last_id = max([p.get('id') or 0 for p in produtos] + [0]) or 0
+        self.tabulator.replace_data(produtos)
     
     def form_show(self, **event_args):
         self.tabulator.on("tableBuilt", self.load_produtos)
 
     def btn_add_click(self, **event_args):
-        self.tabulator.add_row({}, False)
+        self.last_id += 1
+        self.tabulator.add_row({'id': self.last_id}, False)
 
     def format_tabulator(self):
         def get_source(cell):
@@ -99,7 +103,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
             row = cell.get_row()
             data = dict(row.get_data())
             del data['ReferenciaFabricante']
-            self.tabulator.add_row(data, False, row.getPosition())
+            self.last_id += 1
+            data['id'] = self.last_id
+            self.tabulator.add_row(data, False, row.getIndex())
 
         def delete_click(e, cell):
             row = cell.get_row()
@@ -116,7 +122,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             if cell.get_field() == "CodigoGrupo":
                 cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})
             
-        self.tabulator.options['rowFormatter'] = row_fmt     
+        self.tabulator.options['rowFormatter'] = row_fmt
         self.tabulator.options["layout"] = "fitDataFill"
         self.tabulator.options["row_height"] = 40
         self.tabulator.options["langs"] = {
