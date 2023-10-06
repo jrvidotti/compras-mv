@@ -26,6 +26,7 @@ roles = [
     'arquivo_pedido.export',
     'cache.update',
     'tests.run',
+    'users.manage',
 ]
 
 @anvil.server.callable
