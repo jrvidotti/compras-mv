@@ -3,14 +3,33 @@ import anvil.server
 from .exceptions import NotAuthorisedException, NotLoggedInException
 
 
-def check_user_authorisation(role=None):
-    print('check_user_authorisation')
-    print(f'role: {role}')
-    user = anvil.users.get_user()
+def has_role(role=None, user=None):
+    try:
+        check_user_authorisation(role, user)
+        return True
+    except:
+        return False
+        
+
+def check_user_authorisation(role=None, user=None):
+    print(f'check_user_authorisation, role: {role}')
+    if not user:
+        user = anvil.users.get_user()
+        
     if not user:
         raise NotLoggedInException()
-    ## TODO: implement authorization
-    if user["codigo_perfil"] not in ["1", "17", "24", "2029"]:
-        raise NotAuthorisedException(
-            f'Grupo do usuário ({user["codigo_perfil"]}) deve ser: COMPRAS, COMPRAS CADASTRO, CALIBER ou SUPERADMIN'
-        )
+
+    if user['is_admin']:
+        return
+    
+    if not user['roles']:
+        return False
+
+    filtered = [r for r in user['roles'] if r['name'] == role]
+    if not len(filtered):
+        raise NotAuthorisedException(f'Usuário precisa ter permissão {role}')
+        
+    # if user["codigo_perfil"] not in ["1", "17", "24", "2029"]:
+    #     raise NotAuthorisedException(
+    #         f'Grupo do usuário ({user["codigo_perfil"]}) deve ser: COMPRAS, COMPRAS CADASTRO, CALIBER ou SUPERADMIN'
+    #     )

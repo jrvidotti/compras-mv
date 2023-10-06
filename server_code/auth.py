@@ -15,6 +15,19 @@ except:
     from .Globals.exceptions import AuthenticationFailed
 
 
+roles = [
+    'fornecedores.read',
+    'fornecedores.write',
+    'produtos.read',
+    'produtos.write',
+    'produtos.merge',
+    'arquivo_pedido.read',
+    'arquivo_pedido.import',
+    'arquivo_pedido.export',
+    'cache.update',
+    'tests.run',
+]
+
 @anvil.server.callable
 def do_login_with_tagone(username, password):
     """

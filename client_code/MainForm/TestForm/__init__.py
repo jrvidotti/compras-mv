@@ -11,7 +11,7 @@ from anvil_extras import routing
 from ...Globals import consts
 
 @routing.route(
-    'run_tests', title=f"Testes de sistema | {consts.app_name}", full_width_row=True
+    consts.run_tests, title=f"Testes de sistema | {consts.app_name}", full_width_row=True
 )
 class TestForm(TestFormTemplate):
     def __init__(self, **properties):

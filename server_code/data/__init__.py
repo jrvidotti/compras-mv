@@ -12,3 +12,13 @@ def get_user_pedidos_info():
     )
     return pedidos_info
 
+
+@anvil.server.callable
+def init_db():
+    from ..auth import roles
+    
+    for r in roles:
+        roles = app_tables.roles.search(name=r)
+        if not len(roles):
+            desc = ' - '.join(r.split('.')).replace('_', ' ')
+            app_tables.roles.add_row(name=r, description=desc)

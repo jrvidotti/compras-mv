@@ -20,7 +20,9 @@ from ..Produtos.MergeProdutosForm import MergeProdutosForm
 from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
 from ..Globals import consts
+from ..Globals.auth import has_role
 from ..Globals.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
+from ..utils.local_cache import refresh_fn
 
 
 def error_handler(err):
@@ -45,18 +47,37 @@ set_default_error_handling(error_handler)
 @routing.main_router
 class MainForm(MainFormTemplate):
     def __init__(self, **properties):
+        anvil.server.call('init_db')
+        
         self.user = anvil.users.get_user(allow_remembered=True)
         while not self.user:
             self.open_login_dialog()
 
         self.init_components(**properties)
         self.links = [self.link_fornecedores]
+
         self.link_home.tag.url_hash = consts.home_page
+
+        self.link_fornecedores.visible = has_role("fornecedores.read", self.user)
         self.link_fornecedores.tag.url_hash = consts.fornecedor_list
+        
+        self.link_produtos.visible = has_role("produtos.read", self.user)
         self.link_produtos.tag.url_hash = consts.produto_list
+        
+        self.link_arquivo_pedido.visible = has_role("arquivo_pedido.read", self.user)
         self.link_arquivo_pedido.tag.url_hash = consts.pedido_arquivo_form
+        
+        self.link_mesclar_produtos.visible = has_role("produtos.merge", self.user)
         self.link_mesclar_produtos.tag.url_hash = consts.produto_merge
+        
+        self.link_precadastro.visible = has_role("produtos.write", self.user)
         self.link_precadastro.tag.url_hash = consts.produto_pre
+
+        self.link_tests.visible = has_role("tests.run", self.user)
+        self.link_tests.tag.url_hash = consts.run_tests
+
+        self.link_usuarios.visible = has_role("users.manage", self.user)
+        self.link_usuarios.tag.url_hash = consts.users_manage
 
     def form_show(self, **event_args):
         pass
@@ -66,6 +87,7 @@ class MainForm(MainFormTemplate):
         routing.set_url_hash(url_hash, load_from_cache=False)
 
     def btn_refresh_click(self, **event_args):
+        [refresh_fn[k](force=True) for k in refresh_fn.keys()]
         routing.reload_page()
 
     def btn_logout_click(self, **event_args):

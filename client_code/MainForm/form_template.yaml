@@ -111,6 +111,27 @@ components:
       col_widths: {}
       grid_position: NCLTPH,BPLNUK
     event_bindings: {click: nav_link_click}
+  - type: Link
+    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Testes da aplicação, font_size: null, wrap_on: mobile,
+      font: '', col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '',
+      spacing_below: small, italic: false, background: '', bold: false, underline: false,
+      icon: 'fa:bug'}
+    name: link_tests
+    layout_properties:
+      col_widths: {}
+      grid_position: GFNOCQ,OPHYKP
+    event_bindings: {click: nav_link_click}
+  - type: Link
+    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Usuários, font_size: null, wrap_on: mobile, font: '', col_spacing: medium,
+      spacing_above: small, icon_align: left, col_widths: '', spacing_below: small,
+      italic: false, background: '', bold: false, underline: false, icon: 'fa:users'}
+    name: link_usuarios
+    layout_properties:
+      col_widths: {}
+      grid_position: OCPLJO,DDTFAF
+    event_bindings: {click: nav_link_click}
   - type: Button
     properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Atualizar, font_size: null, font: '', spacing_above: small,
