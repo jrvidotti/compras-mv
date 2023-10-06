@@ -317,7 +317,7 @@ db_schema:
       type: string
     title: TasksMergeProduto
   roles:
-    client: none
+    client: search
     server: full
     columns:
     - name: name

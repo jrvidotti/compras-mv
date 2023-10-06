@@ -8,6 +8,7 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 from ...Globals import consts
+from .RolesEditForm import RolesEditForm
 
 try:
     from apps.AnvilExtras.client_code import routing
@@ -19,4 +20,42 @@ except:
 class UsersManageForm(UsersManageFormTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
-        #
+        self.users_client = anvil.server.call('get_client_users')
+        
+        def toggle_admin(e, cell):
+            data = cell.get_row().get_data()
+            user = self.users_client.get_by_id(data['id'])
+            new_value = not cell.get_value()
+            user['is_admin'] = new_value
+            cell.set_value(new_value)
+
+        def edit_roles(e, cell):
+            alert(
+                content=RolesEditForm(),
+                title="Editar permissões",
+                large=False,
+            )
+        
+        self.tabulator.columns = [
+            {"title": "Usuário", "field": "username", "minWidth": 200, "editor": False, "vertAlign": "middle"},
+            {
+                "title": "Admin", 
+                "field": "is_admin", 
+                "editor": "tick", 
+                "formatter": "tickCross",
+                "hoz_align": "center",
+                "header_hoz_align": "center",
+                "cell_click": toggle_admin, 
+            },
+            {
+                "title": "Permissões", 
+                "field": "roles", 
+                "formatter": lambda cell: f'{len(cell.get_value())}' if cell.get_value() else '0',
+                "hoz_align": "center",
+                "header_hoz_align": "center",
+                "cell_click": edit_roles,
+            },
+        ]
+        self.tabulator.options = {
+            "app_table": self.users_client,
+        }
