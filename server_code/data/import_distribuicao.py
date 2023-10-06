@@ -5,8 +5,13 @@ from anvil.tables import app_tables
 import io
 import openpyxl
 from datetime import datetime
+
 from ..tagone import tagone_post, tagone_get
-from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_obs
+
+try:
+    from apps.ComprasMV.client_code.utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_obs
+except:
+    from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_obs
 
 
 @anvil.server.callable
@@ -43,7 +48,6 @@ def import_pedido_distribuicao_obs(arquivo, qtd_zero=True):
         status="Iniciado",
         user=user,
     )
-    print(dados_pedido["anotacoes_produtos"])
     task = anvil.server.launch_background_task(
         "task_import_pedido_distribuicao_obs",
         pedido_info=pedido_info,
@@ -61,9 +65,9 @@ def task_import_pedido_distribuicao_obs(pedido_info, obs_pedido, obs_financ, ano
     anvil.users.force_login(pedido_info["user"], remember=True)
     try:
         pedido_atual = backup_pedido_produtos(pedido_info["codigo_pedido"])
-        pedido_info.update(status="Parcial 1/3: backup pedido atual")
+        pedido_info.update(status="Parcial 1/3: feito backup pedido atual, removendo produtos")
         remove_pedido_produtos(pedido_atual)
-        pedido_info.update(status="Parcial 2/3: produtos removidos")
+        pedido_info.update(status="Parcial 2/3: produtos removidos, agora incluindo produtos")
         update_pedido_obs(pedido_info["codigo_pedido"], obs_pedido, obs_financ)
         update_produtos_anotacoes(anotacoes_produtos)
         insert_pedido_produtos(pedido_info["pedido"])
@@ -74,12 +78,14 @@ def task_import_pedido_distribuicao_obs(pedido_info, obs_pedido, obs_financ, ano
 
 
 def backup_pedido_produtos(codigo_pedido):
+    print("backup_pedido_produtos")
     pedido_produtos = get_pedido_by_codigo(codigo_pedido)
     app_tables.backup_pedido.add_row(codigo_pedido=codigo_pedido, data_hora=datetime.now(), dados=pedido_produtos)
     return pedido_produtos
 
 
 def remove_pedido_produtos(pedido):
+    print("remove_pedido_produtos")
     if len(pedido["PedidoProduto"]):
         payload = {
             "CodigoPedido": pedido["PedidoProduto"][0]["CodigoPedido"],
@@ -91,6 +97,7 @@ def remove_pedido_produtos(pedido):
 
 
 def update_pedido_obs(codigo_pedido, obs_pedido, obs_financ):
+    print("update_pedido_obs")
     if obs_pedido or obs_financ:
         url = f"""/Pedido
             ?$select=CodigoPedido,CodigoEmpresas,CodigoPessoa,CodigoComprador,DataPedido,CodigoSituacaoPedido,Parcelamento,DescontoProduto,DescontoFinanceiro,DescontoValor,DescontoTotal,ValorPedido,Observacao,ObservacaoFinanceira,DataPrevisao,FreteGratis,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia,Situacao
@@ -105,8 +112,8 @@ def update_pedido_obs(codigo_pedido, obs_pedido, obs_financ):
 
 
 def update_produtos_anotacoes(anotacoes_produtos):
+    print("update_produtos_anotacoes")
     codigos_produtos = [k for k, v in anotacoes_produtos.items() if v]
-    print(codigos_produtos)
     if len(codigos_produtos) != 0:
         url = f"""/Produto
             ?$select=Anotacao,Situacao,CodigoProduto,NomeProduto,NomeCompleto,Complemento,ReferenciaFabricante,Unidade,CodigoGrupo,CodigoModelo,CodigoMarca,CodigoDepartamento,CodigoClassificacao,CodigoNCM,CodigoTributacaoGrupo,CodigoProdutoTamanhoGrupo,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia
@@ -118,7 +125,31 @@ def update_produtos_anotacoes(anotacoes_produtos):
 
 
 def insert_pedido_produtos(pedido):
-    tagone_post("/PedidoProduto/Gravar", pedido)
+    print("insert_pedido_produtos")
+    try:
+        pedidos_produto = pedido["PedidoProduto"]
+        if not len(pedidos_produto):
+            raise Exception("Não há itens a serem inseridos")
+        codigo_pedido = pedidos_produto[0]["CodigoPedido"]
+    except:
+        print(pedido)
+        raise Exception("Erro ao inserir itens no pedido")
+
+    ret = tagone_post("/PedidoProduto/Gravar", pedido)
+    if not isinstance(ret, list):
+        ret_tipo = ret.get("Tipo")
+        ret_msg = ret.get("Message")
+        if ret_tipo == "error":
+            raise Exception(ret_msg)
+        else:
+            print(ret)
+            raise Exception(f"Saída inesperada ao inserir itens!")
+    else:
+        msg = f"Pedido {codigo_pedido}: qt.itens={len(pedidos_produto)}, qt.inseridos={len(ret)}"
+        if len(pedidos_produto) != len(ret):
+            raise Exception(f"Erro ao inserir itens! {msg}")
+        else:
+            print(f"Sucesso ao inserir! {msg}")
 
 
 def get_pedido_by_codigo(codigo_pedido):
