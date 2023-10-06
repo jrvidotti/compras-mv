@@ -18,8 +18,4 @@ components:
   name: repeating_panel_1
   layout_properties: {grid_position: 'KRDFDT,QZTNPE'}
   data_bindings: []
-- type: form:dep_v95funh3ekwdzi:Tabulator
-  properties: {}
-  name: tabulator_1
-  layout_properties: {grid_position: 'LLGZRV,WQAUNI'}
 is_package: true
