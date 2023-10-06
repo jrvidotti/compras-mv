@@ -9,10 +9,7 @@ from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
 from ...Globals import consts
-# from ...Globals.DataRow import ValidationErrors
 from ...Globals.exceptions import NotAuthorisedException, NotLoggedInException
-
-# from tabulator.Tabulator import Tabulator
 
 
 @routing.route(consts.fornecedor_list, title=f"{consts.fornecedor_plural} | {consts.app_name}")
