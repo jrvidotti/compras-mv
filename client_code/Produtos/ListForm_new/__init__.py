@@ -1,10 +1,5 @@
-from ._anvil_designer import ListForm_copyTemplate
+from ._anvil_designer import ListForm_newTemplate
 from anvil import *
-import anvil.google.auth, anvil.google.drive
-from anvil.google.drive import app_files
-import anvil.tables as tables
-import anvil.tables.query as q
-from anvil.tables import app_tables
 import anvil.server
 import anvil.google.auth, anvil.google.drive
 import anvil.users
@@ -20,7 +15,7 @@ from ..data import get_items_produtos_atributos, atributos_produtos, remap_produ
 @routing.route(
     consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True
 )
-class ListForm_copy(ListForm_copyTemplate):
+class ListForm_new(ListForm_newTemplate):
     def __init__(self, **properties):
         self.items = {"departamentos": []}
         self.get_filters()
@@ -78,8 +73,8 @@ class ListForm_copy(ListForm_copyTemplate):
         # store filters for user
         produtos = anvil.server.call("get_produtos", filters=self.filters["Value"])
         self.text_search.text = ""
-        self.produtos = list(map(remap_produto_list, produtos))
-        self.refresh_list()
+        self.tabulator.data = list(map(remap_produto_list, produtos))
+        # self.refresh_list()
 
     def btn_show_filters_click(self, **event_args):
         self.show_filters = not self.show_filters
@@ -114,7 +109,6 @@ class ListForm_copy(ListForm_copyTemplate):
         search_text = self.text_search.text.upper().strip()
         search_exp = search_text.split(" ")
         if bool(search_text):
-
             def show_produto(produto: dict) -> bool:
                 for exp in search_exp:
                     if exp not in produto["BuscaProduto"]:
