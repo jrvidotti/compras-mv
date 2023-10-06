@@ -5,9 +5,9 @@ dependencies:
 - dep_id: dep_ol86tjigjeku4e
   version: {dev: false}
   resolution_hints: {app_id: UAO767MEG4325KRB, name: DataGridJson, package_name: DataGridJson}
-- dep_id: dep_2ienuhd8h6shog
+- dep_id: dep_brctmxsajed1kp
   version: {dev: false}
-  resolution_hints: {app_id: VVGWHXCMACYMXDI5, name: Clone of Tabulator, package_name: tabulator}
+  resolution_hints: {app_id: TGQCF3WT6FVL2EM2, name: Tabulator, package_name: tabulator}
 services:
 - source: /runtime/services/tables.yml
   client_config: {enable_v2: true}
