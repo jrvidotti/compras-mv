@@ -1,0 +1,9 @@
+container:
+  type: ColumnPanel
+  properties: {col_widths: '{}'}
+components:
+- type: CheckBox
+  properties: {text: check_box_1}
+  name: check_box_1
+  layout_properties: {grid_position: 'PYRZBK,XPEMKL'}
+is_package: true
