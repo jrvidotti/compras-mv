@@ -7,6 +7,7 @@ import anvil.users
 import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
+import json
 from ...Globals import consts
 
 try:
@@ -48,6 +49,12 @@ class UsersManageForm(UsersManageFormTemplate):
 
         def row_click(e, row):
             print(row.get_data())
+            row.toggle_select()
+            roles = [r['name'] for r in row.get_data()['roles'] or []]
+            self.tab_roles.deselect_row()
+            indexes = [i + 1 for i, r in enumerate(self.tab_roles.data) if r['name'] in roles]
+            for i in indexes:
+                self.tab_roles.get_row(i).toggle_select()
             
         self.tabulator.options = {
             "app_table": self.users_client,
@@ -62,6 +69,8 @@ class UsersManageForm(UsersManageFormTemplate):
             row_selection_column,
             {'title': 'Permissão', 'field': 'description'},
         ]
+        
         self.tab_roles.options = {
-            'app_table': app_tables.roles,            
+            # 'app_table': app_tables.roles,
         }
+        self.tab_roles.data = [dict(r) for r in app_tables.roles.search()]
