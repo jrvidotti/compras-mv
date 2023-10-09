@@ -53,8 +53,13 @@ class UsersManageForm(UsersManageFormTemplate):
             roles = [r['name'] for r in row.get_data()['roles'] or []]
             self.tab_roles.deselect_row()
             indexes = [i + 1 for i, r in enumerate(self.tab_roles.data) if r['name'] in roles]
+            print(indexes)
+            print(self.tab_roles.get_row()())
             for i in indexes:
-                self.tab_roles.get_row(i).toggle_select()
+                print(i)
+                r = self.tab_roles.get_row(i)
+                print(r)
+                r.toggle_select()
             
         self.tabulator.options = {
             "app_table": self.users_client,
@@ -71,6 +76,6 @@ class UsersManageForm(UsersManageFormTemplate):
         ]
         
         self.tab_roles.options = {
-            # 'app_table': app_tables.roles,
+            'app_table': app_tables.roles.client_readable(),
         }
-        self.tab_roles.data = [dict(r) for r in app_tables.roles.search()]
+        # self.tab_roles.data = [dict(r) for r in app_tables.roles.search()]

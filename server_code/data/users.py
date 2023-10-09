@@ -15,3 +15,8 @@ except:
 def get_client_users():
     check_user_authorisation("users.manage")
     return app_tables.users.client_writable()
+
+@anvil.server.callable
+def get_client_roles():
+    check_user_authorisation("users.manage")
+    return app_tables.roles.client_readable()
