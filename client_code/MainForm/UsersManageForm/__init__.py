@@ -24,6 +24,7 @@ class UsersManageForm(UsersManageFormTemplate):
         self.init_components(**properties)
         # self.all_roles = app_tables.roles.search()
         self.users_client = anvil.server.call('get_client_users')
+        self.roles_client = anvil.server.call('get_client_roles')
         
         def toggle_admin(e, cell):
             data = cell.get_row().get_data()
@@ -76,6 +77,8 @@ class UsersManageForm(UsersManageFormTemplate):
         ]
         
         self.tab_roles.options = {
-            'app_table': app_tables.roles.client_readable(),
+            'app_table': self.roles_client,
+            'progressive_load': 'load',
+            'pagination': False,
+            'auto_columns': True,
         }
-        # self.tab_roles.data = [dict(r) for r in app_tables.roles.search()]
