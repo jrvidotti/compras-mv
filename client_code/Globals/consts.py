@@ -31,6 +31,10 @@ key_selecionados = "produtos-selecionados"
 key_produtos_cadastro = "produtos-dados-cadastro"
 
 run_tests = 'run_tests'
-users_manage = 'users_manage'
+
+user_list = 'users/list'
+user_edit = 'users/edit'
+user = 'Usuário'
+user_plural = 'Usuários'
 
 DEBUG = True

@@ -12,7 +12,8 @@ from anvil_extras import routing
 from .HomeForm import HomeForm
 from .ErrorForm import ErrorForm
 from .TestForm import TestForm
-from .UsersManageForm import UsersManageForm
+from .Users.ListForm import ListForm
+from .Users.EditForm import EditForm
 from ..Fornecedor.ListForm import ListForm as FornecedorListForm
 from ..Fornecedor.EditForm import EditForm as FornecedorEditForm
 from ..Produtos.ListForm import ListForm as ProdutoListForm
@@ -77,8 +78,8 @@ class MainForm(MainFormTemplate):
         self.link_tests.visible = has_role("tests.run", self.user)
         self.link_tests.tag.url_hash = consts.run_tests
 
-        self.link_usuarios.visible = has_role("users.manage", self.user)
-        self.link_usuarios.tag.url_hash = consts.users_manage
+        self.link_usuarios.visible = has_role("users.read", self.user)
+        self.link_usuarios.tag.url_hash = consts.user_list
 
     def form_show(self, **event_args):
         pass
