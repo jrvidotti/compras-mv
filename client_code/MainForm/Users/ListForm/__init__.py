@@ -23,20 +23,6 @@ class ListForm(ListFormTemplate):
         self.users_client = anvil.server.call('get_client_users')
         self.roles_client = anvil.server.call('get_client_roles')
         
-        def toggle_admin(e, cell):
-            data = cell.get_row().get_data()
-            user = self.users_client.get_by_id(data['id'])
-            new_value = not cell.get_value()
-            user['is_admin'] = new_value
-            cell.set_value(new_value)
-
-        def edit_roles(e, cell):
-            alert(
-                content=RolesEditForm(),
-                title="Editar permissões",
-                large=False,
-            )
-
         fmt_roles = lambda cell: f'{len(cell.get_value())}' if cell.get_value() else '0'
         def edit_click(e, cell):
             data = cell.get_data()

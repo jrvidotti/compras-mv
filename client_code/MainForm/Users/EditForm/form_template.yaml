@@ -1,6 +1,8 @@
 container:
   type: ColumnPanel
   data_bindings: []
+  properties: {col_widths: '{}'}
+  event_bindings: {show: form_show}
 components:
 - type: Label
   properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
@@ -32,4 +34,5 @@ components:
   layout_properties:
     col_widths: {}
     grid_position: GXGONT,LYQZQM
+  data_bindings: []
 is_package: true

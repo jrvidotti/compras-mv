@@ -13,8 +13,8 @@ try:
 except:
     from anvil_extras import routing
 
-from tabulator.Tabulator import row_selection_column
 from ....Globals import consts
+from tabulator.Tabulator import row_selection_column
 
 @routing.route(consts.user_edit, url_keys=["id", routing.ANY], title=f"{consts.user} | {consts.app_name}")
 class EditForm(EditFormTemplate):
@@ -26,8 +26,6 @@ class EditForm(EditFormTemplate):
         self.item = self.users_client.get_by_id(self.user_id)
         self.init_components(**properties)
         self.format_tab_roles()
-        # self.label_title = f"Editar usuário {self.item['nome']}"
-        # self.check_is_admin.checked = self.item['is_admin']
 
     def format_tab_roles(self):
         self.tab_roles.columns = [
@@ -41,3 +39,36 @@ class EditForm(EditFormTemplate):
             'pagination': False,
             # 'auto_columns': True,
         }
+
+        def row_selection_changed(selected):
+            def innerfn(row):
+                data = row.get_data()
+                table_row = row.get_table_row()
+                roles_ids = [r.get_id() for r in self.item['roles'] or []] 
+                if selected:
+                    if data['id'] not in roles_ids:
+                        if self.item['roles']:
+                            self.item['roles'] += [table_row]
+                        else:
+                            self.item['roles'] = [table_row]
+                else:
+                    if data['id'] in roles_ids:
+                        i = roles_ids.index(data['id'])
+                        del self.item['roles'][i]
+            return innerfn
+
+        self.tab_roles.on('rowSelected', row_selection_changed(True))
+        self.tab_roles.on('rowDeselected', row_selection_changed(False))
+        
+
+    def form_show(self, **event_args):
+        # def table_built():
+        print('table_built')
+        self.tab_roles.deselect_row()
+        roles_ids = [r.get_id() for r in self.item['roles'] or []] 
+        print(roles_ids)
+        self.tab_roles.select_row(roles_ids)
+            
+        # self.tab_roles.on('table_built', table_built)
+
+
