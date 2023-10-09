@@ -1,14 +1,18 @@
-container: {type: ColumnPanel}
+container:
+  type: ColumnPanel
+  data_bindings: []
 components:
 - type: Label
   properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
     visible: true, text: Editar usuário, font_size: null, font: '', spacing_above: small,
     icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
     underline: false, icon: ''}
-  name: label_1
+  name: label_title
   layout_properties:
     col_widths: {}
     grid_position: LKTQNC,UVMOJC
+  data_bindings:
+  - {property: text, code: 'f"Editar usuário: {self.item[''nome'']}"'}
 - type: CheckBox
   properties: {role: null, align: left, tooltip: '', border: '', enabled: true, foreground: '',
     allow_indeterminate: false, visible: true, text: Administrador, font_size: null,
@@ -18,6 +22,8 @@ components:
   layout_properties:
     col_widths: {}
     grid_position: QRSWZN,ZNBVPR
+  data_bindings:
+  - {property: checked, code: 'self.item[''is_admin'']', writeback: true}
 - type: form:dep_brctmxsajed1kp:Tabulator
   properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
     pagination_size: 10, border: '', visible: true, auto_columns: false, spacing_above: small,
