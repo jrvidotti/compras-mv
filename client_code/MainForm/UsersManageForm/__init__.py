@@ -21,6 +21,7 @@ from tabulator.Tabulator import row_selection_column
 class UsersManageForm(UsersManageFormTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
+        # self.all_roles = app_tables.roles.search()
         self.users_client = anvil.server.call('get_client_users')
         
         def toggle_admin(e, cell):
@@ -42,11 +43,11 @@ class UsersManageForm(UsersManageFormTemplate):
         self.tabulator.columns = [
             {"title": "Usuário", "field": "username", "minWidth": 200, "editor": False, "vertAlign": "middle"},
             {"title": "Admin", "field": "is_admin", "formatter": "tickCross","hoz_align": "center", "header_hoz_align": "center"},
-            {"title": "Permissões", "field": "roles", "formatter": ftm_roles, "hoz_align": "center", "header_hoz_align": "center"},
+            {"title": "Permissões", "field": "roles", "formatter": fmt_roles, "hoz_align": "center", "header_hoz_align": "center"},
         ]
 
         def row_click(e, row):
-            alert(str(e))
+            print(row.get_data())
             
         self.tabulator.options = {
             "app_table": self.users_client,
@@ -54,16 +55,13 @@ class UsersManageForm(UsersManageFormTemplate):
         
         self.tabulator.on("rowClick", row_click)
 
-    def format_tab_roles(self):
-        self.all_roles = app_tables.roles.search()
-        self.all_roles[0][]
-        self.tabulator.columns = [
-            row_selection_column,
-            {'title': 'Permissão', 'field':'image', 'formatter': Image, 'formatter_params': get_image_params},
-        ]        
-        self.tabulator.columns = [
-            {"title": "Usuário", "field": "username", "minWidth": 200, "editor": False, "vertAlign": "middle"},
-            {"title": "Admin", "field": "is_admin", "formatter": "tickCross","hoz_align": "center", "header_hoz_align": "center"},
-            {"title": "Permissões", "field": "roles", "formatter": ftm_roles, "hoz_align": "center", "header_hoz_align": "center"},
-        ]
+        self.format_tab_roles()
 
+    def format_tab_roles(self):
+        self.tab_roles.columns = [
+            row_selection_column,
+            {'title': 'Permissão', 'field': 'description'},
+        ]
+        self.tab_roles.options = {
+            'app_table': app_tables.roles,            
+        }
