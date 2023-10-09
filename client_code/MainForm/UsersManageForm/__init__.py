@@ -52,7 +52,7 @@ class UsersManageForm(UsersManageFormTemplate):
             self.panel_edit.visible = True
             print(row.get_data())
             table_row = row.get_table_row()
-            # self.tabulator.deselect_row() 
+            self.tabulator.deselect_row() 
             # self.tabulator.select_row(table_row.get_id())
             row.toggle_select()
             print(table_row)
@@ -77,7 +77,7 @@ class UsersManageForm(UsersManageFormTemplate):
         }
         
         self.tabulator.on("row_click", row_click)
-
+        self.tabulator.deselect_row()         
         self.format_tab_roles()
 
     def format_tab_roles(self):
@@ -92,6 +92,7 @@ class UsersManageForm(UsersManageFormTemplate):
             'pagination': False,
             # 'auto_columns': True,
         }
+        self.tab_roles.deselect_row() 
 
     def tab_roles_row_click(self, row, **event_args):
         """This method is called when a row is clicked"""
