@@ -49,24 +49,34 @@ class UsersManageForm(UsersManageFormTemplate):
         ]
 
         def row_click(e, row):
+            self.panel_edit.visible = True
             print(row.get_data())
+            table_row = row.get_table_row()
+            # self.tabulator.deselect_row() 
+            # self.tabulator.select_row(table_row.get_id())
             row.toggle_select()
-            roles = [r['name'] for r in row.get_data()['roles'] or []]
-            self.tab_roles.deselect_row()
-            indexes = [i + 1 for i, r in enumerate(self.tab_roles.data) if r['name'] in roles]
-            print(indexes)
-            print(self.tab_roles.get_row()())
-            for i in indexes:
-                print(i)
-                r = self.tab_roles.get_row(i)
-                print(r)
-                r.toggle_select()
+            print(table_row)
+            print(self.tabulator.get_selected_rows())
+            print(self.tabulator.get_selected_data())
+            # roles = [r['name'] for r in row.get_data()['roles'] or []]
+            # self.tab_roles.deselect_row()
+            # indexes = [i + 1 for i, r in enumerate(self.tab_roles.data) if r['name'] in roles]
+            # print(indexes)
+            # print(self.tab_roles.get_row()())
+            # for i in indexes:
+            #     print(i)
+            #     r = self.tab_roles.get_row(i)
+            #     print(r)
+            #     r.toggle_select()
             
         self.tabulator.options = {
             "app_table": self.users_client,
+            'progressive_load': 'load',
+            'pagination': False,
+            "selectable": True,
         }
         
-        self.tabulator.on("rowClick", row_click)
+        self.tabulator.on("row_click", row_click)
 
         self.format_tab_roles()
 
@@ -80,5 +90,10 @@ class UsersManageForm(UsersManageFormTemplate):
             'app_table': self.roles_client,
             'progressive_load': 'load',
             'pagination': False,
-            'auto_columns': True,
+            # 'auto_columns': True,
         }
+
+    def tab_roles_row_click(self, row, **event_args):
+        """This method is called when a row is clicked"""
+        pass
+
