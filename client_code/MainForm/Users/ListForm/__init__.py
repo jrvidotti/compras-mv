@@ -26,7 +26,7 @@ class ListForm(ListFormTemplate):
         fmt_roles = lambda cell: f'{len(cell.get_value())}' if cell.get_value() else '0'
         def edit_click(e, cell):
             data = cell.get_data()
-            routing.set_url_hash(f"{consts.user_edit}?id={data['id']}", load_from_cache=False)
+            routing.set_url_hash(f"{consts.user_edit}?id={data['id']}", load_from_cache=False)            
 
         self.tabulator.columns = [
             {'formatter': lambda cell: consts.edit_icon, 'width': 40, 'hoz_align': "center", 'cell_click': edit_click},

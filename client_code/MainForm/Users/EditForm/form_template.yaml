@@ -1,7 +1,7 @@
 container:
   type: ColumnPanel
   data_bindings: []
-  properties: {col_widths: '{"FUSNYK":40}'}
+  properties: {col_widths: '{"FUSNYK":40,"LCYXNF":20,"YFDJFO":40,"ZNBVPR":20,"QBTMBO":40}'}
   event_bindings: {show: form_show}
 components:
 - type: FlowPanel
@@ -32,6 +32,11 @@ components:
       grid_position: LKTQNC,TCKUVB
     data_bindings:
     - {property: text, code: 'f"Editar usuário: {self.item[''nome'']}"'}
+  - type: Spacer
+    properties: {visible: true, spacing_above: small, spacing_below: small, height: 32,
+      tooltip: ''}
+    name: spacer_1
+    layout_properties: {expand: true, width: null}
   - type: Button
     properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
       foreground: '', visible: true, text: Salvar, font_size: null, font: '', spacing_above: small,
@@ -40,6 +45,52 @@ components:
     name: btn_gravar
     layout_properties: {grid_position: 'LKTQNC,ISSNFP'}
     event_bindings: {click: btn_gravar_click}
+- type: ColumnPanel
+  properties: {col_widths: '{}'}
+  name: column_panel_1
+  layout_properties: {grid_position: 'VJTFMV,LCYXNF'}
+  components:
+  - type: Label
+    properties: {role: form-label, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Usuário, font_size: null, font: '', spacing_above: none,
+      icon_align: left, spacing_below: none, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: label_1
+    layout_properties: {grid_position: 'EGMMSI,FUYHFP'}
+  - type: Label
+    properties: {role: input-prompt, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Usuário, font_size: null, font: '', spacing_above: none,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: true,
+      underline: false, icon: ''}
+    name: label_2
+    layout_properties: {grid_position: 'HRFTZG,ZEIYWO'}
+    data_bindings:
+    - {property: text, code: 'self.item[''username'']'}
+- type: ColumnPanel
+  properties: {col_widths: '{}'}
+  name: column_panel_1_copy
+  layout_properties:
+    col_widths: {}
+    grid_position: VJTFMV,YFDJFO
+  components:
+  - type: Label
+    properties: {role: form-label, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Nome, font_size: null, font: '', spacing_above: none, icon_align: left,
+      spacing_below: none, italic: false, background: '', bold: false, underline: false,
+      icon: ''}
+    name: label_1_copy
+    layout_properties: {grid_position: 'EGMMSI,FUYHFP'}
+  - type: Label
+    properties: {role: input-prompt, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Usuário, font_size: null, font: '', spacing_above: none,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: true,
+      underline: false, icon: ''}
+    name: label_2_copy
+    layout_properties:
+      col_widths: {}
+      grid_position: KUKTFV,MVITWW
+    data_bindings:
+    - {property: text, code: 'self.item[''nome'']'}
 - type: CheckBox
   properties: {role: null, align: left, tooltip: '', border: '', enabled: true, foreground: '',
     allow_indeterminate: false, visible: true, text: Administrador, font_size: null,
@@ -50,18 +101,7 @@ components:
     col_widths: {}
     grid_position: QRSWZN,ZNBVPR
   data_bindings:
-  - {property: checked, code: 'self.item[''is_admin'']', writeback: true}
-- type: Label
-  properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-    visible: true, text: Permissões, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: ''}
-  name: label_title_copy
-  layout_properties:
-    col_widths: {}
-    grid_position: KGBCMG,VPCOWU
-  data_bindings:
-  - {property: text, code: 'f"Editar usuário: {self.item[''nome'']}"'}
+  - {property: checked, code: 'self.item[''is_admin'']', writeback: false}
 - type: form:dep_brctmxsajed1kp:Tabulator
   properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
     pagination_size: 10, border: '', visible: true, auto_columns: false, spacing_above: small,
@@ -69,6 +109,6 @@ components:
   name: tab_roles
   layout_properties:
     col_widths: {}
-    grid_position: GXGONT,LYQZQM
+    grid_position: QRSWZN,QBTMBO
   data_bindings: []
 is_package: true

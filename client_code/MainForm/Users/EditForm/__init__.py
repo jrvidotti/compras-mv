@@ -30,7 +30,6 @@ class EditForm(EditFormTemplate):
         self.item = self.users_client.get_by_id(self.user_id)
         self.init_components(**properties)
         self.check_is_admin.checked = self.item['is_admin']
-        self.flow_panel_1.add_component(Spacer(), index=2, expand=True)
         self.format_tab_roles()
 
     def format_tab_roles(self):
@@ -62,13 +61,14 @@ class EditForm(EditFormTemplate):
         pass
 
     def btn_gravar_click(self, **event_args):
-        table_rows = self.tab_roles.get_data()
-        selected = [r['id'] for r in self.tab_roles.get_selected_data()]
-        # [r for r in table_rows in r.get_id() in selected]
-        self.item.update(
+        anvil.server.call(
+            'update_user', 
+            username=self.item['username'], 
             is_admin=self.check_is_admin.checked,
-            roles=selected,
+            roles_ids=[r['id'] for r in self.tab_roles.get_selected_data()],
         )
+        routing.set_url_hash(f"{consts.user_list}", load_from_cache=False, 
+                             replace_current_url=True, set_in_history=False)
 
     def btn_back_click(self, **event_args):
         routing.go_back()
