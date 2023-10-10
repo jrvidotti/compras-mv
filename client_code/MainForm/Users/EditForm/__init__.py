@@ -67,6 +67,7 @@ class EditForm(EditFormTemplate):
         self.tab_roles.deselect_row()
         roles_ids = [r.get_id() for r in self.item['roles'] or []] 
         print(roles_ids)
+        self.tab_roles.get
         self.tab_roles.select_row(roles_ids)
             
         # self.tab_roles.on('table_built', table_built)
