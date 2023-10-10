@@ -43,33 +43,29 @@ class EditForm(EditFormTemplate):
         def row_selection_changed(selected):
             def innerfn(row):
                 data = row.get_data()
+                print(f'row_selection_changed {selected} {data["id"]}')
                 table_row = row.get_table_row()
-                roles_ids = [r.get_id() for r in self.item['roles'] or []] 
+                new_roles = [*(self.item['roles'] or [])]
+                roles_ids = [r.get_id() for r in new_roles] 
                 if selected:
                     if data['id'] not in roles_ids:
-                        if self.item['roles']:
-                            self.item['roles'] += [table_row]
-                        else:
-                            self.item['roles'] = [table_row]
+                        new_roles = [*new_roles, table_row]
                 else:
-                    if data['id'] in roles_ids:
-                        i = roles_ids.index(data['id'])
-                        del self.item['roles'][i]
+                    new_roles = [r for r in new_roles if r.get_id() != data['id']]
+                self.item['roles'] = new_roles
             return innerfn
 
         self.tab_roles.on('rowSelected', row_selection_changed(True))
         self.tab_roles.on('rowDeselected', row_selection_changed(False))
+
+        def select_roles(data):
+            self.tab_roles.deselect_row()
+            roles_ids = [r.get_id() for r in self.item['roles'] or []] 
+            self.tab_roles.select_row(roles_ids)
         
+        self.tab_roles.on('dataProcessed', select_roles)
+
 
     def form_show(self, **event_args):
-        # def table_built():
-        print('table_built')
-        self.tab_roles.deselect_row()
-        roles_ids = [r.get_id() for r in self.item['roles'] or []] 
-        print(roles_ids)
-        self.tab_roles.get
-        self.tab_roles.select_row(roles_ids)
-            
-        # self.tab_roles.on('table_built', table_built)
-
+        pass
 
