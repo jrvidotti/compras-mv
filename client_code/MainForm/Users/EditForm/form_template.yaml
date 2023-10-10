@@ -1,20 +1,45 @@
 container:
   type: ColumnPanel
   data_bindings: []
-  properties: {col_widths: '{}'}
+  properties: {col_widths: '{"FUSNYK":40}'}
   event_bindings: {show: form_show}
 components:
-- type: Label
-  properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-    visible: true, text: Editar usuário, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: ''}
-  name: label_title
-  layout_properties:
-    col_widths: {}
-    grid_position: LKTQNC,UVMOJC
-  data_bindings:
-  - {property: text, code: 'f"Editar usuário: {self.item[''nome'']}"'}
+- type: FlowPanel
+  properties: {role: null, vertical_align: middle, spacing: medium, align: left, tooltip: '',
+    border: '', foreground: '', visible: true, spacing_above: small, spacing_below: small,
+    background: ''}
+  name: flow_panel_1
+  layout_properties: {grid_position: 'LKTQNC,FUSNYK'}
+  components:
+  - type: Button
+    properties: {role: outlined-button, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:arrow-left'}
+    name: btn_back
+    layout_properties:
+      col_widths: {}
+      grid_position: LKTQNC,BAZDRP
+    event_bindings: {click: btn_back_click}
+  - type: Label
+    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+      visible: true, text: Editar usuário, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: ''}
+    name: label_title
+    layout_properties:
+      col_widths: {}
+      grid_position: LKTQNC,TCKUVB
+    data_bindings:
+    - {property: text, code: 'f"Editar usuário: {self.item[''nome'']}"'}
+  - type: Button
+    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
+      foreground: '', visible: true, text: Salvar, font_size: null, font: '', spacing_above: small,
+      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+      underline: false, icon: 'fa:check'}
+    name: btn_gravar
+    layout_properties: {grid_position: 'LKTQNC,ISSNFP'}
+    event_bindings: {click: btn_gravar_click}
 - type: CheckBox
   properties: {role: null, align: left, tooltip: '', border: '', enabled: true, foreground: '',
     allow_indeterminate: false, visible: true, text: Administrador, font_size: null,
@@ -26,6 +51,17 @@ components:
     grid_position: QRSWZN,ZNBVPR
   data_bindings:
   - {property: checked, code: 'self.item[''is_admin'']', writeback: true}
+- type: Label
+  properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+    visible: true, text: Permissões, font_size: null, font: '', spacing_above: small,
+    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+    underline: false, icon: ''}
+  name: label_title_copy
+  layout_properties:
+    col_widths: {}
+    grid_position: KGBCMG,VPCOWU
+  data_bindings:
+  - {property: text, code: 'f"Editar usuário: {self.item[''nome'']}"'}
 - type: form:dep_brctmxsajed1kp:Tabulator
   properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
     pagination_size: 10, border: '', visible: true, auto_columns: false, spacing_above: small,

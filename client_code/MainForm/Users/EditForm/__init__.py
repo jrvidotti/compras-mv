@@ -23,8 +23,14 @@ class EditForm(EditFormTemplate):
         self.user_id = self.url_dict["id"]
         self.users_client = anvil.server.call('get_client_users')
         self.roles_client = anvil.server.call('get_client_roles')
+        self.roles = [{
+            'id': r.get_id(), 
+            'description': r['description'],
+        } for r in list(self.roles_client.search())]
         self.item = self.users_client.get_by_id(self.user_id)
         self.init_components(**properties)
+        self.check_is_admin.checked = self.item['is_admin']
+        self.flow_panel_1.add_component(Spacer(), index=2, expand=True)
         self.format_tab_roles()
 
     def format_tab_roles(self):
@@ -34,38 +40,40 @@ class EditForm(EditFormTemplate):
         ]
         
         self.tab_roles.options = {
-            'app_table': self.roles_client,
+            'data': self.roles,
             'progressive_load': 'load',
             'pagination': False,
             # 'auto_columns': True,
         }
 
-        def row_selection_changed(selected):
-            def innerfn(row):
-                data = row.get_data()
-                print(f'row_selection_changed {selected} {data["id"]}')
-                table_row = row.get_table_row()
-                new_roles = [*(self.item['roles'] or [])]
-                roles_ids = [r.get_id() for r in new_roles] 
-                if selected:
-                    if data['id'] not in roles_ids:
-                        new_roles = [*new_roles, table_row]
-                else:
-                    new_roles = [r for r in new_roles if r.get_id() != data['id']]
-                self.item['roles'] = new_roles
-            return innerfn
+        def select_roles():
+            try:
+                self.tab_roles.deselect_row()
+                roles_ids = [r.get_id() for r in self.item['roles'] or []] 
+                self.tab_roles.select_row(roles_ids)
+            except:
+                print('select_roles exception')
 
-        self.tab_roles.on('rowSelected', row_selection_changed(True))
-        self.tab_roles.on('rowDeselected', row_selection_changed(False))
-
-        def select_roles(data):
-            self.tab_roles.deselect_row()
-            roles_ids = [r.get_id() for r in self.item['roles'] or []] 
-            self.tab_roles.select_row(roles_ids)
-        
-        self.tab_roles.on('dataProcessed', select_roles)
+        self.tab_roles.on('dataProcessed', lambda data: select_roles())
+        self.tab_roles.on('tableBuilt', lambda: select_roles())
 
 
     def form_show(self, **event_args):
         pass
+
+    def btn_gravar_click(self, **event_args):
+        table_rows = self.tab_roles.get_data()
+        selected = [r['id'] for r in self.tab_roles.get_selected_data()]
+        # [r for r in table_rows in r.get_id() in selected]
+        self.item.update(
+            is_admin=self.check_is_admin.checked,
+            roles=selected,
+        )
+
+    def btn_back_click(self, **event_args):
+        routing.go_back()
+
+
+
+
 
