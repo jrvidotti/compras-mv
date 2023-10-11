@@ -17,6 +17,7 @@ except:
     from ..Globals.auth import check_user_authorisation
     from ..Globals.exceptions import NotFoundException
     from ..tagone.produtos import TagoneProdutosClient
+    from ..tagone import tagone_post, tagone_get
 
 
 @anvil.server.callable
@@ -64,3 +65,56 @@ def get_produto_by_codigo(codigo_produto: int):
         raise NotFoundException()
     client = TagoneProdutosClient()
     return client.get_produto_by_codigo(codigo=codigo_produto)
+
+
+@anvil.server.callable
+def upsert_produto(data):
+    payload = {
+        "CodigoProduto": data.get("CodigoProduto", 0),
+        "CodigoDepartamento": data.get("CodigoDepartamento"),
+        "CodigoClassificacao": data.get("CodigoClassificacao"),
+        "CodigoGrupo": data.get("CodigoGrupo"),
+        "CodigoModelo": data.get("CodigoModelo"),
+        "CodigoMarca": data.get("CodigoMarca"),
+        "CodigoTributacaoGrupo": data.get("CodigoTributacaoGrupo"),
+        "CodigoProdutoTamanhoGrupo": data.get("CodigoProdutoTamanhoGrupo"),
+        "CodigoGrupoFornecedor": data.get("CodigoGrupoFornecedor"),
+        "ReferenciaFabricante": data.get("ReferenciaFabricante"),
+        "Complemento": data.get("Complemento"),
+        "NomeProduto": data.get("NomeProduto"),
+        "Anotacao": data.get("Anotacao"),
+        "Referencias": data.get("Referencias", []),
+        "ProdutoAtributoProduto": data.get("ProdutoAtributoProduto", []),
+        "ProdutoCompra": {
+            "CodigoProduto": data.get("CodigoProduto", 0),
+            "ValorCusto": data.get("ValorCusto"),
+            "DataUltimaCompra": data.get("DataUltimaCompra"),
+        },
+        "ProdutoPreco": [
+            {
+                "CodigoTabelaPreco": 1,
+                "CodigoEmpresa": None,
+                "ValorVenda": data.get("ValorVenda"),
+                "TabelaPreco": {
+                    "NomeTabelaPreco": "PREÇO BASE",
+                    "MarkupSugerido": 2.2,
+                    "MarkupMinimo": 1.7
+                }
+            }
+        ],
+        "ComissaoProduto": [],
+        "DataCriacao": "0001-01-01T00:00:00Z",
+        "DataAlteracao": "0001-01-01T00:00:00Z",
+        "Situacao": True,
+        "BitSincronia": 0
+    }
+    resp = tagone_post('https://modaverao.treina.tagone.com.br/odata/Produto', payload)        
+    
+    if resp.get('Tipo') == 'error':
+        raise Exception(resp.get('Message'))
+    
+    if resp.get('CodigoProduto'):
+        del resp['@odata.context']
+        return resp
+    else:
+        raise Exception('Erro ao gravar')

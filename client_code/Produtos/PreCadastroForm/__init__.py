@@ -10,8 +10,9 @@ from anvil.tables import app_tables
 from anvil_extras import routing
 from anvil_extras.storage import local_storage
 
-from ...Globals import consts
+from ...Globals import consts, tabulator_utils
 from ..data import get_items_produtos_atributos, get_grupo_modelos, get_grupo_materiais
+from tabulator.Tabulator import row_selection_column
 
 def list_tuple_to_dict(lst):
     return [{'label': t[0], 'value': t[1]} for t in lst]
@@ -44,7 +45,32 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.last_id += 1
         self.tabulator.add_row({'id': self.last_id}, False)
 
+    def btn_remove_click(self, **event_args):
+        selected_indexes = [r.get_index() for r in self.tabulator.get_selected_rows()]
+        self.tabulator.delete_row(selected_indexes)        
+
+    def btn_create_click(self, **event_args):
+        data = self.tabulator.get_selected_data()
+        x = 12301
+        for r in data:
+            # try:
+            #     resp = anvil.server.call('upsert_produto', r)
+            # except Exception as e:
+            #     print(e)
+            
+            if not r.get('CodigoProduto'):
+                if r.get('CodigoDepartamento'):
+                    if r.get('ReferenciaFabricante'):
+                        r['CodigoProduto'] = x
+                        x += 1
+                    else: 
+                        r['message'] = 'Processando...'
+                else:
+                    r['error'] = 'Erro ao inserir produto'
+                self.tabulator.replace_data(data)
+    
     def format_tabulator(self):
+        ### helper functions
         def get_source(cell):
             field = cell.get_field()
             if field in ['CodigoModelo', 'CodigoMaterial']:
@@ -71,10 +97,11 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 raise Exception(f'Lista para campo {field} não encontrada')
             return src
 
-        def row_fmt(row):
-            data = row.get_data()
-            row.get_element().style.backgroundColor = "white" if not data['sel'] else 'PaleGreen'
-        
+        def values_lookup(cell, _):
+            src = get_source(cell)
+            return list_tuple_to_dict(src)
+
+        ### custom formatters
         def cell_fmt(cell):
             src = get_source(cell)
             value = cell.get_value()
@@ -83,26 +110,26 @@ class PreCadastroForm(PreCadastroFormTemplate):
     
         def fmt_link_codigo(cell):
             value = cell.get_value()
-            return f"""
-                <a target='_blank' href='https://modaverao.tagone.com.br/#/produto/{value}'>
-                    <span style='color:#3FB449; font-weight:bold;'>
-                        {value}
-                    </span>
-                </a>""" if value else None
+            if value:
+                return f"""
+                    <a target='_blank' href='https://modaverao.tagone.com.br/#/produto/{value}'>
+                        <span style='color:#3FB449; font-weight:bold;'>
+                            {value}
+                        </span>
+                    </a>""" 
+            row = cell.get_row().get_data()
+            if row.get('error'):
+                return row['error']           
+            if row.get('message'):
+                return row['message']
+            return None
         
-        def values_lookup(cell, _):
-            src = get_source(cell)
-            return list_tuple_to_dict(src)
-    
-        def sel_click(e, cell):
-            row = cell.get_row()
-            sel = bool(cell.get_value())
-            row.update({"sel": not sel})
-    
+        ### click events
         def clone_click(e, cell):
             row = cell.get_row()
             data = dict(row.get_data())
-            del data['ReferenciaFabricante']
+            del data['CodigoProduto']
+            data['ReferenciaFabricante'] = (data['ReferenciaFabricante'] or '') + '!'
             self.last_id += 1
             data['id'] = self.last_id
             self.tabulator.add_row(data, False, row.getIndex())
@@ -111,37 +138,13 @@ class PreCadastroForm(PreCadastroFormTemplate):
             row = cell.get_row()
             row.delete()
 
-        def on_table_built():
-            self.tabulator.setLocale("pt-br")
-
-        def on_data_changed(data):
-            produtos = [dict(row) for row in data]
-            local_storage[consts.key_produtos_cadastro] = produtos
-
-        def on_cell_edited(cell):
-            if cell.get_field() == "CodigoGrupo":
-                cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})
-            
-        self.tabulator.options['rowFormatter'] = row_fmt
+        ### tabulator options
         self.tabulator.options["layout"] = "fitDataFill"
         self.tabulator.options["row_height"] = 40
-        self.tabulator.options["langs"] = {
-            "pt-br": {
-                "pagination": {
-                    "first": "Primeira",
-                    "first_title": "Primeira página",
-                    "last": "Última",
-                    "last_title": "Última página",
-                    "prev": "Anterior",
-                    "prev_title": "Página anterior",
-                    "next": "Próxima",
-                    "next_title": "Próxima página",
-                    "all": "Todas",
-                },
-            }
-        }
-    
-        lookup_editor_params = {
+        self.tabulator.options["langs"] = tabulator_utils.extra_langs
+
+        ### default options
+        lookup_params = {
             "valuesLookup": values_lookup, 
             "sort": "asc", 
             "autocomplete": True, 
@@ -149,28 +152,62 @@ class PreCadastroForm(PreCadastroFormTemplate):
             "listOnEmpty": True, 
             "clearable": True,
             "placeholderEmpty": "Nenhum item encontrado",
-        }   
-        
+        }
+        attrs = {"vertAlign": "middle"}
+        btn_attrs = {'width': 40, 'hoz_align': "center", "headerSort": False, **attrs}
+
+        ### column definitions
         self.tabulator.columns = [
-            {"title": "Sel", "field": "sel", "hozAlign":"center", "formatter": "tickCross", "cellClick": sel_click, 'frozen': "left", "vertAlign": "middle", "headerSort": False},
-            {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": fmt_link_codigo, "vertAlign": "middle"},
-            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, "vertAlign": "middle"},
-            {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, "vertAlign": "middle"},
-            {"title": "Custo", "field": "ValorCusto", "minWidth": 80, "editor": "number", "vertAlign": "middle"},
-            {"title": "Preço", "field": "ValorVenda", "minWidth": 80, "editor": "number", "vertAlign": "middle"},
-            {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_editor_params, "vertAlign": "middle"},
-            {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, "vertAlign": "middle"},
-            {"title": "", "hozAlign":"center", "formatter": lambda cell: "<i class='fa fa-clone'></i>", "cellClick": clone_click, "frozen": "right", "vertAlign": "middle", "headerSort": False},
-            {"title": "", "hozAlign":"center", "formatter": lambda cell: "<i class='fa fa-trash'></i>", "cellClick": delete_click, "frozen": "right", "vertAlign": "middle", "headerSort": False},
+            row_selection_column,
+            {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": fmt_link_codigo, **attrs},
+            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **attrs},
+            {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, **attrs},
+            {"title": "Custo", "field": "ValorCusto", "minWidth": 80, "editor": "number", **attrs},
+            {"title": "Preço", "field": "ValorVenda", "minWidth": 80, "editor": "number", **attrs},
+            {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, "editor": "list", "formatter": cell_fmt, "editorParams": lookup_params, **attrs},
+            {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, **attrs},
+            {'formatter': lambda cell: consts.clone_icon, 'cell_click': clone_click, "frozen": "right", **btn_attrs},
         ]
 
-        self.tabulator.on("dataChanged", on_data_changed)
-        self.tabulator.on("tableBuilt", on_table_built)
-        self.tabulator.on("cellEdited", on_cell_edited)
+        ### table events
+        def row_selection_changed(data, rows): 
+            # enable/disable remove button if there is a selected row
+            some_row_is_selected = bool(len(rows))
+            self.btn_remove.enabled = some_row_is_selected
+            # enable/disable create button if there is a selected row and any of it not have a CodigoProduto set
+            some_row_has_not_codigo = len([r for r in data if not r.get('CodigoProduto')])
+            self.btn_create.enabled = some_row_is_selected and some_row_has_not_codigo
+        self.tabulator.on("row_selection_changed", row_selection_changed)
+
+        def table_built():
+            self.tabulator.setLocale("pt-br")
+        self.tabulator.on("table_built", table_built)
+
+        def data_changed(data):
+            # store data locally in the browser
+            produtos = []
+            for row in data:
+                r = dict(row)
+                if 'error' in r:
+                    del r['error']
+                if 'message' in r:
+                    del r['message']
+                produtos.append(r)
+            local_storage[consts.key_produtos_cadastro] = produtos
+        self.tabulator.on("data_changed", data_changed)
+
+        def cell_edited(cell):
+            # clear modelo and material when changing grupo
+            if cell.get_field() == "CodigoGrupo":
+                cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})            
+        self.tabulator.on("cell_edited", cell_edited)
+
+
+

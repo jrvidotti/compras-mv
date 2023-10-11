@@ -5,7 +5,7 @@ container:
 components:
 - type: ColumnPanel
   properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: medium, spacing_above: small, col_widths: '{"AAFKIH":40,"IZMMIN":13}',
+    wrap_on: mobile, col_spacing: medium, spacing_above: small, col_widths: '{"IZKSYW":19}',
     spacing_below: small, background: ''}
   name: column_panel_1
   layout_properties:
@@ -13,23 +13,56 @@ components:
     grid_position: FEHPCS,HKYTGD
     full_width_row: true
   components:
-  - type: Label
-    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Cadastro de Produtos, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: label_1_copy
-    layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
-  - type: Button
-    properties: {role: outlined-button, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Adicionar, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: 'fa:plus'}
-    name: btn_add
-    layout_properties: {grid_position: 'OQLHHQ,IZMMIN', full_width_row: true}
-    event_bindings: {click: btn_add_click}
+  - type: FlowPanel
+    properties: {role: null, vertical_align: full, spacing: medium, align: right,
+      tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
+      spacing_below: small, background: ''}
+    name: flow_panel_1
+    layout_properties: {grid_position: 'OQLHHQ,IZKSYW', full_width_row: true}
+    components:
+    - type: FlowPanel
+      properties: {role: null, vertical_align: full, spacing: medium, align: left,
+        tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
+        spacing_below: small, background: ''}
+      name: flow_panel_2
+      layout_properties: {grid_position: 'OQLHHQ,RTVLNH', full_width_row: true, expand: true,
+        width: null}
+      components:
+      - type: Label
+        properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+          visible: true, text: Cadastro de Produtos, font_size: null, font: '', spacing_above: small,
+          icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+          underline: false, icon: ''}
+        name: label_1_copy
+        layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
+    - type: Button
+      properties: {role: outlined-button, align: center, tooltip: '', border: '',
+        enabled: true, foreground: '', visible: true, text: Adicionar, font_size: null,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        background: '', bold: false, underline: false, icon: 'fa:plus'}
+      name: btn_add
+      event_bindings: {click: btn_add_click}
+    - type: Button
+      properties: {role: outlined-button, align: center, tooltip: '', border: '',
+        enabled: false, foreground: 'theme:Error', visible: true, text: Remover, font_size: null,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        background: '', bold: false, underline: false, icon: 'fa:minus'}
+      name: btn_remove
+      layout_properties: {grid_position: 'OQLHHQ,IZMMIN', full_width_row: true}
+      data_bindings: []
+      event_bindings: {click: btn_remove_click}
+    - name: btn_create
+      properties: {role: outlined-button, align: center, tooltip: '', border: '',
+        enabled: false, foreground: '', visible: true, text: Criar no Tagone, font_size: null,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        background: '', bold: false, underline: false, icon: 'fa:cloud-upload'}
+      type: Button
+      layout_properties: {}
+      event_bindings: {click: btn_create_click}
 - type: form:dep_brctmxsajed1kp:Tabulator
-  properties: {}
+  properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
+    pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
+    spacing_below: small}
   name: tabulator
-  layout_properties: {grid_position: 'YPVHRN,WCZZXR'}
+  layout_properties: {grid_position: 'YPVHRN,WCZZXR', full_width_row: true}
 is_package: true

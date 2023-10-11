@@ -33,6 +33,7 @@ unique_ids:
     Produtos.data: '1692569540301184104263429.5653'
     utils.pedido.import_distribuicao: '1693141461598796514874252.3671'
     utils.local_cache: '1692458688922944066772267.1758'
+    Globals.tabulator_utils: '1697058470422720633721485.2352'
     utils.pedido: '1693141437538217508067437.4823'
     Globals.exceptions: 7UH223PHQUIXOM5LMCYI42IEM3AXSKYT
     utils.pedido.export_distribuicao: '1692993906928232516713353.89923'
