@@ -30,12 +30,12 @@ tagone_base_url = "https://modaverao.tagone.com.br"
 key_selecionados = "produtos-selecionados"
 key_produtos_cadastro = "produtos-dados-cadastro"
 
-run_tests = 'run_tests'
+run_tests = "run_tests"
 
-user_list = 'users/list'
-user_edit = 'users/edit'
-user = 'Usuário'
-user_plural = 'Usuários'
+user_list = "users/list"
+user_edit = "users/edit"
+user = "Usuário"
+user_plural = "Usuários"
 
 DEBUG = True
 

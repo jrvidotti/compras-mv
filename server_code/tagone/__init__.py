@@ -5,7 +5,6 @@ import requests
 
 
 try:
-    from apps.ComprasMV.client_code.Globals.auth import check_user_authorisation
     from apps.ComprasMV.client_code.Globals.utils import check_email
     from apps.ComprasMV.client_code.Globals.exceptions import (
         ApiException,
@@ -13,7 +12,6 @@ try:
         NotLoggedInException,
     )
 except:
-    from ..Globals.auth import check_user_authorisation
     from ..Globals.utils import check_email
     from ..Globals.exceptions import (
         ApiException,
@@ -111,7 +109,6 @@ class TagoneClient:
 
 
 def tagone_http(method: str, url: str, payload: dict = None):
-    check_user_authorisation()
     client = TagoneClient()
     url = url.replace("    ", "").replace("\n", "")
     if method == "GET":
@@ -147,7 +144,6 @@ def tagone_delete(url, payload):
 @anvil.server.callable
 def tagone_upload_anexo(codigo_produto: int, content: anvil.BlobMedia):
     print("tagone_upload_anexo called")
-    check_user_authorisation()
     client = TagoneClient()
 
     payload = {"CodigoProduto": codigo_produto, "Observacao": "", "CodigoAnexoTipo": 1}
