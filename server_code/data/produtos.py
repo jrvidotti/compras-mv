@@ -46,9 +46,13 @@ def get_produtos(filters: dict):
         "CodigoMarca",
     ]
     for key in [k for k in filters.keys() if k in lists]:
-        if len(filters[key]) > 0:
-            str_list = ",".join([str(f) for f in filters[key]])
-            filterStr += f" and {key} in ({str_list})"
+        if filters[key]:
+            if isinstance(filters[key], list) and len(filters[key]) > 0:
+                str_list = ",".join([str(f) for f in filters[key]])
+                filterStr += f" and {key} in ({str_list})"
+            else:
+                filterStr += f" and {key} eq {filters[key]}"
+        
     if "RefComplemento" in filters and filters["RefComplemento"]:
         filterStr += f" and (contains(ReferenciaFabricante,'{filters['RefComplemento']}')"
         filterStr += f" or Referencias/any(ref: contains(ref/ReferenciaProduto,'{filters['RefComplemento']}'))"
