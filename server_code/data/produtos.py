@@ -83,7 +83,7 @@ def upsert_produto(data):
         "CodigoGrupoFornecedor": data.get("CodigoGrupoFornecedor"),
         "ReferenciaFabricante": data.get("ReferenciaFabricante"),
         "Complemento": data.get("Complemento"),
-        "NomeProduto": "TESsdddddd",
+        # "NomeProduto": "TESsdddddd",
         "Anotacao": data.get("Anotacao"),
         "Referencias": data.get("Referencias", []),
         "ProdutoAtributoProduto": data.get("ProdutoAtributoProduto", []),
@@ -110,7 +110,7 @@ def upsert_produto(data):
         "Situacao": True,
         "BitSincronia": 0
     }
-    print(payload)
+    # TODO: return ValorCusto e ValorVenda - ?$expand=ProdutoCompra,ProdutoPreco
     resp = tagone_post('/Produto', payload)
     
     if resp.get('Tipo') == 'error':

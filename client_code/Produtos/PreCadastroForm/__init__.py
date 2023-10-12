@@ -46,19 +46,49 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.tabulator.add_row({'id': self.last_id}, False)
 
     def btn_remove_click(self, **event_args):
+        self.enable_buttons([])
         selected_indexes = [r.get_index() for r in self.tabulator.get_selected_rows()]
         self.tabulator.delete_row(selected_indexes)        
+        self.enable_buttons(self.tabulator.get_selected_data())
+        self.save_data([])
 
     def btn_create_click(self, **event_args):
-        data = self.tabulator.get_selected_data()
-        for i, r in enumerate(data):
+        self.enable_buttons([])
+        selected_data = self.tabulator.get_selected_data()
+        data = self.tabulator.get_data()
+        for r in selected_data:
+            i = next(iter([i for i, e in enumerate(data) if e['id'] == r['id']]))
             try:
                 resp = anvil.server.call('upsert_produto', r)
+                print(resp)
+                resp['id'] = r['id']
+                resp['ValorCusto'] = r['ValorCusto']
+                resp['ValorVenda'] = r['ValorVenda']
                 data[i] = resp
                 self.tabulator.replace_data(data)
+                self.save_data(data)
             except Exception as e:
                 routing.alert(e.message, title='Erro ao gravar produto', role='error')
+                self.enable_buttons(self.tabulator.get_selected_data())
                 return
+        self.enable_buttons(self.tabulator.get_selected_data())        
+                
+    def enable_buttons(self, selected_data):
+        # enable/disable remove button if there is a selected row
+        some_row_is_selected = bool(len(selected_data))
+        self.btn_remove.enabled = some_row_is_selected
+        # enable/disable create button if there is a selected row and any of it not have a CodigoProduto set
+        some_row_has_not_codigo = len([r for r in selected_data if not r.get('CodigoProduto')])
+        self.btn_create.enabled = some_row_is_selected and some_row_has_not_codigo
+
+    def save_data(self, data = None):
+        # store data locally in the browser
+        if not data:
+            data = self.tabulator.get_data()
+        produtos = [dict(r) for r in data]
+        print('save_data')
+        print(produtos)
+        local_storage[consts.key_produtos_cadastro] = produtos
     
     def format_tabulator(self):
         ### helper functions
@@ -125,9 +155,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
             data['id'] = self.last_id
             self.tabulator.add_row(data, False, row.getIndex())
 
-        def delete_click(e, cell):
-            row = cell.get_row()
-            row.delete()
 
         ### tabulator options
         self.tabulator.options["layout"] = "fitDataFill"
@@ -168,31 +195,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
         ]
 
         ### table events
-        def row_selection_changed(data, rows): 
-            # enable/disable remove button if there is a selected row
-            some_row_is_selected = bool(len(rows))
-            self.btn_remove.enabled = some_row_is_selected
-            # enable/disable create button if there is a selected row and any of it not have a CodigoProduto set
-            some_row_has_not_codigo = len([r for r in data if not r.get('CodigoProduto')])
-            self.btn_create.enabled = some_row_is_selected and some_row_has_not_codigo
-        self.tabulator.on("row_selection_changed", row_selection_changed)
-
-        def table_built():
-            self.tabulator.setLocale("pt-br")
-        self.tabulator.on("table_built", table_built)
-
-        def data_changed(data):
-            # store data locally in the browser
-            produtos = []
-            for row in data:
-                r = dict(row)
-                if 'error' in r:
-                    del r['error']
-                if 'message' in r:
-                    del r['message']
-                produtos.append(r)
-            local_storage[consts.key_produtos_cadastro] = produtos
-        self.tabulator.on("data_changed", data_changed)
+        self.tabulator.on("row_selection_changed", lambda data, rows: self.enable_buttons(data))
+        self.tabulator.on("table_built", lambda: self.tabulator.setLocale("pt-br"))
+        self.tabulator.on("data_changed", lambda data: self.save_data(data))
 
         def cell_edited(cell):
             # clear modelo and material when changing grupo
