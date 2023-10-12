@@ -329,7 +329,7 @@ db_schema:
     title: Roles
 secrets:
   TAGONE_BASE_URL:
-    value: {34CEGQPX7VZHHI4L: x1Nxo0G7JAVbls5kMVvaub6RZwagHaLv0Zryk+8qgP0H5YuJfjMui2yr+oNbgqknVqBfkfVUWzlPJ7nMjSGZjnmIUIleNCQmtqPUCh9wOq59DdEWHpKJWlrmCJICmybQl/0iVuqTwGEzLpaaw+O1sWVA/1xMyuiRq9D382qU8tJJV0NSXEsA}
+    value: {34CEGQPX7VZHHI4L: NlC1ZeBc8/y+UT5rKD3DNgE5aIm86JWCklalpZF93VuZnAHW3n87fMkpQUkE2i1+zqATfPb/x0DnK/S0b262JS0SxO8h2O/aBbftMFC93kPkvKm/N4e0dSGEjf5Culej1cK+ghlLYPxPtizKDiSP9vsgRr36lYIVD6wzCKNKSSWk9CSQlx1T3dzsjz0jrg==}
     type: secret
   COOKIE_KEY:
     type: key

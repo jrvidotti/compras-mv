@@ -51,23 +51,14 @@ class PreCadastroForm(PreCadastroFormTemplate):
 
     def btn_create_click(self, **event_args):
         data = self.tabulator.get_selected_data()
-        x = 12301
-        for r in data:
-            # try:
-            #     resp = anvil.server.call('upsert_produto', r)
-            # except Exception as e:
-            #     print(e)
-            
-            if not r.get('CodigoProduto'):
-                if r.get('CodigoDepartamento'):
-                    if r.get('ReferenciaFabricante'):
-                        r['CodigoProduto'] = x
-                        x += 1
-                    else: 
-                        r['message'] = 'Processando...'
-                else:
-                    r['error'] = 'Erro ao inserir produto'
+        for i, r in enumerate(data):
+            try:
+                resp = anvil.server.call('upsert_produto', r)
+                data[i] = resp
                 self.tabulator.replace_data(data)
+            except Exception as e:
+                routing.alert(e.message, title='Erro ao gravar produto', role='error')
+                return
     
     def format_tabulator(self):
         ### helper functions

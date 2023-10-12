@@ -8,6 +8,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 import anvil.server
 from datetime import datetime, timedelta
+import json
 
 try:
     from apps.ComprasMV.client_code.Globals.auth import check_user_authorisation
@@ -69,24 +70,25 @@ def get_produto_by_codigo(codigo_produto: int):
 
 @anvil.server.callable
 def upsert_produto(data):
+    print(f'upsert_produto: {data}')
     payload = {
-        "CodigoProduto": data.get("CodigoProduto", 0),
+        "CodigoProduto": data.get("CodigoProduto", 0) or 0,
         "CodigoDepartamento": data.get("CodigoDepartamento"),
         "CodigoClassificacao": data.get("CodigoClassificacao"),
         "CodigoGrupo": data.get("CodigoGrupo"),
         "CodigoModelo": data.get("CodigoModelo"),
         "CodigoMarca": data.get("CodigoMarca"),
-        "CodigoTributacaoGrupo": data.get("CodigoTributacaoGrupo"),
+        "CodigoTributacaoGrupo": data.get("CodigoTributacaoGrupo", 1) or 1,
         "CodigoProdutoTamanhoGrupo": data.get("CodigoProdutoTamanhoGrupo"),
         "CodigoGrupoFornecedor": data.get("CodigoGrupoFornecedor"),
         "ReferenciaFabricante": data.get("ReferenciaFabricante"),
         "Complemento": data.get("Complemento"),
-        "NomeProduto": data.get("NomeProduto"),
+        "NomeProduto": "TESsdddddd",
         "Anotacao": data.get("Anotacao"),
         "Referencias": data.get("Referencias", []),
         "ProdutoAtributoProduto": data.get("ProdutoAtributoProduto", []),
         "ProdutoCompra": {
-            "CodigoProduto": data.get("CodigoProduto", 0),
+            "CodigoProduto": data.get("CodigoProduto", 0) or 0,
             "ValorCusto": data.get("ValorCusto"),
             "DataUltimaCompra": data.get("DataUltimaCompra"),
         },
@@ -108,7 +110,8 @@ def upsert_produto(data):
         "Situacao": True,
         "BitSincronia": 0
     }
-    resp = tagone_post('https://modaverao.treina.tagone.com.br/odata/Produto', payload)        
+    print(payload)
+    resp = tagone_post('/Produto', payload)
     
     if resp.get('Tipo') == 'error':
         raise Exception(resp.get('Message'))
@@ -117,4 +120,5 @@ def upsert_produto(data):
         del resp['@odata.context']
         return resp
     else:
+        print(f'Erro ao gravar: {resp}')
         raise Exception('Erro ao gravar')
