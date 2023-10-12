@@ -205,5 +205,10 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})            
         self.tabulator.on("cell_edited", cell_edited)
 
+    def tabs_1_tab_click(self, **event_args):
+        self.panel_pesquisa.visible = self.tabs_1.active_tab_index == 0
+        self.panel_carrinho.visible = self.tabs_1.active_tab_index == 1
+
+
 
 

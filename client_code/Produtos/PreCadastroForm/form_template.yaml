@@ -3,55 +3,73 @@ container:
   properties: {col_widths: '{}'}
   event_bindings: {show: form_show}
 components:
-- type: ColumnPanel
-  properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: medium, spacing_above: small, col_widths: '{"IZKSYW":19}',
-    spacing_below: small, background: ''}
-  name: column_panel_1
-  layout_properties:
-    col_widths: {}
-    grid_position: FEHPCS,HKYTGD
-    full_width_row: true
+- name: flow_panel_1
+  properties: {vertical_align: middle}
+  type: FlowPanel
+  layout_properties: {grid_position: 'LOHDLJ,LSDAUG', full_width_row: true}
   components:
-  - type: FlowPanel
+  - name: tabs_1
+    properties:
+      tab_titles: [Pesquisa, Carrinho]
+      active_tab_index: 1
+      foreground: theme:On Secondary Container
+      background: ''
+    type: form:dep_hx0f2ricv2qsv:Tabs
+    layout_properties: {expand: true}
+    data_bindings: []
+    event_bindings: {tab_click: tabs_1_tab_click}
+  - name: drop_down_1
+    properties:
+      include_placeholder: true
+      placeholder: Escolha um carrinho...
+      items: [<PADRÃO>, + Adicionar carrinho]
+    type: DropDown
+    layout_properties: {}
+    data_bindings: []
+- name: panel_carrinho
+  properties: {}
+  type: ColumnPanel
+  layout_properties: {grid_position: 'KNCJJZ,FCHHIC', full_width_row: true}
+  components:
+  - name: flow_panel_1_copy_1
     properties: {role: null, vertical_align: full, spacing: medium, align: right,
       tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
       spacing_below: small, background: ''}
-    name: flow_panel_1
-    layout_properties: {grid_position: 'OQLHHQ,IZKSYW', full_width_row: true}
+    type: FlowPanel
+    layout_properties: {grid_position: 'GXMHHK,XUFWAJ', full_width_row: true}
     components:
-    - type: FlowPanel
+    - name: flow_panel_2_copy_1
       properties: {role: null, vertical_align: full, spacing: medium, align: left,
         tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
         spacing_below: small, background: ''}
-      name: flow_panel_2
+      type: FlowPanel
       layout_properties: {grid_position: 'OQLHHQ,RTVLNH', full_width_row: true, expand: true,
         width: null}
       components:
-      - type: Label
+      - name: label_1_copy_copy_1
         properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-          visible: true, text: Cadastro de Produtos, font_size: null, font: '', spacing_above: small,
+          visible: true, text: Carrinho de Produtos, font_size: null, font: '', spacing_above: small,
           icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
           underline: false, icon: ''}
-        name: label_1_copy
+        type: Label
         layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
-    - type: Button
+    - name: btn_add_copy_1
       properties: {role: outlined-button, align: center, tooltip: '', border: '',
         enabled: true, foreground: '', visible: true, text: Adicionar, font_size: null,
         font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
         background: '', bold: false, underline: false, icon: 'fa:plus'}
-      name: btn_add
+      type: Button
       event_bindings: {click: btn_add_click}
-    - type: Button
+    - name: btn_remove_copy_1
       properties: {role: outlined-button, align: center, tooltip: '', border: '',
         enabled: false, foreground: 'theme:Error', visible: true, text: Remover, font_size: null,
         font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
         background: '', bold: false, underline: false, icon: 'fa:minus'}
-      name: btn_remove
+      type: Button
       layout_properties: {grid_position: 'OQLHHQ,IZMMIN', full_width_row: true}
       data_bindings: []
       event_bindings: {click: btn_remove_click}
-    - name: btn_create
+    - name: btn_create_copy_1
       properties: {role: outlined-button, align: center, tooltip: '', border: '',
         enabled: false, foreground: '', visible: true, text: Criar no Tagone, font_size: null,
         font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
@@ -59,10 +77,59 @@ components:
       type: Button
       layout_properties: {}
       event_bindings: {click: btn_create_click}
-- type: form:dep_brctmxsajed1kp:Tabulator
-  properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
-    pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
-    spacing_below: small}
-  name: tabulator
-  layout_properties: {grid_position: 'YPVHRN,WCZZXR', full_width_row: true}
+  - name: tabulator
+    properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
+      pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
+      spacing_below: small}
+    type: form:dep_brctmxsajed1kp:Tabulator
+    layout_properties: {grid_position: 'FBTXLG,CWFVKG', full_width_row: true}
+- name: panel_pesquisa
+  properties: {visible: false}
+  type: ColumnPanel
+  layout_properties: {grid_position: 'QKLKTI,OBXZWD', full_width_row: true}
+  components:
+  - name: flow_panel_1_copy_1_copy_1
+    properties: {role: null, vertical_align: full, spacing: medium, align: right,
+      tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
+      spacing_below: small, background: ''}
+    type: FlowPanel
+    layout_properties: {grid_position: 'GXMHHK,XUFWAJ', full_width_row: true}
+    components:
+    - name: flow_panel_2_copy_1_copy_1
+      properties: {role: null, vertical_align: full, spacing: medium, align: left,
+        tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
+        spacing_below: small, background: ''}
+      type: FlowPanel
+      layout_properties: {grid_position: 'OQLHHQ,RTVLNH', full_width_row: true, expand: true,
+        width: null}
+      components:
+      - name: label_1_copy_copy_1_copy_1
+        properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+          visible: true, text: Pesquisa de Produtos, font_size: null, font: '', spacing_above: small,
+          icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+          underline: false, icon: ''}
+        type: Label
+        layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
+    - name: btn_add_copy_1_copy_1
+      properties: {role: outlined-button, align: center, tooltip: '', border: '',
+        enabled: true, foreground: '', visible: true, text: Adicionar, font_size: null,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        background: '', bold: false, underline: false, icon: 'fa:plus'}
+      type: Button
+      event_bindings: {click: btn_add_click}
+    - name: btn_remove_copy_1_copy_1
+      properties: {role: outlined-button, align: center, tooltip: '', border: '',
+        enabled: false, foreground: 'theme:Error', visible: true, text: Remover, font_size: null,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        background: '', bold: false, underline: false, icon: 'fa:minus'}
+      type: Button
+      layout_properties: {grid_position: 'OQLHHQ,IZMMIN', full_width_row: true}
+      data_bindings: []
+      event_bindings: {click: btn_remove_click}
+  - name: tab_pequisa
+    properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
+      pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
+      spacing_below: small}
+    type: form:dep_brctmxsajed1kp:Tabulator
+    layout_properties: {grid_position: 'FBTXLG,CWFVKG', full_width_row: true}
 is_package: true
