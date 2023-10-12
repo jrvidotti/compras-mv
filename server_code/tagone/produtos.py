@@ -84,7 +84,8 @@ class TagoneProdutosClient(TagoneClient):
 
     def get_produtos(self, filters):
         url = f"{self.BASE_URL}/Produto"
-        url += "?$select=CodigoProduto,NomeProduto,ReferenciaFabricante,Complemento,Unidade,Anotacao,DataCriacao,DataAlteracao,Situacao"
+        url += "?$select=CodigoProduto,CodigoDepartamento,CodigoClassificacao,CodigoGrupo,CodigoModelo,CodigoMarca"
+        url += ",CodigoTributacaoGrupo,CodigoProdutoTamanhoGrupo,CodigoGrupoFornecedor,ReferenciaFabricante,Complemento,NomeProduto,Anotacao,DataCriacao,DataAlteracao,Situacao,BitSincronia"
         url += "&$expand=Departamento($select=CodigoDepartamento,NomeDepartamento)"
         url += ",Classificacao($select=CodigoClassificacao,NomeClassificacao)"
         url += ",Grupo($select=CodigoGrupo,NomeGrupo)"
@@ -92,16 +93,15 @@ class TagoneProdutosClient(TagoneClient):
         url += ",Material($select=CodigoMaterial,NomeMaterial)"
         url += ",Marca($select=CodigoMarca,NomeMarca)"
         url += ",ProdutoCompra($select=ValorCusto,DataUltimaCompra)"
-        url += (
-            ",ProdutoPreco($select=ValorVenda,CodigoTabelaPreco;$filter=(CodigoEmpresa eq null) and (Situacao eq true))"
-        )
+        url += ",ProdutoPreco($select=ValorVenda,CodigoTabelaPreco;"
+        url += "$filter=(CodigoEmpresa eq null) and (Situacao eq true))"
         url += ",ProdutoTamanhoGrupo($select=CodigoProdutoTamanhoGrupo,NomeProdutoTamanhoGrupo)"
         url += ",ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true"
         url += ";$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)"
         url += ",Referencias($select=ReferenciaProduto;$filter=Situacao eq true)"
         url += ",Anexo($filter=Padrao eq true)"
         url += "&$orderby=NomeProduto asc"
-        url += "&$top=200"
+        url += "&$top=1000"
         url += f"&$filter={filters}"
         resp = self.session.get(url)
         return resp.json()["value"]
