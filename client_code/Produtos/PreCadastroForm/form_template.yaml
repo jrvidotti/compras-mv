@@ -84,7 +84,7 @@ components:
     type: form:dep_brctmxsajed1kp:Tabulator
     layout_properties: {grid_position: 'FBTXLG,CWFVKG', full_width_row: true}
 - name: panel_pesquisa
-  properties: {visible: false}
+  properties: {visible: true}
   type: ColumnPanel
   layout_properties: {grid_position: 'QKLKTI,OBXZWD', full_width_row: true}
   components:
@@ -139,23 +139,23 @@ components:
       properties: {include_placeholder: true, placeholder: Classificação}
       type: DropDown
       layout_properties: {grid_position: 'RGBALT,JZVLEV', full_width_row: true}
-    - name: select_grupo
-      properties: {placeholder: Grupo, include_placeholder: true}
-      type: DropDown
-      layout_properties: {grid_position: 'RGBALT,TOKOVP', full_width_row: true}
-      event_bindings: {change: select_grupo_change}
     - name: select_modelo
       properties: {include_placeholder: true, placeholder: Modelo}
       type: DropDown
-      layout_properties: {grid_position: 'RGBALT,BSZIKH'}
+      layout_properties: {grid_position: 'RGBALT,NUFTGG'}
+    - name: select_grupo
+      properties: {placeholder: Grupo, include_placeholder: true}
+      type: DropDown
+      layout_properties: {grid_position: 'RGBALT,TOKOVP'}
+      event_bindings: {change: select_grupo_change}
     - name: select_material
       properties: {include_placeholder: true, placeholder: Material}
       type: DropDown
-      layout_properties: {grid_position: 'RGBALT,BZIOAH'}
+      layout_properties: {grid_position: 'RYTNAN,HJFXFK'}
     - name: select_marca
       properties: {include_placeholder: true, placeholder: Marca}
       type: DropDown
-      layout_properties: {grid_position: 'RGBALT,PLYVSK'}
+      layout_properties: {grid_position: 'RYTNAN,YLSHSG'}
   - name: tab_pequisa
     properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
       pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,

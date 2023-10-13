@@ -218,7 +218,8 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.tab_pequisa.options["langs"] = tabulator_utils.extra_langs
 
         ### column definitions
-        header_filter_attrs = {"header_filter": "list", "header_filterParams": self.lookup_params, **self.lookup_attrs}
+        # header_filter_attrs = {"header_filter": "list", "header_filterParams": self.lookup_params, **self.lookup_attrs}
+        header_filter_attrs = {**self.lookup_attrs}
         self.tab_pequisa.columns = [
             row_selection_column,
             {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": self.fmt_link_codigo, **self.col_attrs},
