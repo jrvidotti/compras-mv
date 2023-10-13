@@ -95,7 +95,7 @@ components:
         layout_properties: {}
       - name: btn_copy_ids
         properties: {role: outlined-button, align: center, tooltip: '', border: '',
-          enabled: true, foreground: '', visible: true, text: Copiar códigos, font_size: null,
+          enabled: false, foreground: '', visible: true, text: Copiar códigos, font_size: null,
           font: '', spacing_above: small, icon_align: left, spacing_below: small,
           italic: false, background: '', bold: false, underline: false, icon: 'fa:copy'}
         type: Button

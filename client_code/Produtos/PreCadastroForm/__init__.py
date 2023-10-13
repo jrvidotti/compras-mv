@@ -9,6 +9,9 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 from anvil_extras import routing
 from anvil_extras.storage import local_storage
+import json
+from anvil.js.window import document 
+JsProxyType = type(document)
 
 from ...Globals import consts, tabulator_utils
 from ..data import get_items_produtos_atributos, get_grupo_modelos, get_grupo_materiais, atributos_produtos, remap_produto_list
@@ -116,6 +119,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             data = self.tab_cart.get_data()
         produtos = [dict(r) for r in data]
         print('save_data')
+        print(produtos)
         local_storage[self.key_carrinho()] = produtos
 
     ### helper functions
@@ -197,16 +201,26 @@ class PreCadastroForm(PreCadastroFormTemplate):
                                      filters=self.filters,
                                      expand_relations=False, 
                                      expand_produto_estoque=False)
+        for p in produtos:
+            p['ValorCusto'] = p['ProdutoCompra']['ValorCusto']
+            p['ValorVenda'] = p['ProdutoPreco'][0]['ValorVenda']
+            p['AnexoUrl'] = p['AnexoPadrao']['Url']
+            p['AnexoThumb'] = p['AnexoPadrao']['Thumb']
+            del p['ProdutoCompra']
+            del p['ProdutoPreco']
+            del p['AnexoPadrao']
         self.tab_search.replace_data(produtos)
 
     def btn_send_to_cart_click(self, **event_args):
         for r in self.tab_search.get_selected_data():
-            self.last_id += 1
-            self.tab_cart.add_row({'id': self.last_id, **r}, False)
+            codigo = r['CodigoProduto']
+            produto = dict(r)
+            print(produto)
+            self.tab_cart.add_row({'id': codigo, **produto}, False)
 
     def btn_copy_ids_click(self, **event_args):
         """This method is called when the button is clicked"""
-        pass    
+        pass
     
     def select_grupo_change(self, **event_args):
         grupo = self.select_grupo.selected_value
@@ -234,7 +248,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         lookup_attrs = {**self.lookup_attrs, 'editable': self.cell_editable}
         self.tab_search.columns = [
             row_selection_column,
-            {"title": "Imagem", "field": "AnexoPadrao.Thumb", "minWidth": 80, "formatter": "image", 
+            {"title": "Imagem", "field": "AnexoThumb", "minWidth": 80, "formatter": "image", 
              "formatterParams": {"height":"60px", "width":"80px"}, **col_attrs},
             {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": self.fmt_link_codigo, **col_attrs},
             {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **lookup_attrs},
