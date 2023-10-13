@@ -26,10 +26,102 @@ components:
     type: DropDown
     layout_properties: {}
     data_bindings: []
+- name: panel_pesquisa
+  properties: {visible: true}
+  type: ColumnPanel
+  layout_properties: {grid_position: 'KNCJJZ,LJZVQS', full_width_row: true}
+  components:
+  - name: flow_panel_1_copy_1_copy_1
+    properties: {role: null, vertical_align: full, spacing: medium, align: right,
+      tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
+      spacing_below: small, background: ''}
+    type: FlowPanel
+    layout_properties: {grid_position: 'GXMHHK,XUFWAJ', full_width_row: true}
+    components:
+    - name: flow_panel_2_copy_1_copy_1
+      properties: {role: null, vertical_align: full, spacing: medium, align: left,
+        tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
+        spacing_below: small, background: ''}
+      type: FlowPanel
+      layout_properties: {grid_position: 'OQLHHQ,RTVLNH', full_width_row: true, expand: true,
+        width: null}
+      components:
+      - name: label_1_copy_copy_1_copy_1
+        properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
+          visible: true, text: Pesquisa de Produtos, font_size: null, font: '', spacing_above: small,
+          icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
+          underline: false, icon: ''}
+        type: Label
+        layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
+    - name: btn_search_copy_1
+      properties: {role: outlined-button, align: center, tooltip: '', border: '',
+        enabled: true, foreground: '', visible: false, text: Pesquisar, font_size: null,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        background: '', bold: false, underline: false, icon: 'fa:search'}
+      type: Button
+      event_bindings: {click: btn_add_click}
+      layout_properties: {}
+  - name: column_panel_1
+    properties: {col_widths: '{}'}
+    type: ColumnPanel
+    layout_properties: {grid_position: 'OINXGS,VBDEUX', full_width_row: true}
+    components:
+    - name: select_departamento
+      properties: {include_placeholder: true, placeholder: Departamento}
+      type: DropDown
+      layout_properties: {grid_position: 'RGBALT,QVZIQM', full_width_row: true}
+    - name: select_classificacao
+      properties: {include_placeholder: true, placeholder: Classificação}
+      type: DropDown
+      layout_properties: {grid_position: 'RGBALT,EAFZTM'}
+    - name: select_grupo
+      properties: {placeholder: Grupo, include_placeholder: true}
+      type: DropDown
+      layout_properties: {grid_position: 'RGBALT,XQFGCC'}
+      event_bindings: {change: select_grupo_change}
+    - name: select_modelo
+      properties: {include_placeholder: true, placeholder: Modelo}
+      type: DropDown
+      layout_properties: {grid_position: 'RGBALT,EBCVNK'}
+    - name: select_material
+      properties: {include_placeholder: true, placeholder: Material}
+      type: DropDown
+      layout_properties: {grid_position: 'NVTJEG,BQQXIS', full_width_row: true}
+    - name: select_marca
+      properties: {include_placeholder: true, placeholder: Marca}
+      type: DropDown
+      layout_properties: {grid_position: 'NVTJEG,ILUMFF'}
+    - name: inp_pesq_ref_complemento
+      properties: {placeholder: Referência / Complemento}
+      type: TextBox
+      layout_properties: {grid_position: 'NVTJEG,NCTEWO'}
+    - name: flow_panel_2
+      properties: {spacing_above: none, spacing_below: none}
+      type: FlowPanel
+      layout_properties: {grid_position: 'NVTJEG,PGPILM'}
+      components:
+      - name: inp_pesq_dias_cadastro_copy_1
+        properties: {placeholder: Máx. dias cadastro}
+        type: TextBox
+        layout_properties: {expand: true}
+      - name: btn_search_copy_2
+        properties: {role: outlined-button, align: center, tooltip: '', border: '',
+          enabled: true, foreground: '', visible: true, text: Pesquisar, font_size: null,
+          font: '', spacing_above: small, icon_align: left, spacing_below: small,
+          italic: false, background: '', bold: false, underline: false, icon: 'fa:search'}
+        type: Button
+        event_bindings: {click: btn_search_click}
+        layout_properties: {expand: true}
+  - name: tab_pequisa
+    properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
+      pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
+      spacing_below: small}
+    type: form:dep_brctmxsajed1kp:Tabulator
+    layout_properties: {grid_position: 'FBTXLG,CWFVKG', full_width_row: true}
 - name: panel_carrinho
   properties: {}
   type: ColumnPanel
-  layout_properties: {grid_position: 'KNCJJZ,FCHHIC', full_width_row: true}
+  layout_properties: {grid_position: 'QSKWNS,CGZJLB', full_width_row: true}
   components:
   - name: flow_panel_1_copy_1
     properties: {role: null, vertical_align: full, spacing: medium, align: right,
@@ -78,93 +170,6 @@ components:
       layout_properties: {}
       event_bindings: {click: btn_create_click}
   - name: tabulator
-    properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
-      pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
-      spacing_below: small}
-    type: form:dep_brctmxsajed1kp:Tabulator
-    layout_properties: {grid_position: 'FBTXLG,CWFVKG', full_width_row: true}
-- name: panel_pesquisa
-  properties: {visible: true}
-  type: ColumnPanel
-  layout_properties: {grid_position: 'QKLKTI,OBXZWD', full_width_row: true}
-  components:
-  - name: flow_panel_1_copy_1_copy_1
-    properties: {role: null, vertical_align: full, spacing: medium, align: right,
-      tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
-      spacing_below: small, background: ''}
-    type: FlowPanel
-    layout_properties: {grid_position: 'GXMHHK,XUFWAJ', full_width_row: true}
-    components:
-    - name: flow_panel_2_copy_1_copy_1
-      properties: {role: null, vertical_align: full, spacing: medium, align: left,
-        tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
-        spacing_below: small, background: ''}
-      type: FlowPanel
-      layout_properties: {grid_position: 'OQLHHQ,RTVLNH', full_width_row: true, expand: true,
-        width: null}
-      components:
-      - name: label_1_copy_copy_1_copy_1
-        properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-          visible: true, text: Pesquisa de Produtos, font_size: null, font: '', spacing_above: small,
-          icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-          underline: false, icon: ''}
-        type: Label
-        layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
-    - name: btn_search
-      properties: {role: outlined-button, align: center, tooltip: '', border: '',
-        enabled: true, foreground: '', visible: true, text: Pesquisar, font_size: null,
-        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-        background: '', bold: false, underline: false, icon: 'fa:search'}
-      type: Button
-      event_bindings: {click: btn_search_click}
-      layout_properties: {}
-    - name: btn_search_copy_1
-      properties: {role: outlined-button, align: center, tooltip: '', border: '',
-        enabled: true, foreground: '', visible: false, text: Pesquisar, font_size: null,
-        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-        background: '', bold: false, underline: false, icon: 'fa:search'}
-      type: Button
-      event_bindings: {click: btn_add_click}
-      layout_properties: {}
-  - name: column_panel_1
-    properties: {}
-    type: ColumnPanel
-    layout_properties: {grid_position: 'OINXGS,VBDEUX', full_width_row: true}
-    components:
-    - name: select_departamento
-      properties: {include_placeholder: true, placeholder: Departamento}
-      type: DropDown
-      layout_properties: {grid_position: 'RGBALT,JPKAOM', full_width_row: true}
-    - name: select_classificacao
-      properties: {include_placeholder: true, placeholder: Classificação}
-      type: DropDown
-      layout_properties: {grid_position: 'RGBALT,JZVLEV', full_width_row: true}
-    - name: select_modelo
-      properties: {include_placeholder: true, placeholder: Modelo}
-      type: DropDown
-      layout_properties: {grid_position: 'RGBALT,NUFTGG'}
-    - name: select_grupo
-      properties: {placeholder: Grupo, include_placeholder: true}
-      type: DropDown
-      layout_properties: {grid_position: 'RGBALT,TOKOVP'}
-      event_bindings: {change: select_grupo_change}
-    - name: select_material
-      properties: {include_placeholder: true, placeholder: Material}
-      type: DropDown
-      layout_properties: {grid_position: 'RYTNAN,HJFXFK', full_width_row: true}
-    - name: select_marca
-      properties: {include_placeholder: true, placeholder: Marca}
-      type: DropDown
-      layout_properties: {grid_position: 'RYTNAN,MMVONU'}
-    - name: text_box_1
-      properties: {}
-      type: TextBox
-      layout_properties: {grid_position: 'RYTNAN,NNNNQS'}
-    - name: drop_down_1
-      properties: {}
-      type: DropDown
-      layout_properties: {grid_position: 'RYTNAN,SDGUOF'}
-  - name: tab_pequisa
     properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
       pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
       spacing_below: small}
