@@ -17,6 +17,8 @@ except:
 
 
 class TagoneProdutosClient(TagoneClient):
+    base_url = anvil.secrets.get_secret('IMAGE_BASE_URL')
+
     def get_departamentos(self):
         url = f"{self.BASE_URL}/Departamento"
         url += "?$select=CodigoDepartamento,NomeDepartamento"
@@ -81,30 +83,87 @@ class TagoneProdutosClient(TagoneClient):
         url += "&$orderby=NomeMaterial"
         resp = self.session.get(url)
         return resp.json()["value"]
+    
+    def get_produtos(self, filters=None, select=None, expand=None, top=1000, order_by="NomeProduto asc"):
+        fields = [
+            "CodigoProduto",
+            "CodigoDepartamento",
+            "CodigoClassificacao",
+            "CodigoGrupo",
+            "CodigoModelo",
+            "CodigoMarca",
+            "CodigoTributacaoGrupo",
+            "CodigoProdutoTamanhoGrupo",
+            "CodigoGrupoFornecedor",
+            "ReferenciaFabricante",
+            "Complemento",
+            "NomeProduto",
+            "Anotacao",
+            "UsuarioCriacao",
+            "DataCriacao",
+            "UsuarioAlteracao",
+            "DataAlteracao",
+            "Situacao",
+            "BitSincronia",
+        ]
+    
+        expands = {
+            "Departamento": "Departamento($select=CodigoDepartamento,NomeDepartamento)",
+            "Classificacao": "Classificacao($select=CodigoClassificacao,NomeClassificacao)",
+            "Grupo": "Grupo($select=CodigoGrupo,NomeGrupo)",
+            "Modelo": "Modelo($select=CodigoModelo,NomeModelo)",
+            "Material": "Material($select=CodigoMaterial,NomeMaterial)",
+            "Marca": "Marca($select=CodigoMarca,NomeMarca)",
+            "ProdutoCompra": "ProdutoCompra($select=ValorCusto,DataUltimaCompra)",
+            "ProdutoPreco": "ProdutoPreco($select=ValorVenda,CodigoTabelaPreco;$filter=(CodigoEmpresa eq null) and (Situacao eq true))",
+            "ProdutoTamanhoGrupo": "ProdutoTamanhoGrupo($select=CodigoProdutoTamanhoGrupo,NomeProdutoTamanhoGrupo)",
+            "Referencias": "Referencias($select=ReferenciaProduto;$filter=Situacao eq true)",
+            "Anexo": "Anexo($select=Path,Extensao,Padrao,Observacao,DataCriacao;$orderby=Padrao desc;$filter=Situacao eq true)",
+            "ProdutoEstoque": "ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true"
+            + ";$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)",
+        }
+    
+        if not select:
+            select = fields
+    
+        if isinstance(select, list):
+            select = ",".join(select)
+    
+        if not isinstance(select, str):
+            raise ValueError("select must be a string or a list")
+    
+        if not expand:
+            expand = list(expands.keys())
 
-    def get_produtos(self, filters):
+        if not isinstance(expand, list):
+            raise ValueError("expand must be a list")
+    
         url = f"{self.BASE_URL}/Produto"
-        url += "?$select=CodigoProduto,CodigoDepartamento,CodigoClassificacao,CodigoGrupo,CodigoModelo,CodigoMarca"
-        url += ",CodigoTributacaoGrupo,CodigoProdutoTamanhoGrupo,CodigoGrupoFornecedor,ReferenciaFabricante,Complemento,NomeProduto,Anotacao,DataCriacao,DataAlteracao,Situacao,BitSincronia"
-        url += "&$expand=Departamento($select=CodigoDepartamento,NomeDepartamento)"
-        url += ",Classificacao($select=CodigoClassificacao,NomeClassificacao)"
-        url += ",Grupo($select=CodigoGrupo,NomeGrupo)"
-        url += ",Modelo($select=CodigoModelo,NomeModelo)"
-        url += ",Material($select=CodigoMaterial,NomeMaterial)"
-        url += ",Marca($select=CodigoMarca,NomeMarca)"
-        url += ",ProdutoCompra($select=ValorCusto,DataUltimaCompra)"
-        url += ",ProdutoPreco($select=ValorVenda,CodigoTabelaPreco;"
-        url += "$filter=(CodigoEmpresa eq null) and (Situacao eq true))"
-        url += ",ProdutoTamanhoGrupo($select=CodigoProdutoTamanhoGrupo,NomeProdutoTamanhoGrupo)"
-        url += ",ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true"
-        url += ";$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)"
-        url += ",Referencias($select=ReferenciaProduto;$filter=Situacao eq true)"
-        url += ",Anexo($filter=Padrao eq true)"
-        url += "&$orderby=NomeProduto asc"
-        url += "&$top=1000"
-        url += f"&$filter={filters}"
+    
+        if select:
+            url += "?$select=" + select
+        if len(expand):
+            url += "&$expand=" + ",".join([expands[e] for e in expand])
+        if order_by:
+            url += f"&$orderby={order_by}"
+        if top:
+            url += f"&$top={top}"
+        if filters:
+            url += f"&$filter={filters}"
+    
         resp = self.session.get(url)
-        return resp.json()["value"]
+        produtos = resp.json()["value"]
+        for produto in produtos:
+            self.fix_anexo(produto)
+        return produtos
+
+    def fix_anexo(self, produto):
+        for a in produto.get('Anexo', []):
+            a['Url'] = self.base_url + a['Path']
+            a['Thumb'] = self.base_url + a['Path'].replace(a['Extensao'].lower(), '-thumb' + a['Extensao'].lower())
+            del a['Path']
+            del a['Extensao']
+        return produto
 
     def get_produto_by_codigo(self, codigo: int):
         url = f"{self.BASE_URL}/Produto({codigo})"
@@ -113,6 +172,7 @@ class TagoneProdutosClient(TagoneClient):
         url += ",ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,CodigoProdutoTamanho,CodigoProdutoCor;$filter=Situacao eq true)"
         url += ",ProdutoCompra($select=CodigoProduto,ValorCusto,DataUltimaCompra)"
         url += ",ProdutoPreco($select=ValorVenda,CodigoTabelaPreco,CodigoEmpresa;$filter=(CodigoEmpresa eq null) and (Situacao eq true);$expand=TabelaPreco($select=NomeTabelaPreco,MarkupMinimo,MarkupSugerido))"
-        url += ",Anexo($filter=Padrao eq true)"
+        url += ",Anexo($select=Path,Extensao,Padrao,Observacao,DataCriacao;$orderby=Padrao desc;$filter=Situacao eq true)"
         resp = self.session.get(url)
-        return resp.json()
+        produto = resp.json()
+        return self.fix_anexo(produto)

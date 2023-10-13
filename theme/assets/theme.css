@@ -1100,3 +1100,12 @@ th, td {
   padding: 2px 5px;
 }
 
+element.style {
+    height: 50px;
+    width: 80px;
+}
+
+/* Hide images with empty source */
+img[src=""] {
+    display: none;
+}

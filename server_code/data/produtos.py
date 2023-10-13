@@ -33,7 +33,7 @@ def get_all_produtos_atributos():
 
 
 @anvil.server.callable
-def get_produtos(filters: dict):
+def get_produtos(filters: dict, expand_relations=True, expand_produto_estoque=True):
     check_user_authorisation("produtos.read")
     client = TagoneProdutosClient()
     filterStr = "Situacao eq true"
@@ -57,10 +57,24 @@ def get_produtos(filters: dict):
         filterStr += f" and (contains(ReferenciaFabricante,'{filters['RefComplemento']}')"
         filterStr += f" or Referencias/any(ref: contains(ref/ReferenciaProduto,'{filters['RefComplemento']}'))"
         filterStr += f" or (contains(Complemento,'{filters['RefComplemento']}')))"
+        
     if "MaxDiasProduto" in filters and filters["MaxDiasProduto"]:
         max_data = str(datetime.now() - timedelta(days=int(filters["MaxDiasProduto"])))[:10]
         filterStr += f" and (DataCriacao ge {max_data} or ProdutoCompra/DataUltimaCompra ge {max_data})"
-    return client.get_produtos(filters=filterStr)
+
+    expand = ["ProdutoCompra","ProdutoPreco","Referencias","Anexo"] if not expand_relations else None
+    if expand and expand_produto_estoque:
+        expand += ["ProdutoEstoque"]
+        
+    produtos = client.get_produtos(filters=filterStr, expand=expand)
+    for p in produtos:
+        anexos = p.get('Anexo', [])
+        if len(anexos):
+            p['AnexoPadrao'] = {'Url': anexos[0]['Url'], 'Thumb': anexos[0]['Thumb']}
+        else:
+            p['AnexoPadrao'] = {'Url': "", 'Thumb': ""}
+            
+    return produtos
 
 
 @anvil.server.callable

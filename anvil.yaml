@@ -340,5 +340,8 @@ secrets:
   TEST_PASSWORD:
     value: {34CEGQPX7VZHHI4L: YM/wkdm1/Pg9VxCvAUUmWKWJxVGeU9rDUUACEsT6oyZ+pQ8Qt3poeUQyDz/LdRJXxpTFe3vjz33npigIg906WTaK8yVuWOtpFFhnNUXxXaRd4gX+qqIcVx/NZkPNR84uz7WPhLZuTA==}
     type: secret
+  IMAGE_BASE_URL:
+    value: {34CEGQPX7VZHHI4L: t+VB2zWmEEHjEgubcRHXtIfPQxOG7aaO0zJ5fCaXfDJY4sUPK9bemV9iOD/oEg6wOITPLMqxzT8nVkfWZoxdG12i6BcGb3PplrK8tCQJeTQp0Fq6gxqpzA3q153nUDsGYJgj4v5ZgWq1lHu/l3DvMKuQ2qen2iSgFeRhfE7P23yOugpbMb9VghUtx3TFQ/Zi1XyM8HXTodGi}
+    type: secret
 uplink_visible: true
 renamed: true

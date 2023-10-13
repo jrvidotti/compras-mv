@@ -42,14 +42,14 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.init_components(**properties)
         
         self.load_data()
-        self.format_tabulator()
+        self.format_tab_cart()
 
         self.select_departamento.items = self.data.departamentos
         self.select_classificacao.items = self.data.classificacoes
         self.select_grupo.items = self.data.grupos
         self.select_marca.items = self.data.marcas        
         self.select_grupo_change()
-        self.format_tab_pesquisa()        
+        self.format_tab_search()        
     
     def load_data(self):
         print('load data')
@@ -61,18 +61,10 @@ class PreCadastroForm(PreCadastroFormTemplate):
         print('load produtos')
         produtos = local_storage.get(self.key_carrinho(), [])
         self.last_id = max([p.get('id') or 0 for p in produtos] + [0]) or 0
-        self.tabulator.replace_data(produtos)
+        self.tab_cart.replace_data(produtos)
     
     def form_show(self, **event_args):
-        if self.tabs_1.active_tab_index == 1:
-            self.tabulator.on("tableBuilt", self.load_produtos)
-        elif self.tabs_1.active_tab_index == 0:
-            pass
-            # for atributo in ["departamentos", "classificacoes", "marcas", "grupos"]:
-            #     nome = atributos_produtos[atributo]
-            #     getattr(self, f"select_{atributo}").items = self.data[atributo]
-                # getattr(self, f"select_{atributo}").selected = self.filters["Value"].get("Codigo" + nome)
-                
+        self.tab_cart.on("tableBuilt", self.load_produtos)               
 
     def tabs_1_tab_click(self, **event_args):
         self.form_show()
@@ -81,35 +73,34 @@ class PreCadastroForm(PreCadastroFormTemplate):
 
     def btn_add_click(self, **event_args):
         self.last_id += 1
-        self.tabulator.add_row({'id': self.last_id}, False)
+        self.tab_cart.add_row({'id': self.last_id}, False)
 
     def btn_remove_click(self, **event_args):
         self.enable_buttons([])
-        selected_indexes = [r.get_index() for r in self.tabulator.get_selected_rows()]
-        self.tabulator.delete_row(selected_indexes)        
-        self.enable_buttons(self.tabulator.get_selected_data())
+        selected_indexes = [r.get_index() for r in self.tab_cart.get_selected_rows()]
+        self.tab_cart.delete_row(selected_indexes)        
+        self.enable_buttons(self.tab_cart.get_selected_data())
         self.save_data([])
 
     def btn_create_click(self, **event_args):
         self.enable_buttons([])
-        selected_data = self.tabulator.get_selected_data()
-        data = self.tabulator.get_data()
+        selected_data = self.tab_cart.get_selected_data()
+        data = self.tab_cart.get_data()
         for r in selected_data:
             i = next(iter([i for i, e in enumerate(data) if e['id'] == r['id']]))
             try:
                 resp = anvil.server.call('upsert_produto', r)
-                print(resp)
                 resp['id'] = r['id']
                 resp['ValorCusto'] = r['ValorCusto']
                 resp['ValorVenda'] = r['ValorVenda']
                 data[i] = resp
-                self.tabulator.replace_data(data)
+                self.tab_cart.replace_data(data)
                 self.save_data(data)
             except Exception as e:
                 routing.alert(e.message, title='Erro ao gravar produto', role='error')
-                self.enable_buttons(self.tabulator.get_selected_data())
+                self.enable_buttons(self.tab_cart.get_selected_data())
                 return
-        self.enable_buttons(self.tabulator.get_selected_data())        
+        self.enable_buttons(self.tab_cart.get_selected_data())        
                 
     def enable_buttons(self, selected_data):
         # enable/disable remove button if there is a selected row
@@ -122,15 +113,13 @@ class PreCadastroForm(PreCadastroFormTemplate):
     def save_data(self, data = None):
         # store data locally in the browser
         if not data:
-            data = self.tabulator.get_data()
+            data = self.tab_cart.get_data()
         produtos = [dict(r) for r in data]
         print('save_data')
-        print(produtos)
         local_storage[self.key_carrinho()] = produtos
 
     ### helper functions
     def get_source(self, cell):
-        print(cell)
         field = cell.getField()
         if field in ['CodigoModelo', 'CodigoMaterial']:
             row = cell.getData()
@@ -186,10 +175,14 @@ class PreCadastroForm(PreCadastroFormTemplate):
         data['ReferenciaFabricante'] = (data['ReferenciaFabricante'] or '') + '!'
         self.last_id += 1
         data['id'] = self.last_id
-        self.tabulator.add_row(data, False, row.getIndex())
+        self.tab_cart.add_row(data, False, row.getIndex())
 
     ### search
     def btn_search_click(self, **event_args):
+        try:
+            dias_cadastro = number(self.inp_dias_cadastro.text.strip())
+        except:
+            dias_cadastro = None
         self.filters = {
             "CodigoDepartamento": self.select_departamento.selected_value,
             "CodigoClassificacao": self.select_classificacao.selected_value,
@@ -197,80 +190,107 @@ class PreCadastroForm(PreCadastroFormTemplate):
             "CodigoModelo": self.select_modelo.selected_value,
             "CodigoMaterial": self.select_material.selected_value,
             "CodigoMarca": self.select_marca.selected_value,
-            # "RefComplemento": self.inp_ref_complemento.text.strip(),
-            # "MaxDiasProduto": self.select_max_dias_produto.selected_value,
+            "RefComplemento": self.inp_ref_complemento.text.strip(),
+            "MaxDiasProduto": dias_cadastro,
         }
-        # store filters for user
-        produtos = anvil.server.call("get_produtos", filters=self.filters)
-        print(produtos)
+        produtos = anvil.server.call("get_produtos", 
+                                     filters=self.filters,
+                                     expand_relations=False, 
+                                     expand_produto_estoque=False)
+        self.tab_search.replace_data(produtos)
 
+    def btn_send_to_cart_click(self, **event_args):
+        for r in self.tab_search.get_selected_data():
+            self.last_id += 1
+            self.tab_cart.add_row({'id': self.last_id, **r}, False)
+
+    def btn_copy_ids_click(self, **event_args):
+        """This method is called when the button is clicked"""
+        pass    
+    
     def select_grupo_change(self, **event_args):
         grupo = self.select_grupo.selected_value
         self.select_modelo.items = self.data.grupo_modelos.get(grupo, [])
         self.select_material.items = self.data.grupo_materiais.get(grupo, [])
         self.select_modelo.enabled = bool(grupo)
         self.select_material.enabled = bool(grupo)
-    
-    def format_tab_pesquisa(self):
-        ### tabulator options
-        self.tab_pequisa.options["layout"] = "fitDataFill"
-        self.tab_pequisa.options["row_height"] = 40
-        self.tab_pequisa.options["langs"] = tabulator_utils.extra_langs
 
+    def cell_editable(self, cell):
+        data = cell.getRow().getData()
+        return not bool(data.get('CodigoProduto'))
+    
+    def format_tab_search(self):
+        ### tabulator options
+        self.tab_search.options.update({
+            "layout": "fitDataFill",
+            "row_height": 60,
+            "langs": tabulator_utils.extra_langs,
+            "pagination": False,
+            "placeholder": "Sem dados para exibir",
+        })
+    
         ### column definitions
-        # header_filter_attrs = {"header_filter": "list", "header_filterParams": self.lookup_params, **self.lookup_attrs}
-        header_filter_attrs = {**self.lookup_attrs}
-        self.tab_pequisa.columns = [
+        col_attrs = {**self.col_attrs, 'editable': self.cell_editable}
+        lookup_attrs = {**self.lookup_attrs, 'editable': self.cell_editable}
+        self.tab_search.columns = [
             row_selection_column,
-            {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": self.fmt_link_codigo, **self.col_attrs},
-            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **header_filter_attrs},
-            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, **header_filter_attrs},
-            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, **header_filter_attrs},
-            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, **header_filter_attrs},
-            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, "headerFilter": "input", **self.col_attrs},
-            {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, **self.col_attrs}
+            {"title": "Imagem", "field": "AnexoPadrao.Thumb", "minWidth": 80, "formatter": "image", 
+             "formatterParams": {"height":"60px", "width":"80px"}, **col_attrs},
+            {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": self.fmt_link_codigo, **col_attrs},
+            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **lookup_attrs},
+            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, **lookup_attrs},
+            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, **lookup_attrs},
+            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, **lookup_attrs},
+            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, **lookup_attrs},
+            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, **lookup_attrs},
+            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **col_attrs},
+            {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, **col_attrs}
         ]
 
         ### table events
-        # self.tab_pequisa.on("row_selection_changed", lambda data, rows: self.enable_buttons(data))
-        self.tab_pequisa.on("table_built", lambda: self.tab_pequisa.setLocale("pt-br"))
+        # self.tab_search.on("row_selection_changed", lambda data, rows: self.enable_buttons(data))
+        self.tab_search.on("table_built", lambda: self.tab_search.setLocale("pt-br"))
+
+        def data_loading(data):
+            print(f"data_loading: {len(data) if data else 0}")
+        self.tab_search.on('dataLoading', data_loading)
     
-    def format_tabulator(self):
+    def format_tab_cart(self):
         ### tabulator options
-        self.tabulator.options["layout"] = "fitDataFill"
-        self.tabulator.options["row_height"] = 40
-        self.tabulator.options["langs"] = tabulator_utils.extra_langs
+        self.tab_cart.options["layout"] = "fitDataFill"
+        self.tab_cart.options["row_height"] = 40
+        self.tab_cart.options["langs"] = tabulator_utils.extra_langs
 
         ### column definitions
-        self.tabulator.columns = [
+        col_attrs = {**self.col_attrs, 'editable': self.cell_editable}
+        lookup_attrs = {**self.lookup_attrs, 'editable': self.cell_editable}
+        self.tab_cart.columns = [
             row_selection_column,
-            {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": self.fmt_link_codigo, **self.col_attrs},
-            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, **self.lookup_attrs},
-            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **self.col_attrs},
-            {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, **self.col_attrs},
-            {"title": "Custo", "field": "ValorCusto", "minWidth": 80, "editor": "number", **self.col_attrs},
-            {"title": "Preço", "field": "ValorVenda", "minWidth": 80, "editor": "number", **self.col_attrs},
-            {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, **self.lookup_attrs},
-            {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, **self.lookup_attrs},
-            {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, **self.col_attrs},
+            {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": self.fmt_link_codigo, **col_attrs},
+            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **lookup_attrs},
+            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, **lookup_attrs},
+            {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, **lookup_attrs},
+            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 120, **lookup_attrs},
+            {"title": "Material", "field": "CodigoMaterial", "minWidth": 120, **lookup_attrs},
+            {"title": "Marca", "field": "CodigoMarca", "minWidth": 150, **lookup_attrs},
+            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **col_attrs},
+            {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, **col_attrs},
+            {"title": "Custo", "field": "ValorCusto", "minWidth": 80, "editor": "number", **col_attrs},
+            {"title": "Preço", "field": "ValorVenda", "minWidth": 80, "editor": "number", **col_attrs},
+            {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, **lookup_attrs},
+            {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, **lookup_attrs},
+            {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, **col_attrs},
             {'formatter': lambda cell: consts.clone_icon, 'cell_click': self.clone_click, "frozen": "right", **self.btn_attrs},
         ]
 
         ### table events
-        self.tabulator.on("row_selection_changed", lambda data, rows: self.enable_buttons(data))
-        self.tabulator.on("table_built", lambda: self.tabulator.setLocale("pt-br"))
-        self.tabulator.on("data_changed", lambda data: self.save_data(data))
+        self.tab_cart.on("row_selection_changed", lambda data, rows: self.enable_buttons(data))
+        self.tab_cart.on("table_built", lambda: self.tab_cart.setLocale("pt-br"))
+        self.tab_cart.on("data_changed", lambda data: self.save_data(data))
 
         def cell_edited(cell):
             # clear modelo and material when changing grupo
             if cell.get_field() == "CodigoGrupo":
                 cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})            
-        self.tabulator.on("cell_edited", cell_edited)
+        self.tab_cart.on("cell_edited", cell_edited)
 
