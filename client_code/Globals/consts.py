@@ -28,7 +28,6 @@ pedido_arquivo_form = "pedido/arquivo"
 cache_expiration_minutes = 60 * 24  # 1 day
 tagone_base_url = "https://modaverao.tagone.com.br"
 key_selecionados = "produtos-selecionados"
-key_produtos_cadastro = "produtos-dados-cadastro"
 
 run_tests = "run_tests"
 

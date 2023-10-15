@@ -10,12 +10,17 @@ from anvil.tables import app_tables
 from anvil_extras import routing
 from anvil_extras.storage import local_storage
 import json
+from datetime import datetime
 from anvil.js.window import document 
 JsProxyType = type(document)
 
 from ...Globals import consts, tabulator_utils
 from ..data import get_items_produtos_atributos, get_grupo_modelos, get_grupo_materiais, atributos_produtos, remap_produto_list
 from tabulator.Tabulator import row_selection_column
+
+key_products = "produtos-dados-cadastro"
+key_carts = 'product-carts'
+key_new = 'new-product'
 
 def list_tuple_to_dict(lst):
     return [{'label': t[0], 'value': t[1]} for t in lst]
@@ -40,7 +45,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
 
         self.last_id = 0
         self.select_carrinho.selected_value = self.select_carrinho.items[0]
-        self.key_carrinho = lambda: f'{consts.key_produtos_cadastro}-{self.select_carrinho.selected_value}'
 
         self.init_components(**properties)
         
@@ -52,7 +56,49 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.select_grupo.items = self.data.grupos
         self.select_marca.items = self.data.marcas        
         self.select_grupo_change()
-        self.format_tab_search()        
+        self.format_tab_search()
+
+    def load_cart(self, selected_cart=None):
+        self.carts = local_storage.get(key_carts, [])
+        if not len(self.carts):
+            self.new_cart()
+        self.select_carrinho.items = self.carts + [('+ Adicionar carrinho', key_new)]
+
+        if not selected_cart:
+            selected_cart = self.carts[-1][1]
+        self.select_carrinho.selected_value = selected_cart
+        produtos = local_storage.get(selected_cart, [])
+        self.last_id = max([p.get('id') or 0 for p in produtos] + [0]) or 0
+        self.tab_cart.replace_data(produtos)
+
+    def new_cart(self):
+        now = datetime.now()        
+        item = (now.strftime("NOVO CARRINHO %d/%m %H:%M"), f'{key_products}-{now.isoformat()}')
+        self.carts.append(item)
+        local_storage[key_carts] = self.carts        
+        return item
+    
+    def select_carrinho_change(self, **event_args):
+        if self.select_carrinho.selected_value == key_new:
+            self.new_cart()
+        self.load_cart(self.select_carrinho.selected_value)
+
+    def btn_cart_remove_click(self, **event_args):        
+        if len(self.tab_cart.get_data()):
+            c = confirm("Existem produtos no carrinho. Tem certeza que deseja removê-lo?")
+            if not c:
+                return
+
+        selected_cart = self.select_carrinho.selected_value
+        local_storage.pop(selected_cart)
+        cart = next(iter([cart for cart in self.carts if cart[1] == selected_cart]))
+        self.carts.remove(cart)
+        local_storage[key_carts] = self.carts
+        self.load_cart()
+
+    def btn_cart_edit_click(self, **event_args):
+        """This method is called when the button is clicked"""
+        pass
     
     def load_data(self):
         print('load data')
@@ -61,13 +107,10 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.data.grupo_materiais = get_grupo_materiais()
 
     def load_produtos(self):
-        print('load produtos')
-        produtos = local_storage.get(self.key_carrinho(), [])
-        self.last_id = max([p.get('id') or 0 for p in produtos] + [0]) or 0
-        self.tab_cart.replace_data(produtos)
+        pass
     
     def form_show(self, **event_args):
-        self.tab_cart.on("tableBuilt", self.load_produtos)               
+        self.tab_cart.on("tableBuilt", self.load_cart)
 
     def tabs_1_tab_click(self, **event_args):
         self.form_show()
@@ -119,8 +162,8 @@ class PreCadastroForm(PreCadastroFormTemplate):
             data = self.tab_cart.get_data()
         produtos = [dict(r) for r in data]
         print('save_data')
-        print(produtos)
-        local_storage[self.key_carrinho()] = produtos
+        print(produtos)        
+        local_storage[self.select_carrinho.selected_value] = produtos
 
     ### helper functions
     def get_source(self, cell):
@@ -307,4 +350,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
             if cell.get_field() == "CodigoGrupo":
                 cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})            
         self.tab_cart.on("cell_edited", cell_edited)
+
+
+
+
+
 

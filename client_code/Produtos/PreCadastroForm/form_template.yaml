@@ -18,17 +18,33 @@ components:
       visible: true
       font_size: ''
     type: form:dep_hx0f2ricv2qsv:Tabs
-    layout_properties: {expand: true}
+    layout_properties: {expand: false}
     data_bindings: []
     event_bindings: {tab_click: tabs_1_tab_click}
-  - name: select_carrinho
-    properties:
-      include_placeholder: true
-      placeholder: Escolha um carrinho...
-      items: [<PADRÃO>, + Adicionar carrinho]
-    type: DropDown
-    layout_properties: {}
-    data_bindings: []
+  - name: flow_panel_3
+    properties: {align: right}
+    type: FlowPanel
+    components:
+    - name: select_carrinho
+      properties:
+        include_placeholder: true
+        placeholder: Escolha um carrinho...
+        items: [+ Adicionar carrinho]
+      type: DropDown
+      layout_properties: {width: null, expand: false}
+      data_bindings: []
+      event_bindings: {change: select_carrinho_change}
+    - name: btn_cart_edit
+      properties: {text: '', icon: 'fa:edit'}
+      type: Button
+      layout_properties: {}
+      event_bindings: {click: btn_cart_edit_click}
+    - name: btn_cart_remove
+      properties: {text: '', icon: 'fa:remove'}
+      type: Button
+      layout_properties: {}
+      event_bindings: {click: btn_cart_remove_click}
+    layout_properties: {expand: true}
 - name: panel_pesquisa
   properties: {visible: false}
   type: ColumnPanel
@@ -101,6 +117,10 @@ components:
         type: Button
         event_bindings: {click: btn_copy_ids_click}
         layout_properties: {}
+    - name: timer_1
+      properties: {}
+      type: Timer
+      layout_properties: {row: BRHVQH, width_xs: 3, col_xs: 9}
   - name: tab_search
     properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
       pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
