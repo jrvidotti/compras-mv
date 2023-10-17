@@ -34,6 +34,11 @@ components:
       layout_properties: {width: null, expand: false}
       data_bindings: []
       event_bindings: {change: select_carrinho_change}
+    - name: btn_cart_add
+      properties: {text: '', icon: 'fa:plus'}
+      type: Button
+      layout_properties: {}
+      event_bindings: {click: btn_cart_add_click}
     - name: btn_cart_edit
       properties: {text: '', icon: 'fa:edit'}
       type: Button

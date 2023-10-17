@@ -44,8 +44,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.btn_attrs = {'width': 40, 'hoz_align': "center", "headerSort": False, **self.col_attrs}
 
         self.last_id = 0
-        self.select_carrinho.selected_value = self.select_carrinho.items[0]
-
         self.init_components(**properties)
         
         self.load_data()
@@ -59,13 +57,18 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.format_tab_search()
 
     def load_cart(self, selected_cart=None):
-        self.carts = local_storage.get(key_carts, [])
-        if not len(self.carts):
+        self.carts = local_storage.get(key_carts, {})
+
+        # workaround, delete it
+        if not isinstance(self.carts, dict):
+            self.carts = {}
+        
+        if not self.carts:
             self.new_cart()
-        self.select_carrinho.items = self.carts + [('+ Adicionar carrinho', key_new)]
+        self.select_carrinho.items = [c['name'], c['id'] for c in self.carts.items()]
 
         if not selected_cart:
-            selected_cart = self.carts[-1][1]
+            selected_cart = self.carts[-1]['id']
         self.select_carrinho.selected_value = selected_cart
         produtos = local_storage.get(selected_cart, [])
         self.last_id = max([p.get('id') or 0 for p in produtos] + [0]) or 0
@@ -73,16 +76,21 @@ class PreCadastroForm(PreCadastroFormTemplate):
 
     def new_cart(self):
         now = datetime.now()        
-        item = (now.strftime("NOVO CARRINHO %d/%m %H:%M"), f'{key_products}-{now.isoformat()}')
+        item = {
+            'id': f'{key_products}-{now.isoformat()}',
+            'name': now.strftime("NOVO CARRINHO %d/%m %H:%M"), 
+        }
         self.carts.append(item)
         local_storage[key_carts] = self.carts        
         return item
     
     def select_carrinho_change(self, **event_args):
-        if self.select_carrinho.selected_value == key_new:
-            self.new_cart()
         self.load_cart(self.select_carrinho.selected_value)
 
+    def btn_cart_add_click(self, **event_args):
+        cart = self.new_cart()    
+        self.load_cart(cart[1])
+    
     def btn_cart_remove_click(self, **event_args):        
         if len(self.tab_cart.get_data()):
             c = confirm("Existem produtos no carrinho. Tem certeza que deseja removê-lo?")
@@ -97,8 +105,10 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.load_cart()
 
     def btn_cart_edit_click(self, **event_args):
-        """This method is called when the button is clicked"""
-        pass
+        t = TextBox(placeholder="Nome do carrinho", text=self.select_carrinho.selected_value)
+        alert(content=t,
+            title="Informe o nome do carrinho")
+        print(f"You entered: {t.text}")
     
     def load_data(self):
         print('load data')
@@ -350,6 +360,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             if cell.get_field() == "CodigoGrupo":
                 cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})            
         self.tab_cart.on("cell_edited", cell_edited)
+
 
 
 
