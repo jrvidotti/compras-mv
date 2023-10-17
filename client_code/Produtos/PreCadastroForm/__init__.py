@@ -33,11 +33,15 @@ tabulator_options = {
 def list_tuple_to_dict(lst):
     return [{'label': t[0], 'value': t[1]} for t in lst]
 
-def cart_index(id):
-    index = next(iter([i for cart, i in enumerate(self.carts) if cart.id == id]))
-    return index
-
-
+def proxy_to_dict(obj):
+    if type(obj) == list:
+        return [proxy_to_dict(item) for item in obj]
+    if type(obj).__name__ == 'Proxy':
+        obj = dict(obj)        
+    if type(obj) == dict:
+        return {k: proxy_to_dict(obj[k]) for k in obj}
+    return obj
+    
 @routing.route(consts.produto_pre, title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}", full_width_row=True)
 class PreCadastroForm(PreCadastroFormTemplate):    
     def __init__(self, **properties):
@@ -178,14 +182,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         print('cart_save_data')
         if not data:
             data = self.tab_cart.get_data()
-        def row_to_dict(row):
-            print(type(row))
-            row = dict(row)
-            if 'Anexo' in row:
-                row['Anexo'] = [row_to_dict(a) for a in row['Anexo']]
-            return row
-        produtos = [row_to_dict(r) for r in data]
-        print(produtos)
+        produtos = proxy_to_dict(data)
         cart_products_store[self.select_carrinho.selected_value] = produtos
 
     ### helper functions
