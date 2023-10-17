@@ -1106,6 +1106,6 @@ element.style {
 }
 
 /* Hide images with empty source */
-img[src=""] {
+img[src=""], img[src="undefined"], img[src="null"] {
     display: none;
 }

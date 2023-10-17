@@ -108,19 +108,19 @@ components:
         layout_properties: {}
       - name: btn_send_to_cart
         properties: {role: outlined-button, align: center, tooltip: '', border: '',
-          enabled: true, foreground: '', visible: true, text: Adicionar ao carrinho ativo,
+          enabled: false, foreground: '', visible: true, text: Adicionar ao carrinho ativo,
           font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
           italic: false, background: '', bold: false, underline: false, icon: 'fa:cart-plus'}
         type: Button
         event_bindings: {click: btn_send_to_cart_click}
         layout_properties: {}
-      - name: btn_copy_ids
+      - name: btn_search_copy
         properties: {role: outlined-button, align: center, tooltip: '', border: '',
           enabled: false, foreground: '', visible: true, text: Copiar códigos, font_size: null,
           font: '', spacing_above: small, icon_align: left, spacing_below: small,
           italic: false, background: '', bold: false, underline: false, icon: 'fa:copy'}
         type: Button
-        event_bindings: {click: btn_copy_ids_click}
+        event_bindings: {click: btn_search_copy_click}
         layout_properties: {}
     - name: timer_1
       properties: {}
@@ -183,13 +183,13 @@ components:
       type: Button
       layout_properties: {}
       event_bindings: {click: btn_create_click}
-    - name: btn_copy_ids_copy_1
+    - name: btn_cart_copy
       properties: {role: outlined-button, align: center, tooltip: '', border: '',
         enabled: false, foreground: '', visible: true, text: Copiar códigos, font_size: null,
         font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
         background: '', bold: false, underline: false, icon: 'fa:copy'}
       type: Button
-      event_bindings: {click: btn_copy_ids_click}
+      event_bindings: {click: btn_cart_copy_click}
   - name: tab_cart
     properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
       pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,

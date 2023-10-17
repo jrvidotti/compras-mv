@@ -11,9 +11,10 @@ from anvil_extras import routing
 from anvil_extras.storage import indexed_db
 import json
 from datetime import datetime
-from anvil.js.window import document 
+from anvil.js.window import document, navigator
 JsProxyType = type(document)
 
+from ..AnexoDialog import AnexoDialog
 from ...Globals import consts, tabulator_utils, AttributeDict
 from ..data import get_items_produtos_atributos, get_grupo_modelos, get_grupo_materiais, atributos_produtos, remap_produto_list
 from tabulator.Tabulator import row_selection_column
@@ -59,7 +60,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.lookup_attrs = {"editor": "list", "formatter": self.cell_fmt, "editorParams": self.lookup_params, **self.col_attrs}
         self.btn_attrs = {'width': 40, 'hoz_align': "center", "headerSort": False, **self.col_attrs}
 
-        self.last_id = 0
         self.init_components(**properties)
         
         self.load_data()
@@ -83,8 +83,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
             cart_id = list(cart_data_store)[-1]
             self.select_carrinho.selected_value = cart_id
         produtos = cart_products_store.get(cart_id, [])
-        print(produtos)
-        self.last_id = max([p.get('id') or 0 for p in produtos] + [0]) or 0
         self.tab_cart.replace_data(produtos)
 
     def new_cart(self):
@@ -123,7 +121,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
             self.load_cart()
     
     def load_data(self):
-        print('load data')
         self.data = get_items_produtos_atributos()
         self.data.grupo_modelos = get_grupo_modelos()
         self.data.grupo_materiais = get_grupo_materiais()
@@ -140,8 +137,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.panel_carrinho.visible = self.tabs_1.active_tab_index == 1
 
     def btn_add_click(self, **event_args):
-        self.last_id += 1
-        self.tab_cart.add_row({'id': self.last_id, 'AnexoThumb': '', 'AnexoUrl': ''}, False)
+        self.tab_cart.add_row({'id': self.get_next_id()}, False)
 
     def btn_remove_click(self, **event_args):
         self.cart_enable_buttons([])
@@ -158,7 +154,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             i = next(iter([i for i, e in enumerate(data) if e['id'] == r['id']]))
             try:
                 resp = anvil.server.call('upsert_produto', r)
-                resp['id'] = r['id']
+                resp['id'] = resp['CodigoProduto']
                 resp['ValorCusto'] = r['ValorCusto']
                 resp['ValorVenda'] = r['ValorVenda']
                 data[i] = resp
@@ -170,22 +166,34 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 return
         self.cart_enable_buttons(self.tab_cart.get_selected_data())        
                 
+    def search_enable_buttons(self, selected_data):
+        # enable/disable remove button if there is a selected row
+        some_row_is_selected = bool(len(selected_data))
+        self.btn_send_to_cart.enabled = some_row_is_selected
+        self.btn_search_copy.enabled = some_row_is_selected
+
     def cart_enable_buttons(self, selected_data):
         # enable/disable remove button if there is a selected row
         some_row_is_selected = bool(len(selected_data))
         self.btn_remove.enabled = some_row_is_selected
+        self.btn_cart_copy.enabled = some_row_is_selected
         # enable/disable create button if there is a selected row and any of it not have a CodigoProduto set
         some_row_has_not_codigo = len([r for r in selected_data if not r.get('CodigoProduto')])
         self.btn_create.enabled = some_row_is_selected and some_row_has_not_codigo
-
+    
     def cart_save_data(self, data = None):
-        print('cart_save_data')
         if not data:
             data = self.tab_cart.get_data()
         produtos = proxy_to_dict(data)
         cart_products_store[self.select_carrinho.selected_value] = produtos
 
     ### helper functions
+    def get_next_id(self):
+        data = self.tab_cart.get_data()
+        init = 10000000
+        last_id = max([p.get('id') or 0 for p in data] + [init]) or init
+        return last_id + 1
+    
     def get_source(self, cell):
         field = cell.getField()
         if field in ['CodigoModelo', 'CodigoMaterial']:
@@ -232,18 +240,60 @@ class PreCadastroForm(PreCadastroFormTemplate):
                         {value}
                     </span>
                 </a>""" 
-        return None        
+        return None
+
+    def fmt_image(self, cell, **kwargs):
+        src = cell.get_value()
+        if src:
+            height = kwargs.get('height', '60px')
+            width = kwargs.get('width', '80px')
+            return f'<img src="{src}" style="height: {height}; width: {width};">'
+        else:
+            data = cell.get_row().get_data()
+            if data.get('CodigoProduto'):
+                return consts.icons.upload
+            else:
+                return ''
     
     ### click events
-    def clone_click(self, e, cell):
+    def product_clone_click(self, e, cell):
         row = cell.get_row()
         data = dict(row.get_data())
-        del data['CodigoProduto']
+        delete_keys = ['CodigoProduto', 'AnexoThumb', 'AnexoUrl', 'Anexo']
+        for k in delete_keys:
+            if k in data:
+                del data[k]
         data['ReferenciaFabricante'] = (data['ReferenciaFabricante'] or '') + '!'
-        self.last_id += 1
-        data['id'] = self.last_id
+        data['id'] = self.get_next_id()
         self.tab_cart.add_row(data, False, row.getIndex())
 
+    def product_remove_click(self, e, cell):
+        data = cell.get_row().get_data()
+        self.tab_cart.delete_row(data['id'])
+
+    def attachment_click(self, e, cell):
+        data = cell.get_row().get_data()
+        codigo = data.get('CodigoProduto')
+        if not codigo:
+            return
+
+        url = data.get('AnexoUrl')
+        if url:
+            alert(content=Image(source=url), large=True)
+        else:
+            d = AnexoDialog(codigo_produto=codigo)
+            url = alert(
+                d,
+                dismissible=True,
+                buttons=None,
+                role="uppy",
+                large=True,
+            )
+            if url:
+                data['AnexoThumb'] = url
+                data['AnexoUrl'] = url
+                self.tab_cart.update_or_add_data([data])
+    
     ### search
     def btn_search_click(self, **event_args):
         try:
@@ -251,7 +301,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
         except Exception as e:
             print(e)
             dias_cadastro = None
-        print(dias_cadastro)
         self.filters = {
             "CodigoDepartamento": self.select_departamento.selected_value,
             "CodigoClassificacao": self.select_classificacao.selected_value,
@@ -282,7 +331,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
         for r in items:
             codigo = r['CodigoProduto']
             produto = dict(r)
-            print(produto)
             row = self.tab_cart.get_row(codigo)
             if row:
                 self.tab_cart.delete_row(codigo)
@@ -293,10 +341,25 @@ class PreCadastroForm(PreCadastroFormTemplate):
              style="success").show()        
         self.tab_search.deselect_row()
     
-    def btn_copy_ids_click(self, **event_args):
-        self.tab_search.get_selected_data()
-        """This method is called when the button is clicked"""
-        pass
+    def btn_search_copy_click(self, **event_args):
+        data = self.tab_search.get_selected_data()
+        self.copy_to_clipboard(data)
+
+    def btn_cart_copy_click(self, **event_args):
+        data = self.tab_cart.get_selected_data()
+        self.copy_to_clipboard(data)
+
+    def copy_to_clipboard(self, data):
+        codigos = [r['CodigoProduto'] for r in data if r['CodigoProduto']]
+        if len(codigos):
+            navigator.clipboard.writeText("\r\n".join([str(c) for c in codigos]))
+            Notification(f"{len(codigos)} códigos copiados.",
+                title="Códigos copiados",
+                style="success").show()                    
+        else:
+            Notification(f"Nenhum código copiado.",
+                title="Copiar código",
+                style="warning").show()    
     
     def select_grupo_change(self, **event_args):
         grupo = self.select_grupo.selected_value
@@ -333,7 +396,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         ]
 
         ### table events
-        # self.tab_search.on("row_selection_changed", lambda data, rows: self.cart_enable_buttons(data))
+        self.tab_search.on("row_selection_changed", lambda data, rows: self.search_enable_buttons(data))
         self.tab_search.on("table_built", lambda: self.tab_search.setLocale("pt-br"))
 
         def data_loading(data):
@@ -350,8 +413,8 @@ class PreCadastroForm(PreCadastroFormTemplate):
         lookup_attrs = {**self.lookup_attrs}
         self.tab_cart.columns = [
             row_selection_column,
-            {"title": "Imagem", "field": "AnexoThumb", "minWidth": 80, "formatter": "image", 
-             "formatterParams": {"height":"60px", "width":"80px"}, **col_attrs},
+            {"title": "Imagem", "field": "AnexoThumb", "minWidth": 80, 'hoz_align': "center",
+             'cell_click': self.attachment_click, "formatter": self.fmt_image, **col_attrs},
             {"title": "Código", "field": "CodigoProduto", "minWidth": 80, "formatter": self.fmt_link_codigo, **col_attrs},
             {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **lookup_attrs},
             {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, **lookup_attrs},
@@ -366,7 +429,8 @@ class PreCadastroForm(PreCadastroFormTemplate):
             {"title": "Grupo tamanho", "field": "CodigoProdutoTamanhoGrupo", "minWidth": 150, **lookup_attrs},
             {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, **lookup_attrs},
             {"title": "Anotação", "field": "Anotacao", "minWidth": 200, "editor": "textarea", "editorParams": {"verticalNavigation": "editor"}, **col_attrs},
-            {'formatter': lambda cell: consts.clone_icon, 'cell_click': self.clone_click, "frozen": "right", **self.btn_attrs},
+            {'formatter': lambda cell: consts.clone_icon, 'cell_click': self.product_clone_click, "frozen": "right", **self.btn_attrs},
+            {'formatter': lambda cell: consts.trash_icon, 'cell_click': self.product_remove_click, "frozen": "right", **self.btn_attrs},
         ]
 
         ### table events
