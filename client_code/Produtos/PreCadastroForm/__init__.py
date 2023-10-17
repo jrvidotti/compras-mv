@@ -79,6 +79,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             cart_id = list(cart_data_store)[-1]
             self.select_carrinho.selected_value = cart_id
         produtos = cart_products_store.get(cart_id, [])
+        print(produtos)
         self.last_id = max([p.get('id') or 0 for p in produtos] + [0]) or 0
         self.tab_cart.replace_data(produtos)
 
@@ -182,6 +183,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             row = dict(row)
             if 'Anexo' in row:
                 row['Anexo'] = [row_to_dict(a) for a in row['Anexo']]
+            return row
         produtos = [row_to_dict(r) for r in data]
         print(produtos)
         cart_products_store[self.select_carrinho.selected_value] = produtos
@@ -248,9 +250,11 @@ class PreCadastroForm(PreCadastroFormTemplate):
     ### search
     def btn_search_click(self, **event_args):
         try:
-            dias_cadastro = number(self.inp_dias_cadastro.text.strip())
-        except:
+            dias_cadastro = int(self.inp_dias_cadastro.text.strip())
+        except Exception as e:
+            print(e)
             dias_cadastro = None
+        print(dias_cadastro)
         self.filters = {
             "CodigoDepartamento": self.select_departamento.selected_value,
             "CodigoClassificacao": self.select_classificacao.selected_value,
@@ -293,6 +297,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.tab_search.deselect_row()
     
     def btn_copy_ids_click(self, **event_args):
+        self.tab_search.get_selected_data()
         """This method is called when the button is clicked"""
         pass
     

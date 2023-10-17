@@ -61,6 +61,7 @@ def get_produtos(filters: dict, expand_relations=True, expand_produto_estoque=Tr
     if "MaxDiasProduto" in filters and filters["MaxDiasProduto"]:
         max_data = str(datetime.now() - timedelta(days=int(filters["MaxDiasProduto"])))[:10]
         filterStr += f" and (DataCriacao ge {max_data} or ProdutoCompra/DataUltimaCompra ge {max_data})"
+    print(f'filterStr: {filterStr}')
 
     expand = ["ProdutoCompra","ProdutoPreco","Referencias","Anexo"] if not expand_relations else None
     if expand and expand_produto_estoque:
