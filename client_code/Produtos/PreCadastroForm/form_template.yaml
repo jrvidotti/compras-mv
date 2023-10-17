@@ -122,6 +122,13 @@ components:
         type: Button
         event_bindings: {click: btn_copy_ids_click}
         layout_properties: {}
+      - name: btn_copy_ids_copy_2
+        properties: {role: outlined-button, align: center, tooltip: '', border: '',
+          enabled: false, foreground: '', visible: true, text: Copiar códigos, font_size: null,
+          font: '', spacing_above: small, icon_align: left, spacing_below: small,
+          italic: false, background: '', bold: false, underline: false, icon: 'fa:copy'}
+        type: Button
+        event_bindings: {click: btn_copy_ids_click}
     - name: timer_1
       properties: {}
       type: Timer
@@ -183,6 +190,13 @@ components:
       type: Button
       layout_properties: {}
       event_bindings: {click: btn_create_click}
+    - name: btn_copy_ids_copy_1
+      properties: {role: outlined-button, align: center, tooltip: '', border: '',
+        enabled: false, foreground: '', visible: true, text: Copiar códigos, font_size: null,
+        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
+        background: '', bold: false, underline: false, icon: 'fa:copy'}
+      type: Button
+      event_bindings: {click: btn_copy_ids_click}
   - name: tab_cart
     properties: {role: '', pagination: true, index: id, height: '', header_visible: true,
       pagination_size: 5, border: '', visible: true, auto_columns: null, spacing_above: small,
