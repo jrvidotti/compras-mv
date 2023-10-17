@@ -361,9 +361,3 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})            
         self.tab_cart.on("cell_edited", cell_edited)
 
-
-
-
-
-
-

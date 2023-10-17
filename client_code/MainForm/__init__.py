@@ -125,8 +125,6 @@ class MainForm(MainFormTemplate):
                     d.login_err_lbl.visible = True
 
 
-
-
 routing.logger.debug = True  # Toggle this setting for logging print statements
 routing.clear_cache()
 routing.launch()
