@@ -172,7 +172,9 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                     write_rng(row, 7, row, 9, grupo, f_emphasis)
                     row += 2
                     for referencia, produto in grupo_produtos.items():
+                        print(f"referencia, produto: {referencia}, {produto}")
                         for cor, tamanhos in produto["ProdutoEstoque"].items():
+                            print(f"cor, tamanhos: {cor}, {tamanhos}")
                             # row += 1
                             write(row, 3, consts.produto_produto, f_title)
                             write_rng(row, 4, row, 5, referencia, f_emphasis)
@@ -233,6 +235,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
 
                             col_total_empresa = qt_col_inicial + qt_tamanhos + 1 + qt_empresas + 1
                             col_metadata = col_total_empresa + 3
+                            print(f"col_metadata: {col_metadata}")
 
                             for i, (tamanho, produto_estoque) in enumerate(tamanhos.items()):
                                 write(row, 9 + i, tamanho, f_title)
