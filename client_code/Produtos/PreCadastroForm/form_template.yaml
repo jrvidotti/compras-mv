@@ -4,7 +4,7 @@ container:
   event_bindings: {show: form_show}
 components:
 - name: flow_panel_1
-  properties: {vertical_align: middle}
+  properties: {vertical_align: middle, spacing_above: none, spacing_below: none, border: ''}
   type: FlowPanel
   layout_properties: {grid_position: 'LOHDLJ,LSDAUG', full_width_row: true}
   components:
@@ -22,7 +22,7 @@ components:
     data_bindings: []
     event_bindings: {tab_click: tabs_1_tab_click}
   - name: flow_panel_3
-    properties: {align: right}
+    properties: {align: right, spacing_above: none, spacing_below: none}
     type: FlowPanel
     components:
     - name: select_carrinho
@@ -56,7 +56,7 @@ components:
   layout_properties: {grid_position: 'KNCJJZ,LJZVQS', full_width_row: true}
   components:
   - name: grid_panel_1
-    properties: {spacing_above: none}
+    properties: {spacing_above: small}
     type: GridPanel
     layout_properties: {grid_position: 'TGRFDH,JSYXLY', full_width_row: true}
     components:
@@ -94,7 +94,7 @@ components:
       type: TextBox
       layout_properties: {row: UXPJEH, width_xs: 2, col_xs: 9}
     - name: flow_panel_2
-      properties: {}
+      properties: {spacing_above: none, spacing_below: none}
       type: FlowPanel
       layout_properties: {row: WIHUAI, width_xs: 12, col_xs: 0}
       components:
@@ -139,15 +139,15 @@ components:
   components:
   - name: flow_panel_1_copy_1
     properties: {role: null, vertical_align: full, spacing: medium, align: right,
-      tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
-      spacing_below: small, background: ''}
+      tooltip: '', border: '', foreground: '', visible: true, spacing_above: none,
+      spacing_below: none, background: ''}
     type: FlowPanel
     layout_properties: {grid_position: 'GXMHHK,XUFWAJ', full_width_row: true}
     components:
     - name: flow_panel_2_copy_1
       properties: {role: null, vertical_align: full, spacing: medium, align: left,
-        tooltip: '', border: '', foreground: '', visible: true, spacing_above: small,
-        spacing_below: small, background: ''}
+        tooltip: '', border: '', foreground: '', visible: true, spacing_above: none,
+        spacing_below: none, background: ''}
       type: FlowPanel
       layout_properties: {grid_position: 'OQLHHQ,RTVLNH', full_width_row: true, expand: true,
         width: null}

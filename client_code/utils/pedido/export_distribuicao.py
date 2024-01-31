@@ -149,17 +149,48 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     row_inicio = row + 1
     qt_col_inicial = 8
     qt_tamanhos = pedido["QtdeTamanhos"]
-    qt_empresas = len(pedido["Empresas"])
+    empresas = pedido["Empresas"]
+    qt_empresas = len(empresas)
+    col_total_empresa = qt_col_inicial + qt_tamanhos + 1 + qt_empresas + 1
+    col_metadata = col_total_empresa + 3
+    
+    def insere_totais_empresa(row, col, row_soma_ini, row_soma_fim):
+        col_qtde = col_metadata + 1 + qt_tamanhos
 
+        for i, empresa in enumerate(empresas):
+            write(row, col + i, empresa, f_title)
+            cell_qtde_inicio = xl_rowcol_to_cell(row_soma_ini, col_qtde + i)
+            cell_qtde_final = xl_rowcol_to_cell(row_soma_fim, col_qtde + i)
+            write(row + 1, col + i,
+                f"=SUM({cell_qtde_inicio}:{cell_qtde_final})", f_emphasis_int)
+            cell_valor_inicio = xl_rowcol_to_cell(row_soma_ini, col_qtde + i + qt_empresas)
+            cell_valor_final = xl_rowcol_to_cell(row_soma_fim, col_qtde + i + qt_empresas)
+            write(row + 2, col + i,
+                f"=SUM({cell_valor_inicio}:{cell_valor_final})", f_emphasis_int)
+            
+        write(row, col_total_empresa + 1, consts.produto_tot, f_title)
+        # qtde total do grupo
+        cell_total_qt_ini = xl_rowcol_to_cell(row + 1, col)
+        cell_total_qt_fim = xl_rowcol_to_cell(row + 1, col + qt_empresas)
+        write(row + 1, col_total_empresa + 1,
+            f"=SUM({cell_total_qt_ini}:{cell_total_qt_fim})", f_emphasis_int)
+        write(row + 1, col_total_empresa + 2, consts.produto_qt_tot, f_title)
+        # valor total do grupo
+        cell_total_valor_ini = xl_rowcol_to_cell(row + 2, col)
+        cell_total_valor_fim = xl_rowcol_to_cell(row + 2, col + qt_empresas)
+        write(row + 2, col_total_empresa + 1,
+            f"=SUM({cell_total_valor_ini}:{cell_total_valor_fim})", f_emphasis_decimal)
+        write(row + 2, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
+    
     pp = pedido["PedidoProduto"]
     for marca, marca_classificacoes in pp.items():
         for classificacao, classificacao_departamentos in marca_classificacoes.items():
             for (
                 departamento,
-                departamento_grupos,
+                departamento_grupos, 
             ) in classificacao_departamentos.items():
                 for grupo, grupo_produtos in departamento_grupos.items():
-                    row += 1
+                    row += 2
                     row_inicio_grupo = row
                     write_rng(row, 0, row, 1, consts.produto_marca, f_title_orange)
                     write_rng(row, 2, row, 4, marca, f_emphasis)
@@ -172,7 +203,9 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                     write_rng(row, 7, row, 9, grupo, f_emphasis)
                     row += 2
                     for referencia, produto in grupo_produtos.items():
+                        print(f"referencia, produto: {referencia}, {produto}")
                         for cor, tamanhos in produto["ProdutoEstoque"].items():
+                            print(f"cor, tamanhos: {cor}, {tamanhos}")
                             # row += 1
                             write(row, 3, consts.produto_produto, f_title)
                             write_rng(row, 4, row, 5, referencia, f_emphasis)
@@ -231,9 +264,6 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                             )
                             write(row, 8, consts.produto_grade, f_title)
 
-                            col_total_empresa = qt_col_inicial + qt_tamanhos + 1 + qt_empresas + 1
-                            col_metadata = col_total_empresa + 3
-
                             for i, (tamanho, produto_estoque) in enumerate(tamanhos.items()):
                                 write(row, 9 + i, tamanho, f_title)
                                 write(
@@ -248,8 +278,9 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                 write(row, 9 + qt_tamanhos + 1 + i, empresa, f_title)
 
                             write(row, col_total_empresa, consts.produto_qt_2, f_title)
-                            write(row, col_total_empresa + 1, consts.produto_qt_tot, f_title)
-                            write(row, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
+                            write(row, col_total_empresa + 1, consts.produto_tot, f_title)
+                            write(row + 1, col_total_empresa + 2, consts.produto_qt_tot, f_title)
+                            write(row + 2, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
 
                             write(row, col_metadata, produto["CodigoProduto"])
                             row += 1
@@ -281,18 +312,20 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                         else None,
                                         f_unlocked,
                                     )
-                                write(
-                                    row,
-                                    qt_col_inicial + qt_tamanhos + qt_empresas + 2,
-                                    f"={xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)}*SUM({xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2)}:{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + qt_empresas + 1)})",
-                                    f_emphasis_int,
-                                )
+                                write(row, qt_col_inicial + qt_tamanhos + qt_empresas + 2,
+                                      f"={xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)}*SUM({xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2)}:{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + qt_empresas + 1)})",
+                                      f_emphasis_int)
+                                
+                                # adiciona colunas escondidas de calculo de quantidade e valor por loja
                                 for i, empresa in enumerate(pedido["Empresas"]):
-                                    write(
-                                        row,
-                                        col_metadata + 1 + qt_tamanhos + i,
-                                        f"={xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)}*{xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2 + i)}",
-                                    )
+                                    cell_qtde_total_grade = xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 1)
+                                    cell_qtde_grades_loja = xl_rowcol_to_cell(row, qt_col_inicial + qt_tamanhos + 2 + i)
+                                    # adiciona total qtde
+                                    write(row, col_metadata + 1 + qt_tamanhos + i,
+                                          f"={cell_qtde_total_grade}*{cell_qtde_grades_loja}")
+                                    # adiciona total valor
+                                    write(row, col_metadata + 1 + qt_tamanhos + i + qt_empresas,
+                                          f"={cell_qtde_total_grade}*{cell_qtde_grades_loja}*{cell_custo}")                                    
 
                             i = -1
                             for i, grade in enumerate(produto["Grades"]):
@@ -305,67 +338,30 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                             else:
                                 add_row = i + 1
 
-                            write(
-                                row,
-                                col_total_empresa + 1,
-                                f"=SUM({xl_rowcol_to_cell(row, col_total_empresa)}:{xl_rowcol_to_cell(row + add_row - 1, col_total_empresa)})",
-                                f_emphasis_int,
-                            )
-                            write(
-                                row,
-                                col_total_empresa + 2,
-                                f"={xl_rowcol_to_cell(row, col_total_empresa + 1)}*{cell_custo}",
-                                f_emphasis_decimal,
-                            )
+                            # total qtde e valor do produto
+                            cell_prod_qt_ini = xl_rowcol_to_cell(row, col_total_empresa)
+                            cell_prod_qt_fim = xl_rowcol_to_cell(row + add_row - 1, col_total_empresa)
+                            write(row, col_total_empresa + 1,
+                                  f"=SUM({cell_prod_qt_ini}:{cell_prod_qt_fim})", f_emphasis_int)
+                            write(row + 1, col_total_empresa + 1,
+                                  f"=SUM({cell_prod_qt_ini}:{cell_prod_qt_fim})*{cell_custo}", f_emphasis_decimal)
 
                             row += add_row
 
-                    for i, empresa in enumerate(pedido["Empresas"]):
-                        write(row_inicio_grupo, 9 + qt_tamanhos + 1 + i, empresa, f_title)
-                        write(
-                            row_inicio_grupo + 1,
-                            qt_col_inicial + qt_tamanhos + 2 + i,
-                            f"=SUM({xl_rowcol_to_cell(row_inicio_grupo + 3, col_metadata + 1 + qt_tamanhos + i)}:{xl_rowcol_to_cell(row - 1, col_metadata + 1 + qt_tamanhos + i)})",
-                            f_emphasis_int,
-                        )
-                    write(row_inicio_grupo, col_total_empresa + 1, consts.produto_qt_tot, f_title)
-                    write(
-                        row_inicio_grupo + 1,
-                        col_total_empresa + 1,
-                        f"=SUM({xl_rowcol_to_cell(row_inicio_grupo + 3, col_total_empresa + 1)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 1)})",
-                        f_emphasis_int,
+                    insere_totais_empresa(
+                        row = row_inicio_grupo - 1,
+                        col = qt_col_inicial + qt_tamanhos + 2,
+                        row_soma_ini = row_inicio_grupo + 3,
+                        row_soma_fim = row - 1,
                     )
-                    write(row_inicio_grupo, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
-                    write(
-                        row_inicio_grupo + 1,
-                        col_total_empresa + 2,
-                        f"=SUM({xl_rowcol_to_cell(row_inicio_grupo + 3, col_total_empresa + 2)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 2)})",
-                        f_emphasis_decimal,
-                    )
-
+                    
     row_total = 4
-    for i, empresa in enumerate(pedido["Empresas"]):
-        write(row_total, 9 + qt_tamanhos + 1 + i, empresa, f_title)
-        write(
-            row_total + 1,
-            qt_col_inicial + qt_tamanhos + 2 + i,
-            f"=SUM({xl_rowcol_to_cell(row_inicio, col_metadata + 1 + qt_tamanhos + i)}:{xl_rowcol_to_cell(row - 1, col_metadata + 1 + qt_tamanhos + i)})",
-            f_emphasis_int,
-        )
-    write(row_total, col_total_empresa + 1, consts.produto_qt_tot, f_title)
-    write(
-        row_total + 1,
-        col_total_empresa + 1,
-        f"=SUM({xl_rowcol_to_cell(row_inicio, col_total_empresa + 1)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 1)})/2",
-        f_emphasis_int,
-    )
-    write(row_total, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
-    write(
-        row_total + 1,
-        col_total_empresa + 2,
-        f"=SUM({xl_rowcol_to_cell(row_inicio, col_total_empresa + 2)}:{xl_rowcol_to_cell(row - 1, col_total_empresa + 2)})/2",
-        f_emphasis_decimal,
-    )
+    insere_totais_empresa(
+        row = row_total,
+        col = 9 + qt_tamanhos + 1,
+        row_soma_ini = row_inicio,
+        row_soma_fim = row - 1,
+    )    
 
     add_param("produto_col", 3 + 1)
     add_param("custo_bruto_desloc", 1)
@@ -389,20 +385,17 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
     worksheet.set_row(0, None, None, {"hidden": True})
     worksheet.set_row(1, None, None, {"hidden": True})
 
-    worksheet.set_column(
-        qt_col_inicial + 1,
-        qt_col_inicial + qt_tamanhos + 2 + qt_empresas,
-        4,
-    )
+    worksheet.set_column(qt_col_inicial + 1, qt_col_inicial + qt_tamanhos + 2 + qt_empresas, 4)
+    worksheet.set_column(col_metadata - 2, col_metadata - 2, 8)
+    worksheet.set_column(col_metadata - 1, col_metadata - 1, 4)
 
     col_qt_total_linha = qt_col_inicial + qt_tamanhos + qt_empresas + 2
     worksheet.set_column(col_qt_total_linha, col_qt_total_linha, None, None, {"hidden": True})
 
-    cols_metadata = xl_col_to_name(col_metadata) + ":" + xl_col_to_name(col_metadata + qt_tamanhos + qt_empresas)
+    cols_metadata = xl_col_to_name(col_metadata) + ":" + xl_col_to_name(col_metadata + qt_tamanhos + qt_empresas * 2)
     worksheet.set_column(cols_metadata, None, None, {"hidden": True})
 
     worksheet.protect()
-
     workbook.close()
-
     return workbook
+
