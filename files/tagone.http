@@ -81,8 +81,8 @@ GET https://modaverao.treina.tagone.com.br/odata/Pedido
 
 GET https://modaverao.treina.tagone.com.br/odata/Produto
   ?$select=Anotacao,Situacao,CodigoProduto,NomeProduto,NomeCompleto,Complemento,ReferenciaFabricante,Unidade,CodigoGrupo,CodigoModelo,CodigoMarca,CodigoDepartamento,CodigoClassificacao,CodigoNCM,CodigoTributacaoGrupo,CodigoProdutoTamanhoGrupo,DataCriacao,UsuarioCriacao,DataAlteracao,UsuarioAlteracao,BitSincronia
-  &$filter=CodigoProduto in (139079,139080)
-
+  &$filter=CodigoProduto in (117852)
+  &$expand=Anexo($select=Path,Padrao,Observacao,DataCriacao;$orderby=Padrao desc;$filter=Situacao eq true)
 
 ###
 POST https://modaverao.treina.tagone.com.br/odata/Produto
@@ -270,3 +270,59 @@ content-type: application/json;charset=UTF-8
   "BitSincronia": 0,
   "Situacao": false
 }
+
+
+###
+POST https://modaverao.treina.tagone.com.br/odata/Produto
+content-type: application/json;charset=UTF-8
+
+{
+    "CodigoProduto": 0,
+    "CodigoDepartamento": 56,
+    "CodigoClassificacao": 51,
+    "CodigoGrupo": 20,
+    "CodigoModelo": 575,
+    "CodigoMarca": 1010,
+    "CodigoTributacaoGrupo": 1,
+    "CodigoProdutoTamanhoGrupo": 1,
+    "CodigoGrupoFornecedor": 99,
+    "ReferenciaFabricante": "321321a",
+    "Referencias": [],
+    "Complemento": "TESTE",
+    "NomeProduto": "CALCA SLIM MAX DENIM 321321",
+    "Anotacao": "TESTE\\n123",
+    "ProdutoAtributoProduto": [],
+    "ProdutoCompra": {
+        "CodigoProduto": 0,
+        "ValorCusto": 10,
+        "DataUltimaCompra": null
+    },
+    "ProdutoPreco": [
+        {
+            "CodigoTabelaPreco": 1,
+            "CodigoEmpresa": null,
+            "ValorVenda": 20,
+            "TabelaPreco": {
+                "NomeTabelaPreco": "PREÇO BASE",
+                "MarkupSugerido": 2.2,
+                "MarkupMinimo": 1.7
+            }
+        }
+    ],
+    "ComissaoProduto": [],
+    "DataCriacao": "0001-01-01T00:00:00Z",
+    "DataAlteracao": "0001-01-01T00:00:00Z",
+    "Situacao": true,
+    "BitSincronia": 0
+}
+
+###
+POST https://modaverao.treina.tagone.com.br/odata/ProdutoEstoque/Gravar
+content-type: application/json;charset=UTF-8
+
+{
+  "CodigoProduto": 144716,
+  "Tamanhos": [3,4,5,6,7,8], 
+  "Cores": []
+}
+

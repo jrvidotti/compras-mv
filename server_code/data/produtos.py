@@ -74,6 +74,8 @@ def get_produtos(filters: dict, expand_relations=True, expand_produto_estoque=Tr
             p['AnexoPadrao'] = {'Url': anexos[0]['Url'], 'Thumb': anexos[0]['Thumb']}
         else:
             p['AnexoPadrao'] = {'Url': "", 'Thumb': ""}
+        referencias = [r['ReferenciaProduto'] for r in p.get('Referencias', [])]
+        p['ReferenciaProduto'] = ' '.join(referencias)        
             
     return produtos
 

@@ -1,11 +1,5 @@
-import anvil.server
-import anvil.google.auth, anvil.google.drive
-from anvil.google.drive import app_files
-import anvil.users
-import anvil.tables as tables
-import anvil.tables.query as q
-from anvil.tables import app_tables
 from itertools import chain, groupby
+
 
 def sum_qtde_cores_empresas(pedido_produto_estoque, codigo_cor):
     key_func = lambda k: k["CodigoEmpresa"]
@@ -13,17 +7,20 @@ def sum_qtde_cores_empresas(pedido_produto_estoque, codigo_cor):
     filtered_list = [
         ppe["PedidoProdutoEstoqueEmpresa"]
         for ppe in pedido_produto_estoque
-        if ((not codigo_cor and not ppe["ProdutoEstoque"]["ProdutoCor"]) 
-            or ppe["ProdutoEstoque"]["ProdutoCor"]["CodigoProdutoCor"] == codigo_cor)
+        if (
+            (not codigo_cor and not ppe["ProdutoEstoque"]["ProdutoCor"])
+            or ppe["ProdutoEstoque"]["ProdutoCor"]["CodigoProdutoCor"] == codigo_cor
+        )
     ]
-    
+
     list_qtde = sorted(chain(*filtered_list), key=key_func)
-    
+
     sum_qtde = {}
     for key, value in groupby(list_qtde, key_func):
         sum_qtde[key] = sum(v["Quantidade"] for v in value)
 
     return sum_qtde
+
 
 def get_pedido_grades(pedido):
     x = []
@@ -32,22 +29,14 @@ def get_pedido_grades(pedido):
             for ppee in ppe["PedidoProdutoEstoqueEmpresa"]:
                 x.append(
                     {
-                        "CodigoProdutoTamanhoGrupo": pp["Produto"][
-                            "ProdutoTamanhoGrupo"
-                        ]["CodigoProdutoTamanhoGrupo"],
-                        "NomeProdutoTamanhoGrupo": pp["Produto"]["ProdutoTamanhoGrupo"][
-                            "NomeProdutoTamanhoGrupo"
-                        ],
+                        "CodigoProdutoTamanhoGrupo": pp["Produto"]["ProdutoTamanhoGrupo"]["CodigoProdutoTamanhoGrupo"],
+                        "NomeProdutoTamanhoGrupo": pp["Produto"]["ProdutoTamanhoGrupo"]["NomeProdutoTamanhoGrupo"],
                         "CodigoProduto": ppe["ProdutoEstoque"]["CodigoProduto"],
                         "CodigoProdutoCor": ppe["ProdutoEstoque"]["ProdutoCor"]
                         and ppe["ProdutoEstoque"]["ProdutoCor"]["CodigoProdutoCor"],
                         "CodigoEmpresa": ppee["CodigoEmpresa"],
-                        "CodigoProdutoTamanho": ppe["ProdutoEstoque"]["ProdutoTamanho"][
-                            "CodigoProdutoTamanho"
-                        ],
-                        "NomeProdutoTamanho": ppe["ProdutoEstoque"]["ProdutoTamanho"][
-                            "NomeProdutoTamanho"
-                        ],
+                        "CodigoProdutoTamanho": ppe["ProdutoEstoque"]["ProdutoTamanho"]["CodigoProdutoTamanho"],
+                        "NomeProdutoTamanho": ppe["ProdutoEstoque"]["ProdutoTamanho"]["NomeProdutoTamanho"],
                         "Quantidade": ppee["Quantidade"],
                     }
                 )
@@ -86,9 +75,7 @@ def get_pedido_grades(pedido):
             {
                 "CodigoProdutoTamanhoGrupo": i,
                 "NomeProdutoTamanhoGrupo": list(v)[0]["NomeProdutoTamanhoGrupo"],
-                "Grades": [
-                    [(h[2], h[3], h[4]) for h in g] for g in grades if g[0][0] == i
-                ],
+                "Grades": [[(h[2], h[3], h[4]) for h in g] for g in grades if g[0][0] == i],
             }
         )
 
@@ -102,12 +89,8 @@ def get_grade_empresa(pedido_produto, codigo_cor, codigo_empresa):
                 chain(
                     *[
                         (
-                            ppe["ProdutoEstoque"]["ProdutoTamanho"][
-                                "CodigoProdutoTamanho"
-                            ],
-                            ppe["ProdutoEstoque"]["ProdutoTamanho"][
-                                "NomeProdutoTamanho"
-                            ],
+                            ppe["ProdutoEstoque"]["ProdutoTamanho"]["CodigoProdutoTamanho"],
+                            ppe["ProdutoEstoque"]["ProdutoTamanho"]["NomeProdutoTamanho"],
                             ppee["Quantidade"],
                         )
                         for ppee in ppe["PedidoProdutoEstoqueEmpresa"]
@@ -121,9 +104,7 @@ def get_grade_empresa(pedido_produto, codigo_cor, codigo_empresa):
         ]
     )
     return {
-        "CodigoProdutoTamanhoGrupo": pedido_produto["Produto"][
-            "CodigoProdutoTamanhoGrupo"
-        ],
+        "CodigoProdutoTamanhoGrupo": pedido_produto["Produto"]["CodigoProdutoTamanhoGrupo"],
         "Grade": grade,
     }
 
@@ -131,8 +112,7 @@ def get_grade_empresa(pedido_produto, codigo_cor, codigo_empresa):
 def get_letra_grade(grades, grade):
     filter_grades = list(
         filter(
-            lambda d: d["CodigoProdutoTamanhoGrupo"]
-            == grade["CodigoProdutoTamanhoGrupo"],
+            lambda d: d["CodigoProdutoTamanhoGrupo"] == grade["CodigoProdutoTamanhoGrupo"],
             grades,
         )
     )[0]["Grades"]

@@ -1,11 +1,7 @@
 import anvil.server
 import anvil.users
-import anvil.tables as tables
-import anvil.tables.query as q
-from anvil.tables import app_tables
-from anvil_extras.storage import local_storage
-import json
 from datetime import datetime, timedelta
+from anvil_extras.storage import local_storage
 from ..Globals import consts
 
 prod_atrib_prefix = "produtos_atributos"

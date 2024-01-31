@@ -1,4 +1,38 @@
-GET https://modaverao.treina.tagone.com.br/odata/Usuario/Login(UserName='JUNIOR.VIDOTTI',PassWord='2duolin4',Remember=true)
+POST https://n8n.modaverao.com.br/webhook-test/cupom-desconto/gerar
+apikey: J11tCG99DDHp5JcW
+content-type: application/json;charset=UTF-8
+
+{
+  "cpf": "652.006.241-34",
+  "nome": "JUNIOR CEZAR VIDOTTI",
+  "telefone": "+5565992054852"
+}
+
+###
+
+GET https://n8n.modaverao.com.br/webhook/cpf-check?cpf=65200624134
+
+###
+
+{
+  "statusCode": 200,
+  "request": {
+    "url": "https://n8n.modaverao.com.br/webhook/parceiro/get?parceiro=MBC01",
+    "method": "GET",
+    "headers": {
+      "apikey": "J11tCG99DDHp5JcW"
+    }
+  },
+  "response": {}
+}
+
+###
+
+GET https://modaverao.treina.tagone.com.br/odata/Usuario/Login(UserName="JUNIOR.VIDOTTI",PassWord="2duolin4",Remember=true)
+###
+
+GET https://modaverao.treina.tagone.com.br/odata/Pessoa?$top=2
+
 ###
 
 # 1) Busca produtos estoque dos produtos de origem e destino.
@@ -28,10 +62,10 @@ GET https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia
 ###
 # 4) Remove os códigos de barra do produto de origem
 
-DELETE https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia('7909989059197')
+DELETE https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia("7909989059197")
 
 ###
-DELETE https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia('0014315002')
+DELETE https://modaverao.tagone.com.br/odata/ProdutoEstoqueReferencia("0014315002")
 
 ###
 # 5) Insere os códigos de barra no produto de estoque
@@ -141,3 +175,5 @@ content-type: application/json;charset=UTF-8
   "BitSincronia": 0,
   "Situacao": false
 }
+
+

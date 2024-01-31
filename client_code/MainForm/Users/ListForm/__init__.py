@@ -15,30 +15,42 @@ try:
 except:
     from anvil_extras import routing
 
+
 @routing.route(consts.user_list, title=f"Gerenciar {consts.user_plural} | {consts.app_name}", full_width_row=True)
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
         # self.all_roles = app_tables.roles.search()
-        self.users_client = anvil.server.call('get_client_users')
-        self.roles_client = anvil.server.call('get_client_roles')
-        
-        fmt_roles = lambda cell: f'{len(cell.get_value())}' if cell.get_value() else '0'
+        self.users_client = anvil.server.call("get_client_users")
+        self.roles_client = anvil.server.call("get_client_roles")
+
+        fmt_roles = lambda cell: f"{len(cell.get_value())}" if cell.get_value() else "0"
+
         def edit_click(e, cell):
             data = cell.get_data()
-            routing.set_url_hash(f"{consts.user_edit}?id={data['id']}", load_from_cache=False)            
+            routing.set_url_hash(f"{consts.user_edit}?id={data['id']}", load_from_cache=False)
 
         self.tabulator.columns = [
-            {'formatter': lambda cell: consts.edit_icon, 'width': 40, 'hoz_align': "center", 'cell_click': edit_click},
+            {"formatter": lambda cell: consts.icons.edit, "width": 40, "hoz_align": "center", "cell_click": edit_click},
             {"title": "Usuário", "field": "username", "minWidth": 200, "editor": False, "vertAlign": "middle"},
-            {"title": "Admin", "field": "is_admin", "formatter": "tickCross","hoz_align": "center", "header_hoz_align": "center"},
-            {"title": "Permissões", "field": "roles", "formatter": fmt_roles, "hoz_align": "center", "header_hoz_align": "center"},
+            {
+                "title": "Admin",
+                "field": "is_admin",
+                "formatter": "tickCross",
+                "hoz_align": "center",
+                "header_hoz_align": "center",
+            },
+            {
+                "title": "Permissões",
+                "field": "roles",
+                "formatter": fmt_roles,
+                "hoz_align": "center",
+                "header_hoz_align": "center",
+            },
         ]
 
         self.tabulator.options = {
             "app_table": self.users_client,
-            'progressive_load': 'load',
-            'pagination': False,
+            "progressive_load": "load",
+            "pagination": False,
         }
-        
-
