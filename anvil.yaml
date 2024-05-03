@@ -285,7 +285,7 @@ db_schema:
       type: link_single
       target: users
     - name: pedido
-      admin_ui: {width: 221, order: 1.5}
+      admin_ui: {order: 1.5, width: 684}
       type: simpleObject
   tasks_merge_produto:
     client: none

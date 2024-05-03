@@ -64,6 +64,7 @@ def import_pedido_distribuicao_obs(arquivo, qtd_zero=True):
 def task_import_pedido_distribuicao_obs(pedido_info, obs_pedido, obs_financ, anotacoes_produtos):
     anvil.users.force_login(pedido_info["user"], remember=True)
     try:
+        print
         pedido_atual = backup_pedido_produtos(pedido_info["codigo_pedido"])
         pedido_info.update(status="Parcial 1/3: feito backup pedido atual, removendo produtos")
         remove_pedido_produtos(pedido_atual)
