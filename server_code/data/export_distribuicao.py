@@ -64,6 +64,7 @@ def get_pedido_by_codigo(codigo_pedido):
         &$filter=CodigoPedido eq {codigo_pedido}"""
     print(url)
     pedidos = tagone_get(url=url)
+    print(pedidos)
     if len(pedidos) == 0:
         raise Exception(f"Pedido {codigo_pedido} não encontrado")
     return pedidos[0]
@@ -204,15 +205,17 @@ def get_pedido_arvore_produtos(pedido):
     if not len(pedido["PedidoProduto"]):
         raise Exception("Pedido não possui produtos")
 
+    if not pedido["CodigoEmpresas"].strip():
+        raise Exception("Pedido não possui empresas")
+        
+    empresas = [int(e) for e in pedido["CodigoEmpresas"].split(";") if bool(e) and e.isdigit()]
+    
     for item in pedido["PedidoProduto"]:
         marca = item["Produto"]["Marca"]["NomeMarca"]
         classificacao = item["Produto"]["Classificacao"]["NomeClassificacao"]
         departamento = item["Produto"]["Departamento"]["NomeDepartamento"]
         grupo_modelo_material = get_grupo_modelo_material(item)
         referencia_fabricante = item["Produto"]["ReferenciaFabricante"]
-        if not pedido["CodigoEmpresas"].strip():
-            raise Exception("Pedido não possui empresas")
-        empresas = [int(e) for e in pedido["CodigoEmpresas"].split(";")]
         arvore_item = get_arvore_produto(item, empresas)
 
         obs_produto = get_obs_produto(item["Produto"]["CodigoProduto"], item["CodigoPedidoProduto"])
@@ -227,7 +230,7 @@ def get_pedido_arvore_produtos(pedido):
             for tamanhos in arvore_item["ProdutoEstoque"].values():
                 qt_tamanhos = max(qt_tamanhos, len(tamanhos))
     pedido["PedidoProduto"] = arvore
-    pedido["Empresas"] = [int(e) for e in pedido["CodigoEmpresas"].split(";")]
+    pedido["Empresas"] = empresas
     del pedido["CodigoEmpresas"]
     pedido["QtdeTamanhos"] = qt_tamanhos
     # exit()
