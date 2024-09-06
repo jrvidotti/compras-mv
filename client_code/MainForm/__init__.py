@@ -86,7 +86,9 @@ class MainForm(MainFormTemplate):
 
     def nav_link_click(self, **event_args):
         url_hash = event_args["sender"].tag.url_hash
+        routing.launch()
         routing.set_url_hash(url_hash, load_from_cache=False)
+        # open_form('MainForm')
 
     def btn_refresh_click(self, **event_args):
         [refresh_fn[k](force=True) for k in refresh_fn.keys()]

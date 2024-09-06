@@ -1,84 +1,63 @@
-container:
-  type: ColumnPanel
-  properties: {col_widths: '{"WVOKTT":15,"CRMQVM":45,"SAXDCF":15,"XWGEGX":45,"SDLBOU":45,"RNQOTQ":15}'}
 components:
-- type: Label
-  properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-    visible: true, text: Mesclar Produtos, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: ''}
+- layout_properties: {grid_position: 'ZYKHUX,RUZUGH'}
   name: label_1
-  layout_properties: {grid_position: 'ZYKHUX,RUZUGH'}
-- type: Label
-  properties: {role: null, align: left, tooltip: '', border: '', foreground: '', visible: true,
-    text: Código de produto de origem, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: ''}
+  properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: title, spacing_above: small, spacing_below: small, text: Mesclar Produtos, tooltip: '', underline: false, visible: true}
+  type: Label
+- layout_properties: {grid_position: 'EKFGBZ,WVOKTT'}
   name: label_2
-  layout_properties: {grid_position: 'EKFGBZ,WVOKTT'}
-- type: TextBox
-  properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
-    border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-    font: '', spacing_above: small, type: number, spacing_below: small, italic: false,
-    background: '', bold: false, underline: false}
+  properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Código de produto de origem, tooltip: '', underline: false, visible: true}
+  type: Label
+- layout_properties: {grid_position: 'EKFGBZ,CRMQVM'}
   name: inp_codigo_origem
-  layout_properties: {grid_position: 'EKFGBZ,CRMQVM'}
-- type: Label
-  properties: {role: null, align: left, tooltip: '', border: '', foreground: '', visible: true,
-    text: Código de produto de destino, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: ''}
+  properties: {align: left, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', hide_text: false, italic: false, placeholder: '', role: null, spacing_above: small, spacing_below: small, text: '', tooltip: '', type: number, underline: false, visible: true}
+  type: TextBox
+- layout_properties: {grid_position: 'RGNYXB,SAXDCF'}
   name: label_3
-  layout_properties: {grid_position: 'RGNYXB,SAXDCF'}
-- type: TextBox
-  properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
-    border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-    font: '', spacing_above: small, type: number, spacing_below: small, italic: false,
-    background: '', bold: false, underline: false}
+  properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Código de produto de destino, tooltip: '', underline: false, visible: true}
+  type: Label
+- layout_properties: {grid_position: 'RGNYXB,XWGEGX'}
   name: inp_codigo_destino
-  layout_properties: {grid_position: 'RGNYXB,XWGEGX'}
-- type: Button
-  properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Mesclar produtos, font_size: null, font: '',
-    spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
-    bold: false, underline: false, icon: ''}
-  name: btn_merge
+  properties: {align: left, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', hide_text: false, italic: false, placeholder: '', role: null, spacing_above: small, spacing_below: small, text: '', tooltip: '', type: number, underline: false, visible: true}
+  type: TextBox
+- event_bindings: {click: btn_merge_click}
   layout_properties: {grid_position: 'UGQPHB,SDLBOU'}
-  event_bindings: {click: btn_merge_click}
-- type: Button
-  properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: 'fa:refresh'}
-  name: btn_refresh
+  name: btn_merge
+  properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: filled-button, spacing_above: small, spacing_below: small, text: Mesclar produtos, tooltip: '', underline: false, visible: true}
+  type: Button
+- event_bindings: {click: btn_refresh_click}
   layout_properties: {grid_position: 'UGQPHB,RNQOTQ'}
-  event_bindings: {click: btn_refresh_click}
-- type: DataGrid
-  properties:
-    role: null
-    columns:
-    - {id: UIZAMA, title: Pedido, data_key: codigo_pedido, $$hashKey: 'object:4561'}
-    - {id: RJIOBK, title: Data início, data_key: data_criacao, $$hashKey: 'object:4562'}
-    - {id: RKRLJW, title: Status, data_key: status, $$hashKey: 'object:4606', expand: true}
-    - {id: AOMBHS, title: Data conclusão, data_key: data_conclusao, $$hashKey: 'object:4563'}
-    auto_header: true
-    tooltip: ''
-    border: ''
-    foreground: ''
-    rows_per_page: 3
-    visible: true
-    wrap_on: never
-    show_page_controls: true
-    spacing_above: small
-    spacing_below: small
-    background: ''
-  name: grid_results
+  name: btn_refresh
+  properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: 'fa:refresh', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: '', tooltip: '', underline: false, visible: true}
+  type: Button
+- components:
+  - layout_properties: {}
+    name: repeating_panel_1
+    properties: {item_template: Pedidos.ArquivoPedidoForm.RowTemplate4, spacing_above: none, spacing_below: none}
+    type: RepeatingPanel
   layout_properties:
     col_widths: {}
     grid_position: HWGZEZ,WQEKAD
-  components:
-  - type: RepeatingPanel
-    properties: {spacing_above: none, spacing_below: none, item_template: Pedidos.ArquivoPedidoForm.RowTemplate4}
-    name: repeating_panel_1
-    layout_properties: {}
+  name: grid_results
+  properties:
+    auto_header: true
+    background: ''
+    border: ''
+    columns:
+    - {$$hashKey: 'object:4561', data_key: codigo_pedido, id: UIZAMA, title: Pedido}
+    - {$$hashKey: 'object:4562', data_key: data_criacao, id: RJIOBK, title: Data início}
+    - {$$hashKey: 'object:4606', data_key: status, expand: true, id: RKRLJW, title: Status}
+    - {$$hashKey: 'object:4563', data_key: data_conclusao, id: AOMBHS, title: Data conclusão}
+    foreground: ''
+    role: null
+    rows_per_page: 3
+    show_page_controls: true
+    spacing_above: small
+    spacing_below: small
+    tooltip: ''
+    visible: true
+    wrap_on: never
+  type: DataGrid
+container:
+  properties: {col_widths: '{"WVOKTT":15,"CRMQVM":45,"SAXDCF":15,"XWGEGX":45,"SDLBOU":45,"RNQOTQ":15}'}
+  type: ColumnPanel
 is_package: true

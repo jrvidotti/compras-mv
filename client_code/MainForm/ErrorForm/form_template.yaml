@@ -1,12 +1,9 @@
-container: {type: ColumnPanel}
 components:
-- type: Label
-  properties: {role: display, align: left, tooltip: '', border: '', foreground: '',
-    visible: true, text: Error Form, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: ''}
-  name: label_1
-  layout_properties:
+- layout_properties:
     col_widths: {}
     grid_position: ERXQYC,DNRUCA
+  name: label_1
+  properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: display, spacing_above: small, spacing_below: small, text: Error Form, tooltip: '', underline: false, visible: true}
+  type: Label
+container: {type: ColumnPanel}
 is_package: true

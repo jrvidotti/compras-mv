@@ -1,166 +1,135 @@
-container:
-  type: ColumnPanel
-  properties: {col_widths: '{}'}
-  event_bindings: {show: form_show}
-  data_bindings: []
 components:
-- type: ColumnPanel
-  properties: {role: null, tooltip: '', border: '', foreground: '', visible: true,
-    wrap_on: mobile, col_spacing: medium, spacing_above: small, col_widths: '{"AAFKIH":21,"UBLCNS":18,"JTTFGQ":14}',
-    spacing_below: small, background: ''}
-  name: column_panel_1
-  layout_properties: {grid_position: 'WVTFEN,TFCWEK', full_width_row: true}
-  components:
-  - type: Label
-    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Produtos, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
+- components:
+  - layout_properties: {full_width_row: true, grid_position: 'OQLHHQ,AAFKIH'}
     name: label_1
-    layout_properties: {grid_position: 'OQLHHQ,AAFKIH', full_width_row: true}
-  - type: TextBox
-    properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Pesquisar...,
-      border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-      font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false}
+    properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: title, spacing_above: small, spacing_below: small, text: Produtos, tooltip: '', underline: false, visible: true}
+    type: Label
+  - event_bindings: {change: text_search_change}
+    layout_properties: {full_width_row: true, grid_position: 'OQLHHQ,JTTFGQ'}
     name: text_search
-    layout_properties: {grid_position: 'OQLHHQ,JTTFGQ', full_width_row: true}
-    event_bindings: {change: text_search_change}
-  - type: Button
-    properties: {role: tonal-button, align: right, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Opções de filtro, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: 'fa:caret-down'}
+    properties: {align: left, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', hide_text: false, italic: false, placeholder: Pesquisar..., role: null, spacing_above: small, spacing_below: small, text: '', tooltip: '', type: text, underline: false, visible: true}
+    type: TextBox
+  - event_bindings: {click: btn_show_filters_click}
+    layout_properties: {full_width_row: true, grid_position: 'OQLHHQ,UBLCNS'}
     name: btn_show_filters
-    layout_properties: {grid_position: 'OQLHHQ,UBLCNS', full_width_row: true}
-    event_bindings: {click: btn_show_filters_click}
-- type: FlowPanel
-  properties: {role: null, spacing: medium, align: right, tooltip: '', border: '',
-    foreground: '', visible: true, spacing_above: small, spacing_below: small, background: ''}
-  name: flow_panel_1
-  layout_properties: {grid_position: 'PCMLEE,VAJHXR', full_width_row: true}
-  components:
-  - type: ColumnPanel
-    properties: {role: outlined-card, col_widths: '{"KKDTEQ":18,"JKOVAA":14,"DCDABA":9}'}
-    name: card_filters
-    layout_properties: {grid_position: 'CDIPHF,PQRSXW'}
-    components:
-    - type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
-      properties: {width: '300', align: left, enable_filtering: true, placeholder: DEPARTAMENTOS,
-        enabled: true, enable_select_all: true, items: null, visible: true, spacing_above: small,
-        spacing_below: small, multiple: true}
-      name: multiselect_departamentos
+    properties: {align: right, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: 'fa:caret-down', icon_align: left, italic: false, role: tonal-button, spacing_above: small, spacing_below: small, text: Opções de filtro, tooltip: '', underline: false, visible: true}
+    type: Button
+  layout_properties: {full_width_row: true, grid_position: 'WVTFEN,TFCWEK'}
+  name: column_panel_1
+  properties: {background: '', border: '', col_spacing: medium, col_widths: '{"AAFKIH":21,"UBLCNS":18,"JTTFGQ":14}', foreground: '', role: null, spacing_above: small, spacing_below: small, tooltip: '', visible: true, wrap_on: mobile}
+  type: ColumnPanel
+- components:
+  - components:
+    - data_bindings: []
+      event_bindings: {}
       layout_properties: {grid_position: 'MGUYWT,ZCUNZE'}
+      name: multiselect_departamentos
+      properties: {align: left, enable_filtering: true, enable_select_all: true, enabled: true, items: null, multiple: true, placeholder: DEPARTAMENTOS, spacing_above: small, spacing_below: small, visible: true, width: '300'}
+      type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
+    - data_bindings: []
       event_bindings: {}
-      data_bindings: []
-    - type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
-      properties: {width: '300', align: left, enable_filtering: true, placeholder: CLASSIFICAÇÕES,
-        enabled: true, enable_select_all: true, items: null, visible: true, spacing_above: small,
-        spacing_below: small, multiple: true}
-      name: multiselect_classificacoes
       layout_properties: {grid_position: 'MGUYWT,NVUMXK'}
+      name: multiselect_classificacoes
+      properties: {align: left, enable_filtering: true, enable_select_all: true, enabled: true, items: null, multiple: true, placeholder: CLASSIFICAÇÕES, spacing_above: small, spacing_below: small, visible: true, width: '300'}
+      type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
+    - data_bindings: []
       event_bindings: {}
-      data_bindings: []
-    - type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
-      properties: {width: '300', align: left, enable_filtering: true, placeholder: MARCAS,
-        enabled: true, enable_select_all: true, items: null, visible: true, spacing_above: small,
-        spacing_below: small, multiple: true}
-      name: multiselect_marcas
       layout_properties: {grid_position: 'MGUYWT,KXZTIH'}
-      event_bindings: {}
-      data_bindings: []
-    - type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
-      properties: {width: '300', align: left, enable_filtering: true, placeholder: GRUPOS,
-        enabled: true, enable_select_all: true, items: null, visible: true, spacing_above: small,
-        spacing_below: small, multiple: true}
-      name: multiselect_grupos
-      layout_properties: {grid_position: 'URIYUC,BJRRDI'}
+      name: multiselect_marcas
+      properties: {align: left, enable_filtering: true, enable_select_all: true, enabled: true, items: null, multiple: true, placeholder: MARCAS, spacing_above: small, spacing_below: small, visible: true, width: '300'}
+      type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
+    - data_bindings: []
       event_bindings: {change: multiselect_grupos_change}
-      data_bindings: []
-    - type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
-      properties: {width: '300', align: left, enable_filtering: true, placeholder: MODELOS,
-        enabled: true, enable_select_all: true, items: null, visible: true, spacing_above: small,
-        spacing_below: small, multiple: true}
-      name: multiselect_modelos
+      layout_properties: {grid_position: 'URIYUC,BJRRDI'}
+      name: multiselect_grupos
+      properties: {align: left, enable_filtering: true, enable_select_all: true, enabled: true, items: null, multiple: true, placeholder: GRUPOS, spacing_above: small, spacing_below: small, visible: true, width: '300'}
+      type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
+    - data_bindings: []
+      event_bindings: {}
       layout_properties: {grid_position: 'URIYUC,KUXDQE'}
+      name: multiselect_modelos
+      properties: {align: left, enable_filtering: true, enable_select_all: true, enabled: true, items: null, multiple: true, placeholder: MODELOS, spacing_above: small, spacing_below: small, visible: true, width: '300'}
+      type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
+    - data_bindings: []
       event_bindings: {}
-      data_bindings: []
-    - type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
-      properties: {width: '300', align: left, enable_filtering: true, placeholder: MATERIAIS,
-        enabled: true, enable_select_all: true, items: null, visible: true, spacing_above: small,
-        spacing_below: small, multiple: true}
-      name: multiselect_materiais
       layout_properties: {grid_position: 'URIYUC,EYPLNN'}
-      event_bindings: {}
-      data_bindings: []
-    - type: TextBox
-      properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: Referência/complemento,
-        border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-        font: '', spacing_above: small, type: text, spacing_below: small, italic: false,
-        background: '', bold: false, underline: false}
-      name: inp_ref_complemento
+      name: multiselect_materiais
+      properties: {align: left, enable_filtering: true, enable_select_all: true, enabled: true, items: null, multiple: true, placeholder: MATERIAIS, spacing_above: small, spacing_below: small, visible: true, width: '300'}
+      type: form:dep_hx0f2ricv2qsv:MultiSelectDropDown
+    - event_bindings: {pressed_enter: inp_ref_complemento_pressed_enter}
       layout_properties: {grid_position: 'EKLMSR,KKDTEQ'}
-      event_bindings: {pressed_enter: inp_ref_complemento_pressed_enter}
-    - type: DropDown
+      name: inp_ref_complemento
+      properties: {align: left, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', hide_text: false, italic: false, placeholder: Referência/complemento, role: null, spacing_above: small, spacing_below: small, text: '', tooltip: '', type: text, underline: false, visible: true}
+      type: TextBox
+    - data_bindings:
+      - code: |-
+          [
+            ("1 mês", 30),
+            ("3 meses", 90),
+            ("6 meses", 180),
+            ("1 ano", 360),
+            ("2 anos", 720),
+          ]
+        property: items
+      layout_properties: {grid_position: 'EKLMSR,JKOVAA'}
+      name: select_max_dias_produto
       properties:
-        role: null
         align: full
-        tooltip: ''
-        placeholder: Tempo de cadastro
-        border: ''
-        enabled: true
-        foreground: ''
-        items: ['']
-        visible: true
-        font_size: null
-        font: ''
-        spacing_above: small
-        spacing_below: small
-        italic: false
         background: ''
         bold: false
-        underline: false
+        border: ''
+        enabled: true
+        font: ''
+        font_size: null
+        foreground: ''
         include_placeholder: true
-      name: select_max_dias_produto
-      layout_properties: {grid_position: 'EKLMSR,JKOVAA'}
-      data_bindings:
-      - {property: items, code: "[\n  (\"1 m\xeas\", 30),\n  (\"3 meses\", 90),\n\
-          \  (\"6 meses\", 180),\n  (\"1 ano\", 360),\n  (\"2 anos\", 720),\n]"}
-    - type: FlowPanel
-      properties: {role: null, spacing: medium, align: right, tooltip: '', border: '',
-        foreground: '', visible: true, spacing_above: small, spacing_below: small,
-        background: ''}
-      name: flow_panel_2
-      layout_properties: {grid_position: 'EKLMSR,DCDABA'}
-      components:
-      - type: Button
-        properties: {role: filled-button, align: right, tooltip: '', border: '', enabled: true,
-          foreground: '', visible: true, text: Pesquisar, font_size: null, font: '',
-          spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-          background: '', bold: false, underline: false, icon: ''}
-        name: btn_search
+        italic: false
+        items: ['']
+        placeholder: Tempo de cadastro
+        role: null
+        spacing_above: small
+        spacing_below: small
+        tooltip: ''
+        underline: false
+        visible: true
+      type: DropDown
+    - components:
+      - event_bindings: {click: btn_search_click}
         layout_properties: {grid_position: 'EKLMSR,DDRYLV'}
-        event_bindings: {click: btn_search_click}
-- type: Button
-  properties: {role: outlined-button, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Copiar carrinho, font_size: null, font: '',
-    spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
-    bold: false, underline: false, icon: ''}
-  name: btn_copy
+        name: btn_search
+        properties: {align: right, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: filled-button, spacing_above: small, spacing_below: small, text: Pesquisar, tooltip: '', underline: false, visible: true}
+        type: Button
+      layout_properties: {grid_position: 'EKLMSR,DCDABA'}
+      name: flow_panel_2
+      properties: {align: right, background: '', border: '', foreground: '', role: null, spacing: medium, spacing_above: small, spacing_below: small, tooltip: '', visible: true}
+      type: FlowPanel
+    layout_properties: {grid_position: 'CDIPHF,PQRSXW'}
+    name: card_filters
+    properties: {col_widths: '{"KKDTEQ":18,"JKOVAA":14,"DCDABA":9}', role: outlined-card}
+    type: ColumnPanel
+  layout_properties: {full_width_row: true, grid_position: 'PCMLEE,VAJHXR'}
+  name: flow_panel_1
+  properties: {align: right, background: '', border: '', foreground: '', role: null, spacing: medium, spacing_above: small, spacing_below: small, tooltip: '', visible: true}
+  type: FlowPanel
+- event_bindings: {click: btn_copy_click}
   layout_properties: {grid_position: 'DUYAAQ,DTOYLI'}
-  event_bindings: {click: btn_copy_click}
-- type: Button
-  properties: {role: tonal-button, align: center, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Limpar carrinho, font_size: null, font: '',
-    spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
-    bold: false, underline: false, icon: ''}
-  name: btn_empty
+  name: btn_copy
+  properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: outlined-button, spacing_above: small, spacing_below: small, text: Copiar carrinho, tooltip: '', underline: false, visible: true}
+  type: Button
+- event_bindings: {click: btn_empty_click}
   layout_properties:
     col_widths: {}
     grid_position: DUYAAQ,OXWUWN
-  event_bindings: {click: btn_empty_click}
-- type: Timer
-  properties: {}
+  name: btn_empty
+  properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: tonal-button, spacing_above: small, spacing_below: small, text: Limpar carrinho, tooltip: '', underline: false, visible: true}
+  type: Button
+- event_bindings: {tick: debounce_timer_tick}
   name: debounce_timer
-  event_bindings: {tick: debounce_timer_tick}
+  properties: {}
+  type: Timer
+container:
+  data_bindings: []
+  event_bindings: {show: form_show}
+  properties: {col_widths: '{}'}
+  type: ColumnPanel
 is_package: true

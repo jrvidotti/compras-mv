@@ -1,10 +1,10 @@
-container:
-  type: ColumnPanel
-  properties: {col_widths: '{}'}
-  event_bindings: {show: form_show}
 components:
-- type: form:dep_ol86tjigjeku4e:DataGridJson
-  properties: {last_row_has_summary: false}
+- layout_properties: {grid_position: 'FMYSFO,LOXELT'}
   name: grid_grades
-  layout_properties: {grid_position: 'FMYSFO,LOXELT'}
+  properties: {last_row_has_summary: false}
+  type: form:dep_ol86tjigjeku4e:DataGridJson
+container:
+  event_bindings: {show: form_show}
+  properties: {col_widths: '{}'}
+  type: ColumnPanel
 is_package: true

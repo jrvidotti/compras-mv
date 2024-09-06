@@ -1,150 +1,108 @@
-is_package: true
-container:
-  type: HtmlTemplate
-  properties: {html: '@theme:standard-page.html'}
-  event_bindings: {show: form_show}
 components:
-- type: ColumnPanel
-  properties: {col_widths: '{}'}
-  name: content_panel
+- components: []
   layout_properties: {slot: default}
-  components: []
-- type: FlowPanel
-  properties: {}
-  name: navbar_links
-  layout_properties: {slot: nav-right}
-  components:
-  - type: FlowPanel
-    properties: {}
-    name: panel_logged_in
-    layout_properties: {}
-    components:
-    - type: Label
-      properties: {role: body, align: left, tooltip: '', border: '', foreground: '',
-        visible: true, text: 'Olá, Usuário!', font_size: null, font: '', spacing_above: small,
-        icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-        underline: false, icon: ''}
-      name: label_username
-      layout_properties: {}
-      data_bindings:
-      - {property: text, code: '''Olá, '' + self.user[''username''] if self.user else
-          ''?'''}
-    - type: Button
-      properties: {role: outlined-button, align: center, tooltip: '', border: '',
-        enabled: true, foreground: '', visible: true, text: Logout, font_size: null,
-        font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-        background: '', bold: false, underline: false, icon: ''}
-      name: btn_logout
-      layout_properties: {}
-      event_bindings: {click: btn_logout_click}
-    data_bindings:
-    - {property: visible, code: self.user}
-  - type: FlowPanel
-    properties: {}
-    name: panel_logged_out
-    layout_properties: {}
-    components:
-    - type: Label
-      properties: {role: body, align: left, tooltip: '', border: '', foreground: '',
-        visible: true, text: Faça login!, font_size: null, font: '', spacing_above: small,
-        icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-        underline: false, icon: ''}
-      name: label_username_copy
-      layout_properties: {}
-      data_bindings: []
-    data_bindings:
-    - {property: visible, code: not self.user}
-- type: ColumnPanel
+  name: content_panel
   properties: {col_widths: '{}'}
-  name: column_panel_1
-  layout_properties: {slot: left-nav}
-  components:
-  - type: Link
-    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Fornecedores, font_size: null, wrap_on: mobile, font: '',
-      col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '',
-      spacing_below: small, italic: false, background: '', bold: false, underline: false,
-      icon: 'fa:list-alt'}
-    name: link_fornecedores
+  type: ColumnPanel
+- components:
+  - components:
+    - data_bindings:
+      - {code: '''Olá, '' + self.user[''username''] if self.user else ''?''', property: text}
+      layout_properties: {}
+      name: label_username
+      properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: body, spacing_above: small, spacing_below: small, text: 'Olá, Usuário!', tooltip: '', underline: false, visible: true}
+      type: Label
+    - event_bindings: {click: btn_logout_click}
+      layout_properties: {}
+      name: btn_logout
+      properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: outlined-button, spacing_above: small, spacing_below: small, text: Logout, tooltip: '', underline: false, visible: true}
+      type: Button
+    data_bindings:
+    - {code: self.user, property: visible}
+    layout_properties: {}
+    name: panel_logged_in
+    properties: {}
+    type: FlowPanel
+  - components:
+    - data_bindings: []
+      layout_properties: {}
+      name: label_username_copy
+      properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: body, spacing_above: small, spacing_below: small, text: Faça login!, tooltip: '', underline: false, visible: true}
+      type: Label
+    data_bindings:
+    - {code: not self.user, property: visible}
+    layout_properties: {}
+    name: panel_logged_out
+    properties: {}
+    type: FlowPanel
+  layout_properties: {slot: nav-right}
+  name: navbar_links
+  properties: {}
+  type: FlowPanel
+- components:
+  - event_bindings: {click: nav_link_click}
     layout_properties: {grid_position: 'LOXVNI,ZXYMFD'}
-    event_bindings: {click: nav_link_click}
-  - type: Link
-    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Produtos, font_size: null, wrap_on: mobile, font: '', col_spacing: medium,
-      spacing_above: small, icon_align: left, col_widths: '', spacing_below: small,
-      italic: false, background: '', bold: false, underline: false, icon: 'fa:barcode'}
-    name: link_produtos
+    name: link_fornecedores
+    properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: 'fa:list-alt', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Fornecedores, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+    type: Link
+  - event_bindings: {click: nav_link_click}
     layout_properties:
       col_widths: {}
       grid_position: EAFPYZ,AYBYRL
-    event_bindings: {click: nav_link_click}
-  - type: Link
-    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Pré-cadastro, font_size: null, wrap_on: mobile, font: '',
-      col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '',
-      spacing_below: small, italic: false, background: '', bold: false, underline: false,
-      icon: 'fa:barcode'}
-    name: link_precadastro
+    name: link_produtos
+    properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: 'fa:barcode', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Produtos, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+    type: Link
+  - event_bindings: {click: nav_link_click}
     layout_properties:
       col_widths: {}
       grid_position: JDQLPV,CTSLPL
-    event_bindings: {click: nav_link_click}
-  - type: Link
-    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Arquivo de pedido, font_size: null, wrap_on: mobile, font: '',
-      col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '',
-      spacing_below: small, italic: false, background: '', bold: false, underline: false,
-      icon: 'fa:file'}
-    name: link_arquivo_pedido
+    name: link_precadastro
+    properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: 'fa:barcode', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Pré-cadastro, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+    type: Link
+  - event_bindings: {click: nav_link_click}
     layout_properties:
       col_widths: {}
       grid_position: LBWQMY,MMHMKJ
-    event_bindings: {click: nav_link_click}
-  - type: Link
-    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Mesclar produtos, font_size: null, wrap_on: mobile, font: '',
-      col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '',
-      spacing_below: small, italic: false, background: '', bold: false, underline: false,
-      icon: 'fa:code-fork'}
-    name: link_mesclar_produtos
+    name: link_arquivo_pedido
+    properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: 'fa:file', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Arquivo de pedido, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+    type: Link
+  - event_bindings: {click: nav_link_click}
     layout_properties:
       col_widths: {}
       grid_position: NCLTPH,BPLNUK
-    event_bindings: {click: nav_link_click}
-  - type: Link
-    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Testes da aplicação, font_size: null, wrap_on: mobile,
-      font: '', col_spacing: medium, spacing_above: small, icon_align: left, col_widths: '',
-      spacing_below: small, italic: false, background: '', bold: false, underline: false,
-      icon: 'fa:bug'}
-    name: link_tests
+    name: link_mesclar_produtos
+    properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: 'fa:code-fork', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Mesclar produtos, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+    type: Link
+  - event_bindings: {click: nav_link_click}
     layout_properties:
       col_widths: {}
       grid_position: GFNOCQ,OPHYKP
-    event_bindings: {click: nav_link_click}
-  - type: Link
-    properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Usuários, font_size: null, wrap_on: mobile, font: '', col_spacing: medium,
-      spacing_above: small, icon_align: left, col_widths: '', spacing_below: small,
-      italic: false, background: '', bold: false, underline: false, icon: 'fa:users'}
-    name: link_usuarios
+    name: link_tests
+    properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: 'fa:bug', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Testes da aplicação, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+    type: Link
+  - event_bindings: {click: nav_link_click}
     layout_properties:
       col_widths: {}
       grid_position: OCPLJO,DDTFAF
-    event_bindings: {click: nav_link_click}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Atualizar, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: 'fa:refresh'}
-    name: btn_refresh
+    name: link_usuarios
+    properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: 'fa:users', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Usuários, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+    type: Link
+  - event_bindings: {click: btn_refresh_click}
     layout_properties: {grid_position: 'QLSFTL,QFFXHY'}
-    event_bindings: {click: btn_refresh_click}
-- type: Link
-  properties: {role: null, url: '', align: left, tooltip: '', border: '', foreground: '',
-    visible: true, text: Compras MV, font_size: null, wrap_on: mobile, font: '', col_spacing: medium,
-    spacing_above: small, icon_align: left, col_widths: '', spacing_below: small,
-    italic: false, background: '', bold: false, underline: false, icon: ''}
-  name: link_home
+    name: btn_refresh
+    properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: 'fa:refresh', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Atualizar, tooltip: '', underline: false, visible: true}
+    type: Button
+  layout_properties: {slot: left-nav}
+  name: column_panel_1
+  properties: {col_widths: '{}'}
+  type: ColumnPanel
+- event_bindings: {click: nav_link_click}
   layout_properties: {slot: title}
-  event_bindings: {click: nav_link_click}
+  name: link_home
+  properties: {align: left, background: '', bold: false, border: '', col_spacing: medium, col_widths: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Compras MV, tooltip: '', underline: false, url: '', visible: true, wrap_on: mobile}
+  type: Link
+container:
+  event_bindings: {show: form_show}
+  properties: {html: '@theme:standard-page.html'}
+  type: HtmlTemplate
+is_package: true

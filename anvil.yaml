@@ -1,360 +1,354 @@
-dependencies:
-- dep_id: dep_hx0f2ricv2qsv
-  version: {dev: false}
-  resolution_hints: {app_id: C6ZZPAPN4YYF5NVJ, name: Anvil Extras, package_name: anvil_extras}
-- dep_id: dep_ol86tjigjeku4e
-  version: {dev: false}
-  resolution_hints: {app_id: UAO767MEG4325KRB, name: DataGridJson, package_name: DataGridJson}
-- dep_id: dep_brctmxsajed1kp
-  version: {dev: false}
-  resolution_hints: {app_id: TGQCF3WT6FVL2EM2, name: Tabulator, package_name: tabulator}
-services:
-- source: /runtime/services/tables.yml
-  client_config: {enable_v2: true}
-  server_config: {auto_create_missing_columns: true}
-- source: /runtime/services/anvil/users.yml
-  client_config: {require_secure_passwords: true, share_login_status: false, use_email: true,
-    allow_remember_me: true, allow_signup: false, enable_automatically: true, confirm_email: true,
-    remember_me_days: 30, use_google: true}
-  server_config: {user_table: users}
-- source: /runtime/services/google.yml
-  client_config: {}
-  server_config: {}
-- source: /runtime/services/anvil/secrets.yml
-  client_config: {}
-  server_config: {}
-startup: {type: form, module: MainForm}
-package_name: Compras_MV
 allow_embedding: false
-name: Compras MV
-runtime_options: {version: 2, client_version: '3', server_version: python3-full, server_spec: null}
-startup_form: null
-native_deps: {head_html: "<script src=\"https://unpkg.com/imask\"></script>\n<link\
-    \ href=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.css\" rel=\"stylesheet\"\
-    >\n<script src=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.js\"></script>\n\
-    <script src=\"https://releases.transloadit.com/uppy/locales/v3.0.7/pt_BR.min.js\"\
-    ></script>\n\n<script>\n    function refreshSession() {\n        location.reload();\n\
-    \    }    \n</script>"}
 db_schema:
-  fornecedores:
-    client: none
-    server: full
-    columns:
-    - name: cnpj
-      admin_ui: {}
-      type: string
-    - name: codigo_tagone
-      admin_ui: {}
-      type: string
-    - name: condicoes.desconto_com
-      admin_ui: {}
-      type: simpleObject
-    - name: condicoes.desconto_financ
-      admin_ui: {}
-      type: number
-    - name: condicoes.frete
-      admin_ui: {}
-      type: string
-    - name: condicoes.obs
-      admin_ui: {}
-      type: string
-    - name: condicoes.perc_frete
-      admin_ui: {}
-      type: number
-    - name: condicoes.prazo_pagto
-      admin_ui: {}
-      type: simpleObject
-    - name: condicoes.taxa_divisao
-      admin_ui: {}
-      type: number
-    - name: contato_1.email
-      admin_ui: {}
-      type: string
-    - name: contato_1.nome
-      admin_ui: {}
-      type: string
-    - name: contato_1.obs
-      admin_ui: {}
-      type: string
-    - name: contato_1.telefone
-      admin_ui: {}
-      type: string
-    - name: contato_2.email
-      admin_ui: {}
-      type: string
-    - name: contato_2.nome
-      admin_ui: {}
-      type: string
-    - name: contato_2.obs
-      admin_ui: {}
-      type: string
-    - name: contato_2.telefone
-      admin_ui: {}
-      type: string
-    - name: contato_3.email
-      admin_ui: {}
-      type: string
-    - name: contato_3.nome
-      admin_ui: {}
-      type: string
-    - name: contato_3.obs
-      admin_ui: {}
-      type: string
-    - name: contato_3.telefone
-      admin_ui: {}
-      type: string
-    - name: divisoes
-      admin_ui: {}
-      type: simpleObject
-    - name: marcas
-      admin_ui: {}
-      type: simpleObject
-    - name: obs
-      admin_ui: {}
-      type: string
-    - name: outras_informacoes.eh_pronta_entrega
-      admin_ui: {}
-      type: bool
-    - name: outras_informacoes.eh_simples_nacional
-      admin_ui: {}
-      type: bool
-    - name: outras_informacoes.envia_etiquetado
-      admin_ui: {}
-      type: bool
-    - name: outras_informacoes.etiqueta_com_referencia
-      admin_ui: {}
-      type: bool
-    - name: outras_informacoes.fatura_por_sku
-      admin_ui: {}
-      type: bool
-    - name: outras_informacoes.markup_padrao
-      admin_ui: {}
-      type: number
-    - name: outras_informacoes.perc_cred_icms
-      admin_ui: {}
-      type: number
-    - name: outras_informacoes.politica_desconto_titulo
-      admin_ui: {}
-      type: string
-    - name: outras_informacoes.tempo_entrega
-      admin_ui: {}
-      type: number
-    - name: outras_informacoes.tempo_faturamento
-      admin_ui: {}
-      type: number
-    - name: outras_informacoes.utiliza_getin
-      admin_ui: {}
-      type: bool
-    - name: nome
-      admin_ui: {order: 36}
-      type: string
-    - name: tags
-      admin_ui: {}
-      type: simpleObject
-    - {name: politica_defeito.forma_ressarcimento, admin_ui: null, type: string}
-    - {name: politica_defeito.obs, admin_ui: null, type: string}
-    - {name: politica_defeito.prazo, admin_ui: null, type: string}
-    - {name: politica_defeito.responsavel, admin_ui: null, type: string}
-    - {name: politica_defeito.tipo, admin_ui: null, type: string}
-    title: Fornecedores
-  users:
-    client: none
-    server: full
-    columns:
-    - name: email
-      type: string
-      admin_ui: {order: 0, width: 200}
-    - name: enabled
-      type: bool
-      admin_ui: {order: 1, width: 200}
-    - name: last_login
-      type: datetime
-      admin_ui: {order: 2, width: 200}
-    - name: username
-      admin_ui: {order: 6, width: 200}
-      type: string
-    - name: codigo_perfil
-      admin_ui: {}
-      type: string
-    - name: empresa_padrao
-      admin_ui: {}
-      type: number
-    - name: empresas
-      admin_ui: {width: 328}
-      type: simpleObject
-    - name: nome
-      admin_ui: {}
-      type: string
-    - name: signed_up
-      admin_ui: {}
-      type: datetime
-    - name: tagone_cookie
-      admin_ui: {}
-      type: string
-    - name: roles
-      admin_ui: {width: 200, order: 8}
-      type: link_multiple
-      target: roles
-    - name: is_admin
-      admin_ui: {width: 200, order: 9}
-      type: bool
-    - name: password_hash
-      admin_ui: {order: 12, width: 200}
-      type: string
-    - name: n_password_failures
-      admin_ui: {order: 13, width: 200}
-      type: number
-    - name: confirmed_email
-      admin_ui: {order: 14, width: 200}
-      type: bool
-    - name: remembered_logins
-      admin_ui: {order: 15, width: 200}
-      type: simpleObject
-    title: Users
-  cache:
-    client: none
-    server: full
-    columns:
-    - name: key
-      admin_ui: {order: 0, width: 200}
-      type: string
-    - name: expires_at
-      admin_ui: {order: 1, width: 200}
-      type: datetime
-    - name: data
-      admin_ui: {order: 2, width: 200}
-      type: simpleObject
-    title: Cache
-  userprefs:
-    client: none
-    server: full
-    columns:
-    - name: Key
-      admin_ui: {width: 200}
-      type: string
-    - name: User
-      admin_ui: {width: 200}
-      type: link_single
-      target: users
-    - name: Value
-      admin_ui: {width: 200}
-      type: simpleObject
-    title: UserPrefs
   backup_pedido:
     client: none
-    server: full
     columns:
-    - name: codigo_pedido
+    - admin_ui: {order: 0, width: 200}
+      name: codigo_pedido
       type: number
-      admin_ui: {width: 200, order: 0}
-    - name: data_hora
-      admin_ui: {order: 1, width: 200}
+    - admin_ui: {order: 1, width: 200}
+      name: data_hora
       type: datetime
-    - name: dados
-      admin_ui: {order: 2, width: 200}
+    - admin_ui: {order: 2, width: 200}
+      name: dados
       type: simpleObject
+    server: full
     title: BackupPedido
+  cache:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: key
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: expires_at
+      type: datetime
+    - admin_ui: {order: 2, width: 200}
+      name: data
+      type: simpleObject
+    server: full
+    title: Cache
+  fornecedores:
+    client: none
+    columns:
+    - admin_ui: {}
+      name: cnpj
+      type: string
+    - admin_ui: {}
+      name: codigo_tagone
+      type: string
+    - admin_ui: {}
+      name: condicoes.desconto_com
+      type: simpleObject
+    - admin_ui: {}
+      name: condicoes.desconto_financ
+      type: number
+    - admin_ui: {}
+      name: condicoes.frete
+      type: string
+    - admin_ui: {}
+      name: condicoes.obs
+      type: string
+    - admin_ui: {}
+      name: condicoes.perc_frete
+      type: number
+    - admin_ui: {}
+      name: condicoes.prazo_pagto
+      type: simpleObject
+    - admin_ui: {}
+      name: condicoes.taxa_divisao
+      type: number
+    - admin_ui: {}
+      name: contato_1.email
+      type: string
+    - admin_ui: {}
+      name: contato_1.nome
+      type: string
+    - admin_ui: {}
+      name: contato_1.obs
+      type: string
+    - admin_ui: {}
+      name: contato_1.telefone
+      type: string
+    - admin_ui: {}
+      name: contato_2.email
+      type: string
+    - admin_ui: {}
+      name: contato_2.nome
+      type: string
+    - admin_ui: {}
+      name: contato_2.obs
+      type: string
+    - admin_ui: {}
+      name: contato_2.telefone
+      type: string
+    - admin_ui: {}
+      name: contato_3.email
+      type: string
+    - admin_ui: {}
+      name: contato_3.nome
+      type: string
+    - admin_ui: {}
+      name: contato_3.obs
+      type: string
+    - admin_ui: {}
+      name: contato_3.telefone
+      type: string
+    - admin_ui: {}
+      name: divisoes
+      type: simpleObject
+    - admin_ui: {}
+      name: marcas
+      type: simpleObject
+    - admin_ui: {}
+      name: obs
+      type: string
+    - admin_ui: {}
+      name: outras_informacoes.eh_pronta_entrega
+      type: bool
+    - admin_ui: {}
+      name: outras_informacoes.eh_simples_nacional
+      type: bool
+    - admin_ui: {}
+      name: outras_informacoes.envia_etiquetado
+      type: bool
+    - admin_ui: {}
+      name: outras_informacoes.etiqueta_com_referencia
+      type: bool
+    - admin_ui: {}
+      name: outras_informacoes.fatura_por_sku
+      type: bool
+    - admin_ui: {}
+      name: outras_informacoes.markup_padrao
+      type: number
+    - admin_ui: {}
+      name: outras_informacoes.perc_cred_icms
+      type: number
+    - admin_ui: {}
+      name: outras_informacoes.politica_desconto_titulo
+      type: string
+    - admin_ui: {}
+      name: outras_informacoes.tempo_entrega
+      type: number
+    - admin_ui: {}
+      name: outras_informacoes.tempo_faturamento
+      type: number
+    - admin_ui: {}
+      name: outras_informacoes.utiliza_getin
+      type: bool
+    - admin_ui: {order: 36}
+      name: nome
+      type: string
+    - admin_ui: {}
+      name: tags
+      type: simpleObject
+    - {admin_ui: null, name: politica_defeito.forma_ressarcimento, type: string}
+    - {admin_ui: null, name: politica_defeito.obs, type: string}
+    - {admin_ui: null, name: politica_defeito.prazo, type: string}
+    - {admin_ui: null, name: politica_defeito.responsavel, type: string}
+    - {admin_ui: null, name: politica_defeito.tipo, type: string}
+    server: full
+    title: Fornecedores
   pedido_info:
+    client: none
+    columns:
+    - admin_ui: {width: 200}
+      name: codigo_pedido
+      type: number
+    - admin_ui: {order: 1, width: 698}
+      name: extra_info
+      type: simpleObject
+    - admin_ui: {order: 2, width: 200}
+      name: task_id
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: data_criacao
+      type: datetime
+    - admin_ui: {order: 4, width: 200}
+      name: data_conclusao
+      type: datetime
+    - admin_ui: {order: 5, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: task
+      type: simpleObject
+    - admin_ui: {order: 1.75, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 1.5, width: 684}
+      name: pedido
+      type: simpleObject
+    server: full
     title: PedidoInfo
-    client: none
-    server: full
-    columns:
-    - name: codigo_pedido
-      admin_ui: {width: 200}
-      type: number
-    - name: extra_info
-      admin_ui: {order: 1, width: 698}
-      type: simpleObject
-    - name: task_id
-      type: string
-      admin_ui: {width: 200, order: 2}
-    - name: data_criacao
-      admin_ui: {order: 3, width: 200}
-      type: datetime
-    - name: data_conclusao
-      type: datetime
-      admin_ui: {width: 200, order: 4}
-    - name: status
-      type: string
-      admin_ui: {width: 200, order: 5}
-    - name: task
-      type: simpleObject
-      admin_ui: {width: 200, order: 6}
-    - name: user
-      admin_ui: {order: 1.75, width: 200}
-      type: link_single
-      target: users
-    - name: pedido
-      admin_ui: {order: 1.5, width: 684}
-      type: simpleObject
-  tasks_merge_produto:
-    client: none
-    server: full
-    columns:
-    - name: codigo_origem
-      admin_ui: {width: 200, order: 0}
-      type: number
-    - name: codigo_destino
-      admin_ui: {width: 200, order: 1}
-      type: number
-    - name: produtos_estoque
-      admin_ui: {width: 200, order: 2}
-      type: simpleObject
-    - name: produtos_estoque_destino
-      admin_ui: {width: 200, order: 3}
-      type: simpleObject
-    - name: codigos_barra
-      admin_ui: {width: 200, order: 4}
-      type: simpleObject
-    - name: http_commands
-      admin_ui: {width: 200, order: 5}
-      type: simpleObject
-    - name: data_criacao
-      admin_ui: {width: 200, order: 6}
-      type: datetime
-    - name: user
-      admin_ui: {width: 200, order: 7}
-      type: link_single
-      target: users
-    - name: status
-      admin_ui: {width: 200, order: 8}
-      type: string
-    - name: erro
-      admin_ui: {order: 9, width: 200}
-      type: bool
-    - name: sucesso
-      admin_ui: {order: 10, width: 200}
-      type: bool
-    - name: http_cmd_str
-      admin_ui: {width: 200, order: 11}
-      type: string
-    title: TasksMergeProduto
   roles:
     client: search
-    server: full
     columns:
-    - name: name
-      admin_ui: {order: 0, width: 200}
+    - admin_ui: {order: 0, width: 200}
+      name: name
       type: string
-    - name: description
-      admin_ui: {width: 200, order: 1}
+    - admin_ui: {order: 1, width: 200}
+      name: description
       type: string
+    server: full
     title: Roles
+  tasks_merge_produto:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: codigo_origem
+      type: number
+    - admin_ui: {order: 1, width: 200}
+      name: codigo_destino
+      type: number
+    - admin_ui: {order: 2, width: 200}
+      name: produtos_estoque
+      type: simpleObject
+    - admin_ui: {order: 3, width: 200}
+      name: produtos_estoque_destino
+      type: simpleObject
+    - admin_ui: {order: 4, width: 200}
+      name: codigos_barra
+      type: simpleObject
+    - admin_ui: {order: 5, width: 200}
+      name: http_commands
+      type: simpleObject
+    - admin_ui: {order: 6, width: 200}
+      name: data_criacao
+      type: datetime
+    - admin_ui: {order: 7, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 8, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 9, width: 200}
+      name: erro
+      type: bool
+    - admin_ui: {order: 10, width: 200}
+      name: sucesso
+      type: bool
+    - admin_ui: {order: 11, width: 200}
+      name: http_cmd_str
+      type: string
+    server: full
+    title: TasksMergeProduto
+  userprefs:
+    client: none
+    columns:
+    - admin_ui: {width: 200}
+      name: Key
+      type: string
+    - admin_ui: {width: 200}
+      name: User
+      target: users
+      type: link_single
+    - admin_ui: {width: 200}
+      name: Value
+      type: simpleObject
+    server: full
+    title: UserPrefs
+  users:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: email
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: enabled
+      type: bool
+    - admin_ui: {order: 2, width: 200}
+      name: last_login
+      type: datetime
+    - admin_ui: {order: 6, width: 200}
+      name: username
+      type: string
+    - admin_ui: {}
+      name: codigo_perfil
+      type: string
+    - admin_ui: {}
+      name: empresa_padrao
+      type: number
+    - admin_ui: {width: 328}
+      name: empresas
+      type: simpleObject
+    - admin_ui: {}
+      name: nome
+      type: string
+    - admin_ui: {}
+      name: signed_up
+      type: datetime
+    - admin_ui: {}
+      name: tagone_cookie
+      type: string
+    - admin_ui: {order: 8, width: 200}
+      name: roles
+      target: roles
+      type: link_multiple
+    - admin_ui: {order: 9, width: 200}
+      name: is_admin
+      type: bool
+    - admin_ui: {order: 12, width: 200}
+      name: password_hash
+      type: string
+    - admin_ui: {order: 13, width: 200}
+      name: n_password_failures
+      type: number
+    - admin_ui: {order: 14, width: 200}
+      name: confirmed_email
+      type: bool
+    - admin_ui: {order: 15, width: 200}
+      name: remembered_logins
+      type: simpleObject
+    server: full
+    title: Users
+dependencies:
+- dep_id: dep_hx0f2ricv2qsv
+  resolution_hints: {app_id: C6ZZPAPN4YYF5NVJ, name: Anvil Extras, package_name: anvil_extras}
+  version: {dev: false}
+- dep_id: dep_ol86tjigjeku4e
+  resolution_hints: {app_id: UAO767MEG4325KRB, name: DataGridJson, package_name: DataGridJson}
+  version: {dev: false}
+- dep_id: dep_brctmxsajed1kp
+  resolution_hints: {app_id: TGQCF3WT6FVL2EM2, name: Tabulator, package_name: tabulator}
+  version: {dev: false}
+name: Compras MV
+native_deps:
+  head_html: "<script src=\"https://unpkg.com/imask\"></script>\n<link href=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.css\" rel=\"stylesheet\">\n<script src=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.js\"></script>\n<script src=\"https://releases.transloadit.com/uppy/locales/v3.0.7/pt_BR.min.js\"></script>\n\n<script>\n    function refreshSession() {\n        location.reload();\n    }    \n</script>"
+package_name: Compras_MV
+renamed: true
+runtime_options: {client_version: '3', server_spec: null, server_version: python3-full, version: 2}
 secrets:
-  TAGONE_BASE_URL:
-    value: {34CEGQPX7VZHHI4L: uPuigmHQlb/kqU86EsXR3QiZ5+0gyTWZ9hJsZrSbPNCIzKp/kvu9IB5NXUEHDVG9N9AOKpUMoLQA2p4kT03Li/Hh5BMKy3cnfH/IV6YKFiC4L2O3hndFbZDxb9rHUDxUgAfLU6Qs0bH+vWJCb+1RK5yJMbdiFhreWOwfTRU/nnE/HQ/yt6QW}
-    type: secret
   COOKIE_KEY:
     type: key
     value: {34CEGQPX7VZHHI4L: 2dhYouNujZ1+De3oE7Xum74xlb9UttZ8c2mEA0gSN8St/K3nG+V24OKFGmB6HH3ZVDSCeTvszFU0g+kN2vfTQ1SUfxzKoATNv37sBHQNwSIulLAZknApSln+hrhxloOkIfNbXJA6ku8SP+KpvMxCNaJZCRne0vw=}
-  TEST_USER:
-    value: {34CEGQPX7VZHHI4L: obs1oVmqDy3ViBzMnSDlmi4fVlUdk/je8e13nhzWUnuIt4c14sH30ZN4ysxxnE6Q/tAPL2fOQcnOSu00x1H0FRrKj7sZgc7wgN8W9k5yWkSQlCiigfQ01jfbD/LTk9bAF+ONzkrr50dlG6yPmQ==}
-    type: secret
-  TEST_PASSWORD:
-    value: {34CEGQPX7VZHHI4L: YM/wkdm1/Pg9VxCvAUUmWKWJxVGeU9rDUUACEsT6oyZ+pQ8Qt3poeUQyDz/LdRJXxpTFe3vjz33npigIg906WTaK8yVuWOtpFFhnNUXxXaRd4gX+qqIcVx/NZkPNR84uz7WPhLZuTA==}
-    type: secret
   IMAGE_BASE_URL:
-    value: {34CEGQPX7VZHHI4L: t+VB2zWmEEHjEgubcRHXtIfPQxOG7aaO0zJ5fCaXfDJY4sUPK9bemV9iOD/oEg6wOITPLMqxzT8nVkfWZoxdG12i6BcGb3PplrK8tCQJeTQp0Fq6gxqpzA3q153nUDsGYJgj4v5ZgWq1lHu/l3DvMKuQ2qen2iSgFeRhfE7P23yOugpbMb9VghUtx3TFQ/Zi1XyM8HXTodGi}
     type: secret
+    value: {34CEGQPX7VZHHI4L: t+VB2zWmEEHjEgubcRHXtIfPQxOG7aaO0zJ5fCaXfDJY4sUPK9bemV9iOD/oEg6wOITPLMqxzT8nVkfWZoxdG12i6BcGb3PplrK8tCQJeTQp0Fq6gxqpzA3q153nUDsGYJgj4v5ZgWq1lHu/l3DvMKuQ2qen2iSgFeRhfE7P23yOugpbMb9VghUtx3TFQ/Zi1XyM8HXTodGi}
+  TAGONE_BASE_URL:
+    type: secret
+    value: {34CEGQPX7VZHHI4L: uPuigmHQlb/kqU86EsXR3QiZ5+0gyTWZ9hJsZrSbPNCIzKp/kvu9IB5NXUEHDVG9N9AOKpUMoLQA2p4kT03Li/Hh5BMKy3cnfH/IV6YKFiC4L2O3hndFbZDxb9rHUDxUgAfLU6Qs0bH+vWJCb+1RK5yJMbdiFhreWOwfTRU/nnE/HQ/yt6QW}
+  TEST_PASSWORD:
+    type: secret
+    value: {34CEGQPX7VZHHI4L: YM/wkdm1/Pg9VxCvAUUmWKWJxVGeU9rDUUACEsT6oyZ+pQ8Qt3poeUQyDz/LdRJXxpTFe3vjz33npigIg906WTaK8yVuWOtpFFhnNUXxXaRd4gX+qqIcVx/NZkPNR84uz7WPhLZuTA==}
+  TEST_USER:
+    type: secret
+    value: {34CEGQPX7VZHHI4L: obs1oVmqDy3ViBzMnSDlmi4fVlUdk/je8e13nhzWUnuIt4c14sH30ZN4ysxxnE6Q/tAPL2fOQcnOSu00x1H0FRrKj7sZgc7wgN8W9k5yWkSQlCiigfQ01jfbD/LTk9bAF+ONzkrr50dlG6yPmQ==}
+services:
+- client_config: {enable_v2: true}
+  server_config: {auto_create_missing_columns: true}
+  source: /runtime/services/tables.yml
+- client_config: {allow_remember_me: true, allow_signup: false, confirm_email: true, enable_automatically: true, remember_me_days: 30, require_secure_passwords: true, share_login_status: false, use_email: true, use_google: true}
+  server_config: {user_table: users}
+  source: /runtime/services/anvil/users.yml
+- client_config: {}
+  server_config: {}
+  source: /runtime/services/google.yml
+- client_config: {}
+  server_config: {}
+  source: /runtime/services/anvil/secrets.yml
+startup: {module: MainForm, type: form}
+startup_form: null
 uplink_visible: true
-renamed: true

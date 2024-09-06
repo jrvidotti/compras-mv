@@ -1,178 +1,159 @@
-container:
-  type: ColumnPanel
-  properties: {col_widths: '{"EEKAQX":10,"CKTNKM":30}'}
 components:
-- type: Label
-  properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-    visible: true, text: Gerar arquivo de pedido, font_size: null, font: '', spacing_above: small,
-    icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-    underline: false, icon: ''}
+- layout_properties: {grid_position: 'FVNHQJ,XKDYFW'}
   name: label_1
-  layout_properties: {grid_position: 'FVNHQJ,XKDYFW'}
-- type: Label
-  properties: {role: null, align: left, tooltip: '', border: '', foreground: '', visible: true,
-    text: Código do pedido, font_size: null, font: '', spacing_above: small, icon_align: left,
-    spacing_below: small, italic: false, background: '', bold: false, underline: false,
-    icon: ''}
+  properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: title, spacing_above: small, spacing_below: small, text: Gerar arquivo de pedido, tooltip: '', underline: false, visible: true}
+  type: Label
+- layout_properties: {grid_position: 'RBQOVY,EEKAQX'}
   name: label_2
-  layout_properties: {grid_position: 'RBQOVY,EEKAQX'}
-- type: TextBox
-  properties: {role: null, align: left, hide_text: false, tooltip: '', placeholder: '',
-    border: '', enabled: true, foreground: '', visible: true, text: '', font_size: null,
-    font: '', spacing_above: small, type: number, spacing_below: small, italic: false,
-    background: '', bold: false, underline: false}
+  properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: Código do pedido, tooltip: '', underline: false, visible: true}
+  type: Label
+- layout_properties: {grid_position: 'RBQOVY,CKTNKM'}
   name: inp_codigo_pedido
-  layout_properties: {grid_position: 'RBQOVY,CKTNKM'}
-- type: ColumnPanel
-  properties: {role: outlined-card, col_widths: '{}'}
-  name: outlined_card_1
-  layout_properties: {grid_position: 'UVQSJW,ZMZCKU'}
-  components:
-  - type: Label
-    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Distribuição do pedido, font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: ''}
-    name: label_3_copy
-    layout_properties:
+  properties: {align: left, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', hide_text: false, italic: false, placeholder: '', role: null, spacing_above: small, spacing_below: small, text: '', tooltip: '', type: number, underline: false, visible: true}
+  type: TextBox
+- components:
+  - layout_properties:
       col_widths: {}
       grid_position: DDTFOT,GIXYLD
-  - type: Button
-    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: 'Gerar distribuição de pedido ', font_size: null,
-      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: btn_exportar_pedido
+    name: label_3_copy
+    properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: title, spacing_above: small, spacing_below: small, text: Distribuição do pedido, tooltip: '', underline: false, visible: true}
+    type: Label
+  - event_bindings: {click: btn_exportar_pedido_click}
     layout_properties:
       col_widths: {}
       grid_position: GYVROP,VWIGRO
-    event_bindings: {click: btn_exportar_pedido_click}
-  - type: Button
-    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Gerar pedido por empresa, font_size: null,
-      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: btn_exportar_pedido_por_empresa
+    name: btn_exportar_pedido
+    properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: filled-button, spacing_above: small, spacing_below: small, text: 'Gerar distribuição de pedido ', tooltip: '', underline: false, visible: true}
+    type: Button
+  - event_bindings: {click: btn_exportar_pedido_por_empresa_click}
     layout_properties:
       col_widths: {}
       grid_position: GYVROP,PXFJGW
-    event_bindings: {click: btn_exportar_pedido_por_empresa_click}
-- type: ColumnPanel
-  properties: {role: outlined-card, col_widths: '{}'}
-  name: outlined_card_2
-  layout_properties: {grid_position: 'GWTHMZ,NWMBAE'}
-  components:
-  - type: Label
-    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: 'Arquivos de etiqueta
-
-        ', font_size: null, font: '', spacing_above: small, icon_align: left, spacing_below: small,
-      italic: false, background: '', bold: false, underline: false, icon: ''}
+    name: btn_exportar_pedido_por_empresa
+    properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: filled-button, spacing_above: small, spacing_below: small, text: Gerar pedido por empresa, tooltip: '', underline: false, visible: true}
+    type: Button
+  layout_properties: {grid_position: 'UVQSJW,ZMZCKU'}
+  name: outlined_card_1
+  properties: {col_widths: '{}', role: outlined-card}
+  type: ColumnPanel
+- components:
+  - layout_properties: {grid_position: 'MFZSJR,LOVMIT'}
     name: label_3
-    layout_properties: {grid_position: 'MFZSJR,LOVMIT'}
-  - type: Button
-    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Gerar arquivo "pedido master", font_size: null,
-      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: btn_gerar_arquivo_master
+    properties:
+      align: left
+      background: ''
+      bold: false
+      border: ''
+      font: ''
+      font_size: null
+      foreground: ''
+      icon: ''
+      icon_align: left
+      italic: false
+      role: title
+      spacing_above: small
+      spacing_below: small
+      text: |
+        Arquivos de etiqueta
+      tooltip: ''
+      underline: false
+      visible: true
+    type: Label
+  - event_bindings: {click: btn_gerar_arquivo_click}
     layout_properties: {grid_position: 'HZNOBL,JLEPRF'}
-    event_bindings: {click: btn_gerar_arquivo_click}
-  - type: Button
-    properties: {role: filled-button, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: Gerar arquivo "pedidos filhos", font_size: null,
-      font: '', spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: btn_gerar_arquivo_filhos
+    name: btn_gerar_arquivo_master
+    properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: filled-button, spacing_above: small, spacing_below: small, text: Gerar arquivo "pedido master", tooltip: '', underline: false, visible: true}
+    type: Button
+  - event_bindings: {click: btn_gerar_arquivo_click}
     layout_properties:
       col_widths: {}
       grid_position: HZNOBL,UBSBXR
-    event_bindings: {click: btn_gerar_arquivo_click}
-- type: ColumnPanel
-  properties: {role: outlined-card, col_widths: '{"GIXYLD":40}'}
-  name: outlined_card_1_copy_2
-  layout_properties:
-    col_widths: {}
-    grid_position: UGCZEW,SQKLSE
-  components:
-  - type: Label
-    properties: {role: title, align: left, tooltip: '', border: '', foreground: '',
-      visible: true, text: Importar distribuição do pedido, font_size: null, font: '',
-      spacing_above: small, icon_align: left, spacing_below: small, italic: false,
-      background: '', bold: false, underline: false, icon: ''}
-    name: label_3_copy_3
-    layout_properties:
+    name: btn_gerar_arquivo_filhos
+    properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: filled-button, spacing_above: small, spacing_below: small, text: Gerar arquivo "pedidos filhos", tooltip: '', underline: false, visible: true}
+    type: Button
+  layout_properties: {grid_position: 'GWTHMZ,NWMBAE'}
+  name: outlined_card_2
+  properties: {col_widths: '{}', role: outlined-card}
+  type: ColumnPanel
+- components:
+  - layout_properties:
       col_widths: {}
       grid_position: DDTFOT,GIXYLD
-  - type: CheckBox
-    properties: {role: null, align: left, tooltip: '', border: '', enabled: true,
-      foreground: '', allow_indeterminate: false, visible: true, text: Importar itens zerados,
-      font_size: null, font: '', spacing_above: small, spacing_below: small, italic: false,
-      background: '', bold: false, checked: true, underline: false}
+    name: label_3_copy_3
+    properties: {align: left, background: '', bold: false, border: '', font: '', font_size: null, foreground: '', icon: '', icon_align: left, italic: false, role: title, spacing_above: small, spacing_below: small, text: Importar distribuição do pedido, tooltip: '', underline: false, visible: true}
+    type: Label
+  - layout_properties: {grid_position: 'BJQRMC,HPOYSG'}
     name: check_qtd_zero
-    layout_properties: {grid_position: 'BJQRMC,HPOYSG'}
-  - type: FileLoader
-    properties:
-      role: filled-button
-      show_state: true
-      align: center
-      tooltip: ''
-      border: ''
-      file_types: .xlsx
-      enabled: true
-      files: []
-      foreground: ''
-      visible: true
-      text: Selecionar arquivo
-      font_size: null
-      font: ''
-      spacing_above: small
-      icon_align: left
-      spacing_below: small
-      italic: false
-      file: null
-      background: ''
-      bold: false
-      underline: false
-      multiple: false
-      icon: fa:upload
-    name: file_loader_obs
+    properties: {align: left, allow_indeterminate: false, background: '', bold: false, border: '', checked: true, enabled: true, font: '', font_size: null, foreground: '', italic: false, role: null, spacing_above: small, spacing_below: small, text: Importar itens zerados, tooltip: '', underline: false, visible: true}
+    type: CheckBox
+  - event_bindings: {change: file_loader_obs_change}
     layout_properties:
       col_widths: {}
       grid_position: BJQRMC,YSSFHD
-    event_bindings: {change: file_loader_obs_change}
-  - type: Button
-    properties: {role: null, align: center, tooltip: '', border: '', enabled: true,
-      foreground: '', visible: true, text: '', font_size: null, font: '', spacing_above: small,
-      icon_align: left, spacing_below: small, italic: false, background: '', bold: false,
-      underline: false, icon: 'fa:refresh'}
-    name: button_atualizar
-    layout_properties: {grid_position: 'BJQRMC,ZUWNHE'}
-    event_bindings: {click: button_atualizar_click}
-  - type: DataGrid
+    name: file_loader_obs
     properties:
-      role: null
-      columns:
-      - {id: UIZAMA, title: Pedido, data_key: codigo_pedido, $$hashKey: 'object:4561'}
-      - {id: RJIOBK, title: Data início, data_key: data_criacao, $$hashKey: 'object:4562'}
-      - {id: RKRLJW, title: Status, data_key: status, $$hashKey: 'object:4606', expand: true}
-      - {id: AOMBHS, title: Data conclusão, data_key: data_conclusao, $$hashKey: 'object:4563'}
-      auto_header: true
-      tooltip: ''
+      align: center
+      background: ''
+      bold: false
       border: ''
+      enabled: true
+      file: null
+      file_types: .xlsx
+      files: []
+      font: ''
+      font_size: null
       foreground: ''
-      rows_per_page: 3
+      icon: fa:upload
+      icon_align: left
+      italic: false
+      multiple: false
+      role: filled-button
+      show_state: true
+      spacing_above: small
+      spacing_below: small
+      text: Selecionar arquivo
+      tooltip: ''
+      underline: false
       visible: true
-      wrap_on: never
+    type: FileLoader
+  - event_bindings: {click: button_atualizar_click}
+    layout_properties: {grid_position: 'BJQRMC,ZUWNHE'}
+    name: button_atualizar
+    properties: {align: center, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: 'fa:refresh', icon_align: left, italic: false, role: null, spacing_above: small, spacing_below: small, text: '', tooltip: '', underline: false, visible: true}
+    type: Button
+  - components:
+    - layout_properties: {}
+      name: repeating_panel_1
+      properties: {item_template: Pedidos.ArquivoPedidoForm.RowTemplate4, spacing_above: none, spacing_below: none}
+      type: RepeatingPanel
+    layout_properties: {grid_position: 'MCUIRS,LWOSEC'}
+    name: data_grid_1
+    properties:
+      auto_header: true
+      background: ''
+      border: ''
+      columns:
+      - {$$hashKey: 'object:4561', data_key: codigo_pedido, id: UIZAMA, title: Pedido}
+      - {$$hashKey: 'object:4562', data_key: data_criacao, id: RJIOBK, title: Data início}
+      - {$$hashKey: 'object:4606', data_key: status, expand: true, id: RKRLJW, title: Status}
+      - {$$hashKey: 'object:4563', data_key: data_conclusao, id: AOMBHS, title: Data conclusão}
+      foreground: ''
+      role: null
+      rows_per_page: 3
       show_page_controls: true
       spacing_above: small
       spacing_below: small
-      background: ''
-    name: data_grid_1
-    layout_properties: {grid_position: 'MCUIRS,LWOSEC'}
-    components:
-    - type: RepeatingPanel
-      properties: {spacing_above: none, spacing_below: none, item_template: Pedidos.ArquivoPedidoForm.RowTemplate4}
-      name: repeating_panel_1
-      layout_properties: {}
+      tooltip: ''
+      visible: true
+      wrap_on: never
+    type: DataGrid
+  layout_properties:
+    col_widths: {}
+    grid_position: UGCZEW,SQKLSE
+  name: outlined_card_1_copy_2
+  properties: {col_widths: '{"GIXYLD":40}', role: outlined-card}
+  type: ColumnPanel
+container:
+  properties: {col_widths: '{"EEKAQX":10,"CKTNKM":30}'}
+  type: ColumnPanel
 is_package: true

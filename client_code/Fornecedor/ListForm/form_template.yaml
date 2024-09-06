@@ -1,21 +1,18 @@
-container:
-  type: ColumnPanel
-  properties: {col_widths: '{}'}
-  event_bindings: {show: form_show}
 components:
-- type: Button
-  properties: {role: filled-button, align: right, tooltip: '', border: '', enabled: true,
-    foreground: '', visible: true, text: Adicionar fornecedor, font_size: null, font: '',
-    spacing_above: small, icon_align: left, spacing_below: small, italic: false, background: '',
-    bold: false, underline: false, icon: 'fa:plus'}
-  name: btn_add_fornecedor
+- event_bindings: {click: btn_add_fornecedor_click}
   layout_properties:
     col_widths: {}
     grid_position: KJXSLR,DGPTOT
-  event_bindings: {click: btn_add_fornecedor_click}
-- type: RepeatingPanel
-  properties: {item_template: Fornecedor.ListForm.ItemTemplate1}
-  name: repeating_panel_1
+  name: btn_add_fornecedor
+  properties: {align: right, background: '', bold: false, border: '', enabled: true, font: '', font_size: null, foreground: '', icon: 'fa:plus', icon_align: left, italic: false, role: filled-button, spacing_above: small, spacing_below: small, text: Adicionar fornecedor, tooltip: '', underline: false, visible: true}
+  type: Button
+- data_bindings: []
   layout_properties: {grid_position: 'KRDFDT,QZTNPE'}
-  data_bindings: []
+  name: repeating_panel_1
+  properties: {item_template: Fornecedor.ListForm.ItemTemplate1}
+  type: RepeatingPanel
+container:
+  event_bindings: {show: form_show}
+  properties: {col_widths: '{}'}
+  type: ColumnPanel
 is_package: true
