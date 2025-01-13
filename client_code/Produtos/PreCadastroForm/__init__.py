@@ -83,7 +83,6 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.format_tab_search()
 
     def load_cart(self):
-        #
         if not len(cart_data_store):
             self.new_cart()
         self.select_carrinho.items = [(c[1], c[0]) for c in cart_data_store.items()]
@@ -424,7 +423,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         ]
 
         ### table events
-        self.tab_search.on("row_selection_changed", lambda data, rows: self.search_enable_buttons(data))
+        self.tab_search.on("row_selection_changed", lambda data, rows, selected, deselected: self.search_enable_buttons(data))
         self.tab_search.on("table_built", lambda: self.tab_search.setLocale("pt-br"))
 
         def data_loading(data):
@@ -510,7 +509,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         ]
 
         ### table events
-        self.tab_cart.on("row_selection_changed", lambda data, rows: self.cart_enable_buttons(data))
+        self.tab_cart.on("row_selection_changed", lambda data, rows, selected, deselected: self.cart_enable_buttons(data))        
         self.tab_cart.on("table_built", lambda: self.tab_cart.setLocale("pt-br"))
         self.tab_cart.on("data_changed", lambda data: self.cart_save_data(data))
 
@@ -520,3 +519,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 cell.get_row().update({"CodigoModelo": None, "CodigoMaterial": None})
 
         self.tab_cart.on("cell_edited", cell_edited)
+
+    def tab_search_row_click(self, row, **event_args):
+        """This method is called when a row is clicked"""
+        pass

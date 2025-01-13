@@ -109,7 +109,8 @@ components:
     name: grid_panel_1
     properties: {spacing_above: small}
     type: GridPanel
-  - layout_properties: {full_width_row: true, grid_position: 'FBTXLG,CWFVKG'}
+  - event_bindings: {row_click: tab_search_row_click}
+    layout_properties: {full_width_row: true, grid_position: 'FBTXLG,CWFVKG'}
     name: tab_search
     properties: {auto_columns: null, border: '', header_visible: true, height: '', index: id, pagination: true, pagination_size: 5, role: '', spacing_above: small, spacing_below: small, visible: true}
     type: form:dep_brctmxsajed1kp:Tabulator

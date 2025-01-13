@@ -53,9 +53,6 @@ def do_login_with_tagone(username, password):
 
 
 def authenticate_user_with_tagone(user_data, tagone_cookie):
-    # DEBUG
-    print("tagone_cookie:", tagone_cookie)
-    
     encrypted_cookie = anvil.secrets.encrypt_with_key("COOKIE_KEY", tagone_cookie)
     user = app_tables.users.get(username=user_data["username"])
     if user is None:

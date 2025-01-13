@@ -37,9 +37,9 @@ class TagoneProdutosClient(TagoneClient):
 
     def get_marcas(self):
         url = f"{self.BASE_URL}/Marca"
-        "?$select=CodigoMarca,NomeMarca"
-        "&$filter=Situacao eq true"
-        "&$orderby=NomeMarca"
+        url += "?$select=CodigoMarca,NomeMarca"
+        url += "&$filter=Situacao eq true"
+        url += "&$orderby=NomeMarca"
         resp = self.session.get(url)
         return resp.json()["value"]
 
