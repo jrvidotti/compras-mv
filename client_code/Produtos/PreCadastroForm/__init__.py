@@ -418,6 +418,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             {"title": "Material", "field": "CodigoMaterial", "minWidth": 80, **lookup_attrs},
             {"title": "Marca", "field": "CodigoMarca", "minWidth": 120, **lookup_attrs},
             {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **col_attrs},
+            {"title": "Cor fornecedor", "field": "CorFornecedor", "minWidth": 120, "editor": True, **col_attrs},
             {"title": "Ref.produto", "field": "ReferenciaProduto", "minWidth": 120, "editor": True, **col_attrs},
             {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, **col_attrs},
         ]
@@ -466,6 +467,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
             {"title": "Material", "field": "CodigoMaterial", "minWidth": 80, **lookup_attrs},
             {"title": "Marca", "field": "CodigoMarca", "minWidth": 120, **lookup_attrs},
             {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **col_attrs},
+            {"title": "Cor fornecedor", "field": "CorFornecedor", "minWidth": 120, "editor": True, **col_attrs},
             {"title": "Ref.produto", "field": "ReferenciaProduto", "minWidth": 120, "editor": True, **col_attrs},
             {
                 "title": "Complemento",

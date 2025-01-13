@@ -19,15 +19,16 @@ except:
         NotLoggedInException,
     )
 
-DEBUG = False
+DEBUG = True
 
 
 class TagoneClient:
-    BASE_URL = anvil.secrets.get_secret("TAGONE_BASE_URL")
+    TAGONE_DOMAIN = anvil.secrets.get_secret("TAGONE_DOMAIN")
+    BASE_URL = f"https://{TAGONE_DOMAIN}/odata"
 
     def __init__(self, use_user_cookie=True):
         if DEBUG:
-            print("init called")
+            print("init called, use_user_cookie:", use_user_cookie)
         self.session = requests.Session()
         if use_user_cookie:
             user = anvil.users.get_user()
@@ -38,13 +39,21 @@ class TagoneClient:
     def set_cookie(self, cookie):
         if DEBUG:
             print("_update_cookie called: cookie set?", cookie is not None)
+            print("cookie:", cookie)
         if cookie:
-            self.session.cookies.set("TagOneCookie", cookie)
+            for c in cookie.split(';'):            
+                self.session.cookies.set(c.split('=')[0], c.split('=')[1])
+            # self.session.cookies.set("TagOneCookie", cookie)
         else:
             self.session.cookies.clear()
 
     def get_cookie(self):
-        return self.session.cookies.get("TagOneCookie")
+        cookie_dict = self.session.cookies.get_dict(domain=self.TAGONE_DOMAIN)
+        found = ['%s=%s' % (name, value) for (name, value) in cookie_dict.items()]
+        if DEBUG:
+            print('cookies:', ';'.join(found))
+        return ';'.join(found)            
+        # return self.session.cookies.get("TagOneCookie")
 
     def do_login(self, username, password):
         """

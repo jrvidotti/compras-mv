@@ -103,6 +103,7 @@ def upsert_produto(data):
         "CodigoProdutoTamanhoGrupo": data.get("CodigoProdutoTamanhoGrupo"),
         "CodigoGrupoFornecedor": data.get("CodigoGrupoFornecedor"),
         "ReferenciaFabricante": data.get("ReferenciaFabricante"),
+        "CorFornecedor": data.get("CorFornecedor"),
         "Complemento": data.get("Complemento"),
         # "NomeProduto": "TESsdddddd",
         "Anotacao": data.get("Anotacao"),

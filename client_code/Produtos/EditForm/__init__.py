@@ -109,6 +109,12 @@ class EditForm(EditFormTemplate):
         )
         self.insert_field(
             container=row_container,
+            key="CorFornecedor",
+            type="text",
+            label="Cor fornecedor",
+        )        
+        self.insert_field(
+            container=row_container,
             key="Complemento",
             type="text",
             label="Complemento",

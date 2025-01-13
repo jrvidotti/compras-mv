@@ -96,6 +96,7 @@ class TagoneProdutosClient(TagoneClient):
             "CodigoProdutoTamanhoGrupo",
             "CodigoGrupoFornecedor",
             "ReferenciaFabricante",
+            "CorFornecedor",
             "Complemento",
             "NomeProduto",
             "Anotacao",
