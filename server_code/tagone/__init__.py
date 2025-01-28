@@ -69,7 +69,7 @@ class TagoneClient:
         resp = self.session.get(url)
         if resp.status_code == 400:
             print("auth failed, status_code:", resp.status_code)
-            raise AuthenticationFailed(f"Usuário ou senha inválidos!")
+            raise AuthenticationFailed("Usuário ou senha inválidos!")
         if resp.status_code != 200:
             print("auth failed, status_code:", resp.status_code)
             print(resp.text)
