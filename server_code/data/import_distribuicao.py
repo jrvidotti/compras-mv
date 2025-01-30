@@ -64,7 +64,7 @@ def import_pedido_distribuicao_obs(arquivo, qtd_zero=True):
 def task_import_pedido_distribuicao_obs(pedido_info, obs_pedido, obs_financ, anotacoes_produtos):
     anvil.users.force_login(pedido_info["user"], remember=True)
     try:
-        print
+        # print
         pedido_atual = backup_pedido_produtos(pedido_info["codigo_pedido"])
         pedido_info.update(status="Parcial 1/3: feito backup pedido atual, removendo produtos")
         remove_pedido_produtos(pedido_atual)
@@ -127,13 +127,14 @@ def update_produtos_anotacoes(anotacoes_produtos):
 
 def insert_pedido_produtos(pedido):
     print("insert_pedido_produtos")
+    print(pedido)
+    
     try:
         pedidos_produto = pedido["PedidoProduto"]
         if not len(pedidos_produto):
             raise Exception("Não há itens a serem inseridos")
         codigo_pedido = pedidos_produto[0]["CodigoPedido"]
     except:
-        print(pedido)
         raise Exception("Erro ao inserir itens no pedido")
 
     ret = tagone_post("/PedidoProduto/Gravar", pedido)
@@ -144,7 +145,7 @@ def insert_pedido_produtos(pedido):
             raise Exception(ret_msg)
         else:
             print(ret)
-            raise Exception(f"Saída inesperada ao inserir itens!")
+            raise Exception("Saída inesperada ao inserir itens!")
     else:
         msg = f"Pedido {codigo_pedido}: qt.itens={len(pedidos_produto)}, qt.inseridos={len(ret)}"
         if len(pedidos_produto) != len(ret):
