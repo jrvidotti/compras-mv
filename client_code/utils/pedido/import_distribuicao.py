@@ -98,7 +98,10 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
                                     produto_data["Empresa"], produto_data["EmpresaQtd"][grade_index]
                                 )
                             ],
-                            "ProdutoEstoque": {"CodigoProdutoEstoque": codigo_sku},
+                            "ProdutoEstoque": {
+                                "CodigoProdutoEstoque": codigo_sku,
+                                "CodigoProduto": produto_data["CodigoProduto"],
+                            },
                         }
                         for codigo_sku_index, codigo_sku in enumerate(produto_data["ProdutoEstoque"])
                         if codigo_sku
