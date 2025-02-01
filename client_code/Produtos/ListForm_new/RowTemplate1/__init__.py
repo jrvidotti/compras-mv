@@ -46,6 +46,7 @@ class RowTemplate1(RowTemplate1Template):
         self.text_produto_2.content = f"""
             <table style="width:100%">
             <tr><th>Referencia:</th><td>{self.item['Referencia']}</td></tr>
+            <tr><th>Cor:</th><td>{self.item['CorFornecedor']}</td></tr>
             <tr><th>Complemento:</th><td>{self.item['Complemento']}</td></tr>
             <tr><th>Anotação:</th><td>{self.item['Anotacao']}</td></tr>
             </table>

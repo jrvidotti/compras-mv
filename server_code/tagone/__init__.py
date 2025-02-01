@@ -19,7 +19,7 @@ except:
         NotLoggedInException,
     )
 
-DEBUG = True
+DEBUG = False
 
 
 class TagoneClient:
