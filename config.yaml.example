@@ -1,0 +1,13 @@
+database: "jdbc:postgresql://<db_server>:5432/<db_name>?user=<db_user>&password=<db_password>"
+encryption-key:
+  COOKIE_KEY: <cookie_key_aleatoria>
+secret:
+  IMAGE_BASE_URL: https://tagone-pro.s3.us-east-2.amazonaws.com/<container>
+  TAGONE_BASE_URL: https://<empresa>.tagone.com.br/odata
+  TAGONE_DOMAIN: <empresa>.tagone.com.br
+  TEST_USER: <usuario_tagone>
+  TEST_PASSWORD: <senha_tagone>
+dep-id:
+  dep_hx0f2ricv2qsv: "anvil_extras"
+  dep_ol86tjigjeku4e: "DataGridJson"
+  dep_brctmxsajed1kp: "tabulator"
