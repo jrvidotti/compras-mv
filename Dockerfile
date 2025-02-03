@@ -13,10 +13,10 @@ RUN pip install --upgrade pip && \
 
 RUN anvil-app-server; exit 0
 
-COPY ./Compras_MV ./Compras_MV/
 COPY ./anvil_extras ./anvil_extras/
 COPY ./DataGridJson ./DataGridJson/
 COPY ./tabulator ./tabulator/
+COPY ./Compras_MV ./Compras_MV/
 
 WORKDIR /app/Compras_MV
 

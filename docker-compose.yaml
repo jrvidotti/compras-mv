@@ -1,0 +1,11 @@
+services:
+  compras_mv:
+    build:
+      context: ..
+      dockerfile: Compras_MV/Dockerfile
+    container_name: compras_mv_app
+    ports:
+      - "3030:3030"
+    volumes:
+      - .:/app/Compras_MV
+    entrypoint: anvil-app-server --config-file config.yaml --origin "${ORIGIN_URL}" --port 3030 --disable-tls --database "${DATABASE_URL}" --encryption-key COOKIE_KEY="${COOKIE_KEY}" --secret IMAGE_BASE_URL="${IMAGE_BASE_URL}" --secret TAGONE_BASE_URL="${TAGONE_BASE_URL}" --secret TAGONE_DOMAIN="${TAGONE_DOMAIN}" --secret TEST_USER="${TEST_USER}" --secret TEST_PASSWORD="${TEST_PASSWORD}"

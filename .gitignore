@@ -3,4 +3,4 @@
 __pycache__
 .anvil-data
 .venv
-docker-compose.yaml
+.env
