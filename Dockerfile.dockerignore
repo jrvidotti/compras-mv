@@ -1,0 +1,27 @@
+# Diretórios e arquivos de cache do Python
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Ambientes virtuais (se houver)
+**/.venv
+
+# Arquivos de log
+**/*.log
+
+# Arquivos do sistema
+**/.DS_Store
+**/Thumbs.db
+
+# Diretórios de controle de versão
+**/.git
+**/.gitignore
+
+# Arquivos do Anvil
+**/.anvil-data
+
+# Arquivos do Docker
+**/Dockerfile
+**/*.dockerignore
+**/docker-compose.*
