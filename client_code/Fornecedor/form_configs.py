@@ -18,7 +18,12 @@ form_configs[consts.fornecedor] = [
         "content": [
             {"key": "nome", "type": "text", "label": "Nome do fornecedor"},
             [
-                {"key": "cnpj", "type": "text", "label": "CNPJ", "mask": "00.000.000/0000-00"},
+                {
+                    "key": "cnpj",
+                    "type": "text",
+                    "label": "CNPJ",
+                    "mask": "00.000.000/0000-00",
+                },
                 {
                     "key": "codigo_tagone",
                     "type": "text",

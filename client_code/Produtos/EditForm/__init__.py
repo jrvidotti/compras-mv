@@ -10,13 +10,21 @@ import anvil.server
 from anvil_extras import routing
 
 from ...utils.form_builder.FormInput import FormInput
-from ...Globals.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
+from ...Globals.exceptions import (
+    NotFoundException,
+    NotAuthorisedException,
+    NotLoggedInException,
+)
 from ...Globals import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
 from ..data import get_items_produtos_atributos, atributos_produtos, remap_produto_edit
 
 
-@routing.route(consts.produto_edit, url_keys=["codigo", routing.ANY], title=f"{consts.produto} | {consts.app_name}")
+@routing.route(
+    consts.produto_edit,
+    url_keys=["codigo", routing.ANY],
+    title=f"{consts.produto} | {consts.app_name}",
+)
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
@@ -32,7 +40,9 @@ class EditForm(EditFormTemplate):
         self.item = {}
         try:
             if self.codigo_produto:
-                self.item_original = anvil.server.call("get_produto_by_codigo", self.codigo_produto)
+                self.item_original = anvil.server.call(
+                    "get_produto_by_codigo", self.codigo_produto
+                )
                 self.item = remap_produto_edit(self.item_original)
                 print("Produto encontrado: " + str(self.item))
         except (NotAuthorisedException, NotLoggedInException) as e:
@@ -112,7 +122,7 @@ class EditForm(EditFormTemplate):
             key="CorFornecedor",
             type="text",
             label="Cor fornecedor",
-        )        
+        )
         self.insert_field(
             container=row_container,
             key="Complemento",
@@ -215,7 +225,9 @@ class EditForm(EditFormTemplate):
     def insert_field(self, container, onchange_fn=None, **attr):
         input = FormInput(**attr)
         input.value = self.item.get(attr["key"], None)
-        input.add_event_handler("validate", onchange_fn if onchange_fn else self.onchange_field)
+        input.add_event_handler(
+            "validate", onchange_fn if onchange_fn else self.onchange_field
+        )
         self.inputs[attr["key"]] = input
         container.add_component(input, expand=True)
 
@@ -235,7 +247,9 @@ class EditForm(EditFormTemplate):
 
     def refresh_labels(self):
         self.label_cores.text = "\n".join([str(i) for i in self.item["CodigoCor"]])
-        self.label_tamanhos.text = "\n".join([str(i) for i in self.item["CodigoTamanho"]])
+        self.label_tamanhos.text = "\n".join(
+            [str(i) for i in self.item["CodigoTamanho"]]
+        )
 
     def save_button_click(self, **event_args):
         for input in self.inputs:

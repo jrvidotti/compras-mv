@@ -37,7 +37,12 @@ def get_tamanhos_nome(tamanhos):
 def get_cores_produto(produtos_estoque):
     cores = [pe["ProdutoCor"] for pe in produtos_estoque]
     dict_tuples = [
-        tuple(d.items()) if d else tuple({"CodigoProdutoCor": None, "NomeProdutoCor": "-"}.items()) for d in cores
+        (
+            tuple(d.items())
+            if d
+            else tuple({"CodigoProdutoCor": None, "NomeProdutoCor": "-"}.items())
+        )
+        for d in cores
     ]
     deduplicated = set(dict_tuples)
     back_to_dicts = [dict(i) for i in deduplicated]
@@ -107,19 +112,38 @@ def get_items_produtos_atributos(
     CodigoProdutoCorGrupo = first_if_list(CodigoProdutoCorGrupo)
 
     # 1st step: gather raw data
-    atributos = ["departamentos", "classificacoes", "marcas", "grupos", "tamanho_grupos", "cor_grupos"]
+    atributos = [
+        "departamentos",
+        "classificacoes",
+        "marcas",
+        "grupos",
+        "tamanho_grupos",
+        "cor_grupos",
+    ]
     data = {atributo: get_cache(prod_atrib_prefix, atributo) for atributo in atributos}
 
-    grupo = next(filter(lambda g: g["CodigoGrupo"] == CodigoGrupo, data["grupos"]), None)
+    grupo = next(
+        filter(lambda g: g["CodigoGrupo"] == CodigoGrupo, data["grupos"]), None
+    )
     data["modelos"] = [r["Modelo"] for r in grupo["ModeloGrupo"]] if grupo else []
     data["materiais"] = [r["Material"] for r in grupo["MaterialGrupo"]] if grupo else []
 
     tamanho_grupo = next(
-        filter(lambda g: g["CodigoProdutoTamanhoGrupo"] == CodigoProdutoTamanhoGrupo, data["tamanho_grupos"]), None
+        filter(
+            lambda g: g["CodigoProdutoTamanhoGrupo"] == CodigoProdutoTamanhoGrupo,
+            data["tamanho_grupos"],
+        ),
+        None,
     )
     data["tamanhos"] = tamanho_grupo["ProdutoTamanho"] if tamanho_grupo else []
 
-    cor_grupo = next(filter(lambda g: g["CodigoProdutoCorGrupo"] == CodigoProdutoCorGrupo, data["cor_grupos"]), None)
+    cor_grupo = next(
+        filter(
+            lambda g: g["CodigoProdutoCorGrupo"] == CodigoProdutoCorGrupo,
+            data["cor_grupos"],
+        ),
+        None,
+    )
     data["cores"] = cor_grupo["ProdutoCor"] if cor_grupo else []
 
     # 2nd step: convert raw data into select items tuples
@@ -137,7 +161,10 @@ def get_items_produtos_atributos(
 def get_grupo_modelos():
     grupos = get_cache(prod_atrib_prefix, "grupos")
     return {
-        grupo["CodigoGrupo"]: [(r["Modelo"]["NomeModelo"], r["Modelo"]["CodigoModelo"]) for r in grupo["ModeloGrupo"]]
+        grupo["CodigoGrupo"]: [
+            (r["Modelo"]["NomeModelo"], r["Modelo"]["CodigoModelo"])
+            for r in grupo["ModeloGrupo"]
+        ]
         + [("---", None)]
         for grupo in grupos
     }
@@ -147,7 +174,8 @@ def get_grupo_materiais():
     grupos = get_cache(prod_atrib_prefix, "grupos")
     return {
         grupo["CodigoGrupo"]: [
-            (r["Material"]["NomeMaterial"], r["Material"]["CodigoMaterial"]) for r in grupo["MaterialGrupo"]
+            (r["Material"]["NomeMaterial"], r["Material"]["CodigoMaterial"])
+            for r in grupo["MaterialGrupo"]
         ]
         + [("---", None)]
         for grupo in grupos
@@ -170,10 +198,19 @@ def remap_produto_edit(produto):
         "Anotacao": produto["Anotacao"],
         "Referencias": [r["ReferenciaProduto"] for r in produto["Referencias"]],
         "ProdutoAtributoProduto": [
-            a["AtributoProduto"]["CodigoAtributoProduto"] for a in produto["ProdutoAtributoProduto"]
+            a["AtributoProduto"]["CodigoAtributoProduto"]
+            for a in produto["ProdutoAtributoProduto"]
         ],
         "ValorCusto": produto["ProdutoCompra"]["ValorCusto"],
-        "ValorVenda": produto["ProdutoPreco"][0]["ValorVenda"] if len(produto["ProdutoPreco"]) else None,
-        "CodigoCor": list(set([pe["CodigoProdutoCor"] for pe in produto["ProdutoEstoque"]])),
-        "CodigoTamanho": list(set([pe["CodigoProdutoTamanho"] for pe in produto["ProdutoEstoque"]])),
+        "ValorVenda": (
+            produto["ProdutoPreco"][0]["ValorVenda"]
+            if len(produto["ProdutoPreco"])
+            else None
+        ),
+        "CodigoCor": list(
+            set([pe["CodigoProdutoCor"] for pe in produto["ProdutoEstoque"]])
+        ),
+        "CodigoTamanho": list(
+            set([pe["CodigoProdutoTamanho"] for pe in produto["ProdutoEstoque"]])
+        ),
     }

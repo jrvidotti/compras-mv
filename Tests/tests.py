@@ -71,7 +71,9 @@ class TestsFornecedor(TestCase):
         fornecedor = Fornecedor(nome="Fornecedor inválido 1", cnpj=cnpj_ok)
         self.assertRaises(ValidationException, fornecedor.save)
 
-        fornecedor = Fornecedor(nome="Fornecedor inválido 2", cnpj=cnpj_errado, marcas=["Marca 1"])
+        fornecedor = Fornecedor(
+            nome="Fornecedor inválido 2", cnpj=cnpj_errado, marcas=["Marca 1"]
+        )
         self.assertRaises(ValidationException, fornecedor.save)
 
         fornecedor = Fornecedor(cnpj=cnpj_ok, marcas=["Marca 1"])

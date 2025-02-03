@@ -28,11 +28,13 @@ MultiSelectDropDown.value = property(
     lambda self: self.selected, lambda self, val: setattr(self, "selected", val)
 )
 DropDown.value = property(
-    lambda self: self.selected_value, lambda self, val: setattr(self, "selected_value", val)
+    lambda self: self.selected_value,
+    lambda self, val: setattr(self, "selected_value", val),
 )
 CheckBox.value = property(
     lambda self: self.checked, lambda self, val: setattr(self, "checked", val)
 )
+
 
 class FormInput(FormInputTemplate):
     def __init__(
@@ -72,7 +74,10 @@ class FormInput(FormInputTemplate):
             self.input.add_event_handler("change", self.validate)
         elif self.type == "select":
             self.input = DropDown(
-                role="form-input", items=self._options, placeholder="Selecione...", include_placeholder=True
+                role="form-input",
+                items=self._options,
+                placeholder="Selecione...",
+                include_placeholder=True,
             )
             self.input.add_event_handler("change", self.validate)
         elif self.type == "checkbox":
@@ -135,5 +140,5 @@ class FormInput(FormInputTemplate):
     @options.setter
     def options(self, options):
         self._options = options
-        if hasattr(self, "input"):        
+        if hasattr(self, "input"):
             self.input.items = options

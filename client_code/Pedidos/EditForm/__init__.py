@@ -13,13 +13,21 @@ from anvil_extras import routing
 # from ..form_configs import form_configs
 # from ...utils.form_builder import form_builder
 from ...utils.form_builder.FormInput import FormInput
-from ...utils.exceptions import NotFoundException, NotAuthorisedException, NotLoggedInException
+from ...utils.exceptions import (
+    NotFoundException,
+    NotAuthorisedException,
+    NotLoggedInException,
+)
 from ...Globals import consts
 from ...utils.local_cache import prod_atrib_prefix, get_cache
 from ..data import get_pedido_grades, get_grade_empresa, get_letra_grade
 
 
-@routing.route(consts.pedido_edit, url_keys=["codigo", routing.ANY], title=f"{consts.pedido} | {consts.app_name}")
+@routing.route(
+    consts.pedido_edit,
+    url_keys=["codigo", routing.ANY],
+    title=f"{consts.pedido} | {consts.app_name}",
+)
 class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
@@ -215,7 +223,9 @@ class EditForm(EditFormTemplate):
     def insert_field(self, container, onchange_fn=None, **attr):
         input = FormInput(**attr)
         input.value = self.item.get(attr["key"], None)
-        input.add_event_handler("validate", onchange_fn if onchange_fn else self.onchange_field)
+        input.add_event_handler(
+            "validate", onchange_fn if onchange_fn else self.onchange_field
+        )
         self.inputs[attr["key"]] = input
         container.add_component(input, expand=True)
 
@@ -235,7 +245,9 @@ class EditForm(EditFormTemplate):
 
     def refresh_labels(self):
         self.label_cores.text = "\n".join([str(i) for i in self.item["CodigoCor"]])
-        self.label_tamanhos.text = "\n".join([str(i) for i in self.item["CodigoTamanho"]])
+        self.label_tamanhos.text = "\n".join(
+            [str(i) for i in self.item["CodigoTamanho"]]
+        )
 
     def save_button_click(self, **event_args):
         for input in self.inputs:

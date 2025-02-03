@@ -10,8 +10,11 @@ from anvil.tables import app_tables
 from anvil_extras import routing
 from ...Globals import consts
 
+
 @routing.route(
-    consts.run_tests, title=f"Testes de sistema | {consts.app_name}", full_width_row=True
+    consts.run_tests,
+    title=f"Testes de sistema | {consts.app_name}",
+    full_width_row=True,
 )
 class TestForm(TestFormTemplate):
     def __init__(self, **properties):
@@ -23,6 +26,4 @@ class TestForm(TestFormTemplate):
     def button_1_click(self, **event_args):
         """This method is called when the button is clicked"""
         with Notification("Unit tests running..."):
-            anvil.server.call('run_tests')
-
-
+            anvil.server.call("run_tests")

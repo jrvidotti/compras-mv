@@ -13,7 +13,9 @@ from ...Globals import consts
 from ...Globals.exceptions import NotAuthorisedException, NotLoggedInException
 
 
-@routing.route(consts.fornecedor_list, title=f"{consts.fornecedor_plural} | {consts.app_name}")
+@routing.route(
+    consts.fornecedor_list, title=f"{consts.fornecedor_plural} | {consts.app_name}"
+)
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.get_data()

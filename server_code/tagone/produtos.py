@@ -17,7 +17,7 @@ except:
 
 
 class TagoneProdutosClient(TagoneClient):
-    base_url = anvil.secrets.get_secret('IMAGE_BASE_URL')
+    base_url = anvil.secrets.get_secret("IMAGE_BASE_URL")
 
     def get_departamentos(self):
         url = f"{self.BASE_URL}/Departamento"
@@ -83,8 +83,15 @@ class TagoneProdutosClient(TagoneClient):
         url += "&$orderby=NomeMaterial"
         resp = self.session.get(url)
         return resp.json()["value"]
-    
-    def get_produtos(self, filters=None, select=None, expand=None, top=1000, order_by="NomeProduto asc"):
+
+    def get_produtos(
+        self,
+        filters=None,
+        select=None,
+        expand=None,
+        top=1000,
+        order_by="NomeProduto asc",
+    ):
         fields = [
             "CodigoProduto",
             "CodigoDepartamento",
@@ -107,7 +114,7 @@ class TagoneProdutosClient(TagoneClient):
             "Situacao",
             "BitSincronia",
         ]
-    
+
         expands = {
             "Departamento": "Departamento($select=CodigoDepartamento,NomeDepartamento)",
             "Classificacao": "Classificacao($select=CodigoClassificacao,NomeClassificacao)",
@@ -123,24 +130,24 @@ class TagoneProdutosClient(TagoneClient):
             "ProdutoEstoque": "ProdutoEstoque($select=CodigoProdutoEstoque,NomeProdutoEstoque,ProdutoTamanho,ProdutoCor;$filter=Situacao eq true"
             + ";$expand=ProdutoTamanho($select=CodigoProdutoTamanho,NomeProdutoTamanho,Ordem),ProdutoCor($select=CodigoProdutoCor,NomeProdutoCor);$orderby=ProdutoTamanho/Ordem asc)",
         }
-    
+
         if not select:
             select = fields
-    
+
         if isinstance(select, list):
             select = ",".join(select)
-    
+
         if not isinstance(select, str):
             raise ValueError("select must be a string or a list")
-    
+
         if not expand:
             expand = list(expands.keys())
 
         if not isinstance(expand, list):
             raise ValueError("expand must be a list")
-    
+
         url = f"{self.BASE_URL}/Produto"
-    
+
         if select:
             url += "?$select=" + select
         if len(expand):
@@ -151,7 +158,7 @@ class TagoneProdutosClient(TagoneClient):
             url += f"&$top={top}"
         if filters:
             url += f"&$filter={filters}"
-    
+
         resp = self.session.get(url)
         produtos = resp.json()["value"]
         for produto in produtos:
@@ -159,11 +166,13 @@ class TagoneProdutosClient(TagoneClient):
         return produtos
 
     def fix_anexo(self, produto):
-        for a in produto.get('Anexo', []):
-            a['Url'] = self.base_url + a['Path']
-            a['Thumb'] = self.base_url + a['Path'].replace(a['Extensao'].lower(), '-thumb' + a['Extensao'].lower())
-            del a['Path']
-            del a['Extensao']
+        for a in produto.get("Anexo", []):
+            a["Url"] = self.base_url + a["Path"]
+            a["Thumb"] = self.base_url + a["Path"].replace(
+                a["Extensao"].lower(), "-thumb" + a["Extensao"].lower()
+            )
+            del a["Path"]
+            del a["Extensao"]
         return produto
 
     def get_produto_by_codigo(self, codigo: int):

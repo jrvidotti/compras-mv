@@ -12,7 +12,9 @@ from ...Globals import consts
 
 
 @routing.route(
-    consts.produto_merge, title=f"Mesclagem de {consts.produto_plural} | {consts.app_name}", full_width_row=True
+    consts.produto_merge,
+    title=f"Mesclagem de {consts.produto_plural} | {consts.app_name}",
+    full_width_row=True,
 )
 class MergeProdutosForm(MergeProdutosFormTemplate):
     def __init__(self, **properties):
@@ -20,16 +22,18 @@ class MergeProdutosForm(MergeProdutosFormTemplate):
         self.get_tasks()
 
     def btn_merge_click(self, **event_args):
-        anvil.server.call("tagone_merge_produtos", 
-                          int(self.inp_codigo_origem.text), 
-                          int(self.inp_codigo_destino.text))
+        anvil.server.call(
+            "tagone_merge_produtos",
+            int(self.inp_codigo_origem.text),
+            int(self.inp_codigo_destino.text),
+        )
         self.get_tasks()
 
     def get_tasks(self):
         tasks_merge_produto = anvil.server.call("get_client_tasks_merge_produto")
-        self.repeating_panel_1.items = tasks_merge_produto.search(tables.order_by("data_criacao", ascending=False))
+        self.repeating_panel_1.items = tasks_merge_produto.search(
+            tables.order_by("data_criacao", ascending=False)
+        )
 
     def btn_refresh_click(self, **event_args):
         self.get_tasks()
-
-        

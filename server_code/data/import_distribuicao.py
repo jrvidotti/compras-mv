@@ -9,9 +9,13 @@ from datetime import datetime
 from ..tagone import tagone_post, tagone_get
 
 try:
-    from apps.ComprasMV.client_code.utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_obs
+    from apps.ComprasMV.client_code.utils.pedido.import_distribuicao import (
+        get_pedido_payload_from_distribuicao_obs,
+    )
 except:
-    from ..utils.pedido.import_distribuicao import get_pedido_payload_from_distribuicao_obs
+    from ..utils.pedido.import_distribuicao import (
+        get_pedido_payload_from_distribuicao_obs,
+    )
 
 
 @anvil.server.callable
@@ -61,14 +65,20 @@ def import_pedido_distribuicao_obs(arquivo, qtd_zero=True):
 
 
 @anvil.server.background_task
-def task_import_pedido_distribuicao_obs(pedido_info, obs_pedido, obs_financ, anotacoes_produtos):
+def task_import_pedido_distribuicao_obs(
+    pedido_info, obs_pedido, obs_financ, anotacoes_produtos
+):
     anvil.users.force_login(pedido_info["user"], remember=True)
     try:
         # print
         pedido_atual = backup_pedido_produtos(pedido_info["codigo_pedido"])
-        pedido_info.update(status="Parcial 1/3: feito backup pedido atual, removendo produtos")
+        pedido_info.update(
+            status="Parcial 1/3: feito backup pedido atual, removendo produtos"
+        )
         remove_pedido_produtos(pedido_atual)
-        pedido_info.update(status="Parcial 2/3: produtos removidos, agora incluindo produtos")
+        pedido_info.update(
+            status="Parcial 2/3: produtos removidos, agora incluindo produtos"
+        )
         update_pedido_obs(pedido_info["codigo_pedido"], obs_pedido, obs_financ)
         update_produtos_anotacoes(anotacoes_produtos)
         insert_pedido_produtos(pedido_info["pedido"])
@@ -81,7 +91,9 @@ def task_import_pedido_distribuicao_obs(pedido_info, obs_pedido, obs_financ, ano
 def backup_pedido_produtos(codigo_pedido):
     print("backup_pedido_produtos")
     pedido_produtos = get_pedido_by_codigo(codigo_pedido)
-    app_tables.backup_pedido.add_row(codigo_pedido=codigo_pedido, data_hora=datetime.now(), dados=pedido_produtos)
+    app_tables.backup_pedido.add_row(
+        codigo_pedido=codigo_pedido, data_hora=datetime.now(), dados=pedido_produtos
+    )
     return pedido_produtos
 
 
@@ -90,7 +102,9 @@ def remove_pedido_produtos(pedido):
     if len(pedido["PedidoProduto"]):
         payload = {
             "CodigoPedido": pedido["PedidoProduto"][0]["CodigoPedido"],
-            "CodigoPedidoProduto": [p["CodigoPedidoProduto"] for p in pedido["PedidoProduto"]],
+            "CodigoPedidoProduto": [
+                p["CodigoPedidoProduto"] for p in pedido["PedidoProduto"]
+            ],
         }
         tagone_post("/PedidoProduto/Deletar", payload)
     else:
@@ -128,7 +142,7 @@ def update_produtos_anotacoes(anotacoes_produtos):
 def insert_pedido_produtos(pedido):
     print("insert_pedido_produtos")
     print(pedido)
-    
+
     try:
         pedidos_produto = pedido["PedidoProduto"]
         if not len(pedidos_produto):

@@ -19,7 +19,9 @@ class RowTemplate1(RowTemplate1Template):
         self.init_components(**properties)
         selecionados = local_storage.get(consts.key_selecionados, {})
         self.check_sel.text = str(self.item["CodigoProduto"])
-        self.check_sel.checked = selecionados.get(str(self.item["CodigoProduto"]), False)
+        self.check_sel.checked = selecionados.get(
+            str(self.item["CodigoProduto"]), False
+        )
 
     def row_click(self, **event_args):
         pass
@@ -32,7 +34,9 @@ class RowTemplate1(RowTemplate1Template):
         print(self.item)
 
     def btn_edit_click(self, **event_args):
-        webbrowser.open(f'{consts.tagone_base_url}/#/produto/{self.item["CodigoProduto"]}')
+        webbrowser.open(
+            f'{consts.tagone_base_url}/#/produto/{self.item["CodigoProduto"]}'
+        )
 
     def form_show(self, **event_args):
         self.text_produto_1.content = f"""

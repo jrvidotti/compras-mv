@@ -16,19 +16,20 @@ except:
 
 
 roles = [
-    'fornecedores.read',
-    'fornecedores.write',
-    'produtos.read',
-    'produtos.write',
-    'produtos.merge',
-    'arquivo_pedido.read',
-    'arquivo_pedido.import',
-    'arquivo_pedido.export',
-    'cache.update',
-    'tests.run',
-    'users.read',
-    'users.write',
+    "fornecedores.read",
+    "fornecedores.write",
+    "produtos.read",
+    "produtos.write",
+    "produtos.merge",
+    "arquivo_pedido.read",
+    "arquivo_pedido.import",
+    "arquivo_pedido.export",
+    "cache.update",
+    "tests.run",
+    "users.read",
+    "users.write",
 ]
+
 
 @anvil.server.callable
 def do_login_with_tagone(username, password):
@@ -49,7 +50,9 @@ def do_login_with_tagone(username, password):
         user_data = client.do_login(username, password)
     except Exception as e:
         raise AuthenticationFailed("Erro ao fazer login no TagOne: {}".format(e))
-    return authenticate_user_with_tagone(user_data=user_data, tagone_cookie=client.get_cookie())
+    return authenticate_user_with_tagone(
+        user_data=user_data, tagone_cookie=client.get_cookie()
+    )
 
 
 def authenticate_user_with_tagone(user_data, tagone_cookie):

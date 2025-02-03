@@ -41,18 +41,18 @@ class TagoneClient:
             print("_update_cookie called: cookie set?", cookie is not None)
             print("cookie:", cookie)
         if cookie:
-            for c in cookie.split(';'):            
-                self.session.cookies.set(c.split('=')[0], c.split('=')[1])
+            for c in cookie.split(";"):
+                self.session.cookies.set(c.split("=")[0], c.split("=")[1])
             # self.session.cookies.set("TagOneCookie", cookie)
         else:
             self.session.cookies.clear()
 
     def get_cookie(self):
         cookie_dict = self.session.cookies.get_dict(domain=self.TAGONE_DOMAIN)
-        found = ['%s=%s' % (name, value) for (name, value) in cookie_dict.items()]
+        found = ["%s=%s" % (name, value) for (name, value) in cookie_dict.items()]
         if DEBUG:
-            print('cookies:', ';'.join(found))
-        return ';'.join(found)            
+            print("cookies:", ";".join(found))
+        return ";".join(found)
         # return self.session.cookies.get("TagOneCookie")
 
     def do_login(self, username, password):
@@ -102,11 +102,16 @@ class TagoneClient:
 
         # usa claims do tagone e converte em um dict
         self.user_data = dict(
-            [(field, logged_claims["Values"][logged_claims["Keys"].index(key)]) for field, key in claims.items()]
+            [
+                (field, logged_claims["Values"][logged_claims["Keys"].index(key)])
+                for field, key in claims.items()
+            ]
         )
         self.user_data["username"] = self.user_data["username"].upper()
         self.user_data["empresa_padrao"] = int(self.user_data["empresa_padrao"])
-        self.user_data["empresas"] = [int(e) for e in self.user_data["empresas"].split(",")]
+        self.user_data["empresas"] = [
+            int(e) for e in self.user_data["empresas"].split(",")
+        ]
         if not check_email(self.user_data["email"]):
             self.user_data["email"] = None
 

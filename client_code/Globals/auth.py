@@ -17,7 +17,7 @@ def check_user_authorisation(role=None, user=None):
     if not user:
         user = anvil.users.get_user()
 
-    print(f"check_user_authorisation, user: {user and user['username']} role: {role}")
+    # print(f"check_user_authorisation, user: {user and user['username']} role: {role}")
 
     if not user:
         raise NotLoggedInException()

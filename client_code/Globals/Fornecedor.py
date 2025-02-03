@@ -1,7 +1,14 @@
 from collections import namedtuple
 import anvil.server
 
-from .DataRow import DataRow, Field, has_min_length, has_valid_cnpj, is_email, is_required
+from .DataRow import (
+    DataRow,
+    Field,
+    has_min_length,
+    has_valid_cnpj,
+    is_email,
+    is_required,
+)
 
 enums = {}
 enums["divisoes"] = ["MASC", "FEM", "INF", "CMB", "ORP", "BAGAGEM", "ESPORT"]
@@ -22,7 +29,11 @@ class Contato(DataRow):
 class Fornecedor(DataRow):
     fields = [
         Field("id", str),
-        Field("nome", str, [is_required(), has_min_length(3, "Deve ter mais que 3 caracteres")]),
+        Field(
+            "nome",
+            str,
+            [is_required(), has_min_length(3, "Deve ter mais que 3 caracteres")],
+        ),
         Field("cnpj", str, [is_required(), has_valid_cnpj()]),
         Field("codigo_tagone", str),
         #### TypeError: 'type' object is not subscriptable (se tipo = list, fornecer argumento do subtipo)
@@ -36,7 +47,15 @@ class Fornecedor(DataRow):
 class Fornecedores(list):
     Single = Fornecedor
     default_sort_column = "nome"
-    search_fields = ["nome", "cnpj", "codigo_tagone", "contatos", "marcas", "tags", "divisoes"]
+    search_fields = [
+        "nome",
+        "cnpj",
+        "codigo_tagone",
+        "contatos",
+        "marcas",
+        "tags",
+        "divisoes",
+    ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -49,7 +68,9 @@ class Fornecedores(list):
         # - a list of strings (field names)
         # - a string (comma separated fields)
         if not value:
-            self.order_by = [{"column_name": self.default_sort_column, "ascending": True}]
+            self.order_by = [
+                {"column_name": self.default_sort_column, "ascending": True}
+            ]
             return
 
         lst = None

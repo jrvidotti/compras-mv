@@ -15,7 +15,9 @@ class NotAuthorisedException(anvil.server.AnvilWrappedError):
         super().__init__(message)
 
 
-anvil.server._register_exception_type("auth.NotAuthorisedException", NotAuthorisedException)
+anvil.server._register_exception_type(
+    "auth.NotAuthorisedException", NotAuthorisedException
+)
 
 
 class AuthenticationFailed(anvil.server.AnvilWrappedError):

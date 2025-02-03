@@ -23,7 +23,11 @@ from ..Pedidos.ArquivoPedidoForm import ArquivoPedidoForm
 from .LoginDialog import LoginDialog
 from ..Globals import consts
 from ..Globals.auth import has_role
-from ..Globals.exceptions import NotLoggedInException, ApiException, AuthenticationFailed
+from ..Globals.exceptions import (
+    NotLoggedInException,
+    ApiException,
+    AuthenticationFailed,
+)
 from ..utils.local_cache import refresh_fn
 
 
@@ -49,8 +53,8 @@ set_default_error_handling(error_handler)
 @routing.main_router
 class MainForm(MainFormTemplate):
     def __init__(self, **properties):
-        anvil.server.call('init_db')
-        
+        anvil.server.call("init_db")
+
         self.user = anvil.users.get_user(allow_remembered=True)
         while not self.user:
             self.open_login_dialog()
@@ -62,16 +66,16 @@ class MainForm(MainFormTemplate):
 
         self.link_fornecedores.visible = has_role("fornecedores.read", self.user)
         self.link_fornecedores.tag.url_hash = consts.fornecedor_list
-        
+
         self.link_produtos.visible = has_role("produtos.read", self.user)
         self.link_produtos.tag.url_hash = consts.produto_list
-        
+
         self.link_arquivo_pedido.visible = has_role("arquivo_pedido.read", self.user)
         self.link_arquivo_pedido.tag.url_hash = consts.pedido_arquivo_form
-        
+
         self.link_mesclar_produtos.visible = has_role("produtos.merge", self.user)
         self.link_mesclar_produtos.tag.url_hash = consts.produto_merge
-        
+
         self.link_precadastro.visible = has_role("produtos.write", self.user)
         self.link_precadastro.tag.url_hash = consts.produto_pre
 
@@ -103,7 +107,12 @@ class MainForm(MainFormTemplate):
         d = LoginDialog()
 
         while True:
-            choice = alert(d, title="Login TagOne", dismissible=False, buttons=[("Login", "login", "primary")])
+            choice = alert(
+                d,
+                title="Login TagOne",
+                dismissible=False,
+                buttons=[("Login", "login", "primary")],
+            )
 
             if choice == "login":
                 try:

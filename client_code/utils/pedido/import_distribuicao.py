@@ -12,7 +12,9 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
 
     keys = [cell.value for cell in sheet[1]]
     values = [cell.value for cell in sheet[2]]
-    params = AttributeDict({str(key): values[i] for i, key in enumerate(keys) if key is not None})
+    params = AttributeDict(
+        {str(key): values[i] for i, key in enumerate(keys) if key is not None}
+    )
 
     codigo_produto = None
     produto_data = None
@@ -36,9 +38,17 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
                 produto_data = {
                     "CodigoProduto": codigo_produto,
                     "ProdutoEstoque": [
-                        cell.value for cell in row[params.codigo_sku_ini_col - 1 : params.codigo_sku_fim_col]
+                        cell.value
+                        for cell in row[
+                            params.codigo_sku_ini_col - 1 : params.codigo_sku_fim_col
+                        ]
                     ],
-                    "Empresa": [cell.value for cell in row[params.empresas_ini_col - 1 : params.empresas_fim_col]],
+                    "Empresa": [
+                        cell.value
+                        for cell in row[
+                            params.empresas_ini_col - 1 : params.empresas_fim_col
+                        ]
+                    ],
                     "ObsProduto": [],
                     "GradeQtd": [],
                     "EmpresaQtd": [],
@@ -46,14 +56,26 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
             else:
                 if codigo_produto is not None:
                     if row_type == consts.produto_obs:
-                        anotacoes_produtos[str(codigo_produto)] = row[params.produto_col].value
+                        anotacoes_produtos[str(codigo_produto)] = row[
+                            params.produto_col
+                        ].value
                     grade_qtd = [
-                        cell.value if (type(cell.value) == int or type(cell.value) == float) else 0
+                        (
+                            cell.value
+                            if (type(cell.value) == int or type(cell.value) == float)
+                            else 0
+                        )
                         for cell in row[params.grade_ini_col - 1 : params.grade_fim_col]
                     ]
                     empresa_qtd = [
-                        cell.value if (type(cell.value) == int or type(cell.value) == float) else 0
-                        for cell in row[params.empresas_ini_col - 1 : params.empresas_fim_col]
+                        (
+                            cell.value
+                            if (type(cell.value) == int or type(cell.value) == float)
+                            else 0
+                        )
+                        for cell in row[
+                            params.empresas_ini_col - 1 : params.empresas_fim_col
+                        ]
                     ]
                     grade_obs = row[params.grade_ini_col - 2].value
                     if sum(grade_qtd) != 0 and sum(empresa_qtd) != 0:
@@ -62,24 +84,41 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
                         produto_data["EmpresaQtd"].append(empresa_qtd)
 
                     if row_type == consts.produto_valor:
-                        produto_data["CustoBruto"] = row[params.produto_col + params.custo_bruto_desloc - 1].value
-                        produto_data["CustoLiquido"] = row[params.produto_col + params.custo_liquido_desloc - 1].value
-                        produto_data["PrecoVenda"] = row[params.produto_col + params.preco_desloc - 1].value
+                        produto_data["CustoBruto"] = row[
+                            params.produto_col + params.custo_bruto_desloc - 1
+                        ].value
+                        produto_data["CustoLiquido"] = row[
+                            params.produto_col + params.custo_liquido_desloc - 1
+                        ].value
+                        produto_data["PrecoVenda"] = row[
+                            params.produto_col + params.preco_desloc - 1
+                        ].value
 
-    if produto_data and codigo_produto is not None:  # and len(produto_data["GradeQtd"]) > 0:
+    if (
+        produto_data and codigo_produto is not None
+    ):  # and len(produto_data["GradeQtd"]) > 0:
         data[codigo_produto] = produto_data
 
     # print(json.dumps(data, indent=4))
 
     def get_pedido_data(data):
-        return {"PedidoProduto": [pedido_produto for pedido_produto in generate_produto_pedido_grades(data)]}
+        return {
+            "PedidoProduto": [
+                pedido_produto
+                for pedido_produto in generate_produto_pedido_grades(data)
+            ]
+        }
 
     def generate_produto_pedido_grades(data):
         for produto_index, produto_data in enumerate(data.values()):
             if qtd_zero and not produto_data["GradeQtd"]:
                 produto_data["ObsProduto"].append("")
-                produto_data["GradeQtd"].append([0 for _ in produto_data["ProdutoEstoque"]])
-                produto_data["EmpresaQtd"].append([0 for _ in produto_data["ProdutoEstoque"]])
+                produto_data["GradeQtd"].append(
+                    [0 for _ in produto_data["ProdutoEstoque"]]
+                )
+                produto_data["EmpresaQtd"].append(
+                    [0 for _ in produto_data["ProdutoEstoque"]]
+                )
 
             for grade_index, grade in enumerate(produto_data["GradeQtd"]):
                 yield {
@@ -93,9 +132,13 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
                         {
                             "CodigoProdutoEstoque": codigo_sku,
                             "PedidoProdutoEstoqueEmpresa": [
-                                {"CodigoEmpresa": empresa, "Quantidade": qtd_empresa * grade[codigo_sku_index]}
+                                {
+                                    "CodigoEmpresa": empresa,
+                                    "Quantidade": qtd_empresa * grade[codigo_sku_index],
+                                }
                                 for empresa, qtd_empresa in zip(
-                                    produto_data["Empresa"], produto_data["EmpresaQtd"][grade_index]
+                                    produto_data["Empresa"],
+                                    produto_data["EmpresaQtd"][grade_index],
                                 )
                             ],
                             "ProdutoEstoque": {
@@ -103,7 +146,9 @@ def get_pedido_payload_from_distribuicao_obs(workbook, qtd_zero=True):
                                 "CodigoProduto": produto_data["CodigoProduto"],
                             },
                         }
-                        for codigo_sku_index, codigo_sku in enumerate(produto_data["ProdutoEstoque"])
+                        for codigo_sku_index, codigo_sku in enumerate(
+                            produto_data["ProdutoEstoque"]
+                        )
                         if codigo_sku
                     ],
                 }

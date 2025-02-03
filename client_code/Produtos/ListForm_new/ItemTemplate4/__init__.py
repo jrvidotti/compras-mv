@@ -8,6 +8,7 @@ import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 
+
 class ItemTemplate4(ItemTemplate4Template):
     def __init__(self, **properties):
         # Set Form properties and Data Bindings.

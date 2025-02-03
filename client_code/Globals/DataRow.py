@@ -68,17 +68,23 @@ class DataRow(dict):
 
     def __setattr__(self, name: str, value):
         if name not in [field.name for field in self.fields]:
-            raise AttributeError(f"{self.__class__.__name__} does not have attribute {name}")
+            raise AttributeError(
+                f"{self.__class__.__name__} does not have attribute {name}"
+            )
         self[name] = value
 
     def __getattr__(self, name: str):
         if name not in [field.name for field in self.fields]:
-            raise AttributeError(f"{self.__class__.__name__} does not have attribute {name}")
+            raise AttributeError(
+                f"{self.__class__.__name__} does not have attribute {name}"
+            )
         return self.get(name)
 
     def __delattr__(self, name: str):
         if name not in [field.name for field in self.fields]:
-            raise AttributeError(f"{self.__class__.__name__} does not have attribute {name}")
+            raise AttributeError(
+                f"{self.__class__.__name__} does not have attribute {name}"
+            )
         if name in self:
             del self[name]
 
@@ -98,7 +104,9 @@ class DataRow(dict):
                     for i, r in enumerate(value):
                         if not isinstance(r, field.type.__args__):
                             # item type is invalid
-                            type_error = TypeValidationError(field.name, invalid_type_msg)
+                            type_error = TypeValidationError(
+                                field.name, invalid_type_msg
+                            )
                             break
                         else:
                             try:
@@ -125,12 +133,16 @@ class DataRow(dict):
 
     def save(self):
         if "id" not in [field.name for field in self.fields]:
-            raise AttributeError(f"{self.__class__.__name__} does not support this method")
+            raise AttributeError(
+                f"{self.__class__.__name__} does not support this method"
+            )
         self.id = anvil.server.call(f"{self.__class__.__name__.lower()}_save", self)
 
     def delete(self):
         if "id" not in [field.name for field in self.fields]:
-            raise AttributeError(f"{self.__class__.__name__} does not support this method")
+            raise AttributeError(
+                f"{self.__class__.__name__} does not support this method"
+            )
         anvil.server.call(f"{self.__class__.__name__.lower()}_delete", self.id)
         self.id = None
 

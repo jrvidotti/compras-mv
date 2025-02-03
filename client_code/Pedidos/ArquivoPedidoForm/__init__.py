@@ -9,10 +9,16 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 from anvil_extras import routing
 from ...Globals import consts
-from ...Globals.exceptions import NotAuthorisedException, NotLoggedInException, NotFoundException
+from ...Globals.exceptions import (
+    NotAuthorisedException,
+    NotLoggedInException,
+    NotFoundException,
+)
 
 
-@routing.route(consts.pedido_arquivo_form, title=f"Gerar arquivo de pedido | {consts.app_name}")
+@routing.route(
+    consts.pedido_arquivo_form, title=f"Gerar arquivo de pedido | {consts.app_name}"
+)
 class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
@@ -23,7 +29,9 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def btn_gerar_arquivo_click(self, **event_args):
         try:
             result = anvil.server.call(
-                "get_pedido_arquivo", codigo_pedido=int(self.inp_codigo_pedido.text), tipo=event_args["sender"].tag.tipo
+                "get_pedido_arquivo",
+                codigo_pedido=int(self.inp_codigo_pedido.text),
+                tipo=event_args["sender"].tag.tipo,
             )
             anvil.media.download(result)
         except NotFoundException:
@@ -36,7 +44,9 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
             raise Exception("Código do pedido inválido")
 
         try:
-            result = anvil.server.call("export_pedido_distribuicao", codigo_pedido=codigo_pedido)
+            result = anvil.server.call(
+                "export_pedido_distribuicao", codigo_pedido=codigo_pedido
+            )
             anvil.media.download(result)
         except NotFoundException:
             Notification("Pedido não encontrado", style="warning").show()
@@ -56,7 +66,11 @@ class ArquivoPedidoForm(ArquivoPedidoFormTemplate):
     def file_loader_obs_change(self, file, **event_args):
         if len(self.file_loader_obs.files):
             arquivo = self.file_loader_obs.files[0]
-            anvil.server.call("import_pedido_distribuicao_obs", arquivo=arquivo, qtd_zero=self.check_qtd_zero.checked)
+            anvil.server.call(
+                "import_pedido_distribuicao_obs",
+                arquivo=arquivo,
+                qtd_zero=self.check_qtd_zero.checked,
+            )
             self.get_tasks()
             event_args["sender"].clear()
             self.refresh_data_bindings()

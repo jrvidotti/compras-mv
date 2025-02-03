@@ -16,7 +16,11 @@ except:
     from anvil_extras import routing
 
 
-@routing.route(consts.user_list, title=f"Gerenciar {consts.user_plural} | {consts.app_name}", full_width_row=True)
+@routing.route(
+    consts.user_list,
+    title=f"Gerenciar {consts.user_plural} | {consts.app_name}",
+    full_width_row=True,
+)
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
@@ -28,11 +32,24 @@ class ListForm(ListFormTemplate):
 
         def edit_click(e, cell):
             data = cell.get_data()
-            routing.set_url_hash(f"{consts.user_edit}?id={data['id']}", load_from_cache=False)
+            routing.set_url_hash(
+                f"{consts.user_edit}?id={data['id']}", load_from_cache=False
+            )
 
         self.tabulator.columns = [
-            {"formatter": lambda cell: consts.icons.edit, "width": 40, "hoz_align": "center", "cell_click": edit_click},
-            {"title": "Usuário", "field": "username", "minWidth": 200, "editor": False, "vertAlign": "middle"},
+            {
+                "formatter": lambda cell: consts.icons.edit,
+                "width": 40,
+                "hoz_align": "center",
+                "cell_click": edit_click,
+            },
+            {
+                "title": "Usuário",
+                "field": "username",
+                "minWidth": 200,
+                "editor": False,
+                "vertAlign": "middle",
+            },
             {
                 "title": "Admin",
                 "field": "is_admin",

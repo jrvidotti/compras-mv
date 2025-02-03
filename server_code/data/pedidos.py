@@ -26,16 +26,22 @@ def get_pedido_arquivo(codigo_pedido: int, tipo: str):
         pedido_flatened = flat_pedido_filhos(pedido_fitted)
         sort_by = ["CodigoPedido", "Empresa_Codigo", "Sku_CodigoBarra"]
         if not len(pedido_flatened):
-            raise Exception("Não há pedidos filhos para este pedido. O pedido já foi CONFIRMADO?")
+            raise Exception(
+                "Não há pedidos filhos para este pedido. O pedido já foi CONFIRMADO?"
+            )
     else:
         pedido_flatened = flat_pedido_master(pedido_fitted)
         sort_by = ["CodigoPedido", "Sku_CodigoBarra"]
-    df = pd.DataFrame(pedido_flatened, columns=pedido_flatened[0].keys()).sort_values(by=sort_by)
+    df = pd.DataFrame(pedido_flatened, columns=pedido_flatened[0].keys()).sort_values(
+        by=sort_by
+    )
     content = io.BytesIO()
     df.to_excel(content, index=False)
     content.seek(0, 0)
     return anvil.BlobMedia(
-        content=content.read(), content_type="application/vnd.ms-excel", name=f"pedido-{codigo_pedido}-{tipo}.xlsx"
+        content=content.read(),
+        content_type="application/vnd.ms-excel",
+        name=f"pedido-{codigo_pedido}-{tipo}.xlsx",
     )
 
 
@@ -50,7 +56,9 @@ def fit_pedido_produto(pedido_produto: dict) -> dict:
                 "CodigoBarra": str(pe["CodigoProdutoEstoque"]).zfill(10),
                 "Tamanho": pe["ProdutoEstoque"]["ProdutoTamanho"]["NomeProdutoTamanho"],
                 "Cor": (
-                    pe["ProdutoEstoque"]["ProdutoCor"]["NomeProdutoCor"] if pe["ProdutoEstoque"]["ProdutoCor"] else None
+                    pe["ProdutoEstoque"]["ProdutoCor"]["NomeProdutoCor"]
+                    if pe["ProdutoEstoque"]["ProdutoCor"]
+                    else None
                 ),
                 "Qtde": pe["Quantidade"],
             }
@@ -77,11 +85,17 @@ def fit_pedido(pedido: dict) -> dict:
                 "Empresa_Codigo": pf["CodigoEmpresa"],
                 "Empresa_Nome": pf["Empresa"]["Pessoa"]["NomePessoa"],
                 "Empresa_Cnpj": pf["Empresa"]["Pessoa"]["CpfCnpj"],
-                "PedidoProdutos": [fit_pedido_produto(pedido_produto) for pedido_produto in pf["PedidoProduto"]],
+                "PedidoProdutos": [
+                    fit_pedido_produto(pedido_produto)
+                    for pedido_produto in pf["PedidoProduto"]
+                ],
             }
             for pf in pedido["PedidoFilhos"]
         ],
-        "PedidoProdutos": [fit_pedido_produto(pedido_produto) for pedido_produto in pedido["PedidoProduto"]],
+        "PedidoProdutos": [
+            fit_pedido_produto(pedido_produto)
+            for pedido_produto in pedido["PedidoProduto"]
+        ],
     }
 
 

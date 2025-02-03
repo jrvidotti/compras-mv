@@ -47,7 +47,9 @@ def proxy_to_dict(obj):
 
 
 @routing.route(
-    consts.produto_pre, title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}", full_width_row=True
+    consts.produto_pre,
+    title=f"Pré-cadastro de {consts.produto_plural} | {consts.app_name}",
+    full_width_row=True,
 )
 class PreCadastroForm(PreCadastroFormTemplate):
     def __init__(self, **properties):
@@ -68,7 +70,12 @@ class PreCadastroForm(PreCadastroFormTemplate):
             "editorParams": self.lookup_params,
             **self.col_attrs,
         }
-        self.btn_attrs = {"width": 40, "hoz_align": "center", "headerSort": False, **self.col_attrs}
+        self.btn_attrs = {
+            "width": 40,
+            "hoz_align": "center",
+            "headerSort": False,
+            **self.col_attrs,
+        }
 
         self.init_components(**properties)
 
@@ -110,7 +117,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
 
     def btn_cart_remove_click(self, **event_args):
         if len(self.tab_cart.get_data()):
-            c = confirm("Existem produtos no carrinho. Tem certeza que deseja removê-lo?")
+            c = confirm(
+                "Existem produtos no carrinho. Tem certeza que deseja removê-lo?"
+            )
             if not c:
                 return
 
@@ -186,7 +195,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
         self.btn_remove.enabled = some_row_is_selected
         self.btn_cart_copy.enabled = some_row_is_selected
         # enable/disable create button if there is a selected row and any of it not have a CodigoProduto set
-        some_row_has_not_codigo = len([r for r in selected_data if not r.get("CodigoProduto")])
+        some_row_has_not_codigo = len(
+            [r for r in selected_data if not r.get("CodigoProduto")]
+        )
         self.btn_create.enabled = some_row_is_selected and some_row_has_not_codigo
 
     def cart_save_data(self, data=None):
@@ -328,7 +339,10 @@ class PreCadastroForm(PreCadastroFormTemplate):
             "MaxDiasProduto": dias_cadastro,
         }
         produtos = anvil.server.call(
-            "get_produtos", filters=self.filters, expand_relations=False, expand_produto_estoque=False
+            "get_produtos",
+            filters=self.filters,
+            expand_relations=False,
+            expand_produto_estoque=False,
         )
         for p in produtos:
             p["ValorCusto"] = p["ProdutoCompra"]["ValorCusto"]
@@ -370,9 +384,15 @@ class PreCadastroForm(PreCadastroFormTemplate):
         codigos = [r["CodigoProduto"] for r in data if r["CodigoProduto"]]
         if len(codigos):
             navigator.clipboard.writeText("\r\n".join([str(c) for c in codigos]))
-            Notification(f"{len(codigos)} códigos copiados.", title="Códigos copiados", style="success").show()
+            Notification(
+                f"{len(codigos)} códigos copiados.",
+                title="Códigos copiados",
+                style="success",
+            ).show()
         else:
-            Notification(f"Nenhum código copiado.", title="Copiar código", style="warning").show()
+            Notification(
+                f"Nenhum código copiado.", title="Copiar código", style="warning"
+            ).show()
 
     def select_grupo_change(self, **event_args):
         grupo = self.select_grupo.selected_value
@@ -388,7 +408,9 @@ class PreCadastroForm(PreCadastroFormTemplate):
     def format_tab_search(self):
         ### tabulator options
         self.tab_search.options.update(tabulator_options)
-        self.tab_search.options["placeholder"] = "Nenhum produto para mostrar! Faça uma pesquisa."
+        self.tab_search.options["placeholder"] = (
+            "Nenhum produto para mostrar! Faça uma pesquisa."
+        )
 
         ### column definitions
         col_attrs = {**self.col_attrs}
@@ -410,20 +432,67 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 "formatter": self.fmt_link_codigo,
                 **col_attrs,
             },
-            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **lookup_attrs},
-            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, **lookup_attrs},
+            {
+                "title": "Departamento",
+                "field": "CodigoDepartamento",
+                "minWidth": 120,
+                **lookup_attrs,
+            },
+            {
+                "title": "Classificação",
+                "field": "CodigoClassificacao",
+                "minWidth": 120,
+                **lookup_attrs,
+            },
             {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, **lookup_attrs},
-            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 80, **lookup_attrs},
-            {"title": "Material", "field": "CodigoMaterial", "minWidth": 80, **lookup_attrs},
+            {
+                "title": "Modelo",
+                "field": "CodigoModelo",
+                "minWidth": 80,
+                **lookup_attrs,
+            },
+            {
+                "title": "Material",
+                "field": "CodigoMaterial",
+                "minWidth": 80,
+                **lookup_attrs,
+            },
             {"title": "Marca", "field": "CodigoMarca", "minWidth": 120, **lookup_attrs},
-            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **col_attrs},
-            {"title": "Cor fornecedor", "field": "CorFornecedor", "minWidth": 120, "editor": True, **col_attrs},
-            {"title": "Ref.produto", "field": "ReferenciaProduto", "minWidth": 120, "editor": True, **col_attrs},
-            {"title": "Complemento", "field": "Complemento", "minWidth": 120, "editor": True, **col_attrs},
+            {
+                "title": "Ref.fabricante",
+                "field": "ReferenciaFabricante",
+                "minWidth": 120,
+                "editor": True,
+                **col_attrs,
+            },
+            {
+                "title": "Cor fornecedor",
+                "field": "CorFornecedor",
+                "minWidth": 120,
+                "editor": True,
+                **col_attrs,
+            },
+            {
+                "title": "Ref.produto",
+                "field": "ReferenciaProduto",
+                "minWidth": 120,
+                "editor": True,
+                **col_attrs,
+            },
+            {
+                "title": "Complemento",
+                "field": "Complemento",
+                "minWidth": 120,
+                "editor": True,
+                **col_attrs,
+            },
         ]
 
         ### table events
-        self.tab_search.on("row_selection_changed", lambda data, rows, selected, deselected: self.search_enable_buttons(data))
+        self.tab_search.on(
+            "row_selection_changed",
+            lambda data, rows, selected, deselected: self.search_enable_buttons(data),
+        )
         self.tab_search.on("table_built", lambda: self.tab_search.setLocale("pt-br"))
 
         def data_loading(data):
@@ -459,15 +528,53 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 "formatter": self.fmt_link_codigo,
                 **col_attrs,
             },
-            {"title": "Departamento", "field": "CodigoDepartamento", "minWidth": 120, **lookup_attrs},
-            {"title": "Classificação", "field": "CodigoClassificacao", "minWidth": 120, **lookup_attrs},
+            {
+                "title": "Departamento",
+                "field": "CodigoDepartamento",
+                "minWidth": 120,
+                **lookup_attrs,
+            },
+            {
+                "title": "Classificação",
+                "field": "CodigoClassificacao",
+                "minWidth": 120,
+                **lookup_attrs,
+            },
             {"title": "Grupo", "field": "CodigoGrupo", "minWidth": 120, **lookup_attrs},
-            {"title": "Modelo", "field": "CodigoModelo", "minWidth": 80, **lookup_attrs},
-            {"title": "Material", "field": "CodigoMaterial", "minWidth": 80, **lookup_attrs},
+            {
+                "title": "Modelo",
+                "field": "CodigoModelo",
+                "minWidth": 80,
+                **lookup_attrs,
+            },
+            {
+                "title": "Material",
+                "field": "CodigoMaterial",
+                "minWidth": 80,
+                **lookup_attrs,
+            },
             {"title": "Marca", "field": "CodigoMarca", "minWidth": 120, **lookup_attrs},
-            {"title": "Ref.fabricante", "field": "ReferenciaFabricante", "minWidth": 120, "editor": True, **col_attrs},
-            {"title": "Cor fornecedor", "field": "CorFornecedor", "minWidth": 120, "editor": True, **col_attrs},
-            {"title": "Ref.produto", "field": "ReferenciaProduto", "minWidth": 120, "editor": True, **col_attrs},
+            {
+                "title": "Ref.fabricante",
+                "field": "ReferenciaFabricante",
+                "minWidth": 120,
+                "editor": True,
+                **col_attrs,
+            },
+            {
+                "title": "Cor fornecedor",
+                "field": "CorFornecedor",
+                "minWidth": 120,
+                "editor": True,
+                **col_attrs,
+            },
+            {
+                "title": "Ref.produto",
+                "field": "ReferenciaProduto",
+                "minWidth": 120,
+                "editor": True,
+                **col_attrs,
+            },
             {
                 "title": "Complemento",
                 "field": "Complemento",
@@ -476,8 +583,22 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 **col_attrs,
                 "responsive": 2,
             },
-            {"title": "Custo", "field": "ValorCusto", "minWidth": 80, "editor": "number", **col_attrs, "responsive": 2},
-            {"title": "Preço", "field": "ValorVenda", "minWidth": 80, "editor": "number", **col_attrs, "responsive": 2},
+            {
+                "title": "Custo",
+                "field": "ValorCusto",
+                "minWidth": 80,
+                "editor": "number",
+                **col_attrs,
+                "responsive": 2,
+            },
+            {
+                "title": "Preço",
+                "field": "ValorVenda",
+                "minWidth": 80,
+                "editor": "number",
+                **col_attrs,
+                "responsive": 2,
+            },
             {
                 "title": "Grupo tamanho",
                 "field": "CodigoProdutoTamanhoGrupo",
@@ -485,7 +606,13 @@ class PreCadastroForm(PreCadastroFormTemplate):
                 **lookup_attrs,
                 "responsive": 3,
             },
-            {"title": "Grupo cor", "field": "CodigoProdutoCorGrupo", "minWidth": 120, **lookup_attrs, "responsive": 3},
+            {
+                "title": "Grupo cor",
+                "field": "CodigoProdutoCorGrupo",
+                "minWidth": 120,
+                **lookup_attrs,
+                "responsive": 3,
+            },
             {
                 "title": "Anotação",
                 "field": "Anotacao",
@@ -509,7 +636,10 @@ class PreCadastroForm(PreCadastroFormTemplate):
         ]
 
         ### table events
-        self.tab_cart.on("row_selection_changed", lambda data, rows, selected, deselected: self.cart_enable_buttons(data))        
+        self.tab_cart.on(
+            "row_selection_changed",
+            lambda data, rows, selected, deselected: self.cart_enable_buttons(data),
+        )
         self.tab_cart.on("table_built", lambda: self.tab_cart.setLocale("pt-br"))
         self.tab_cart.on("data_changed", lambda data: self.cart_save_data(data))
 

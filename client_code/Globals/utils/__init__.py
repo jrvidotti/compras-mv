@@ -8,7 +8,9 @@ def parse_number_list(str, sep):
     # raises value ValueError
     if not str.strip():
         return []
-    return list(map(lambda n: float(n.strip()), str.strip().replace(",", ".").split(sep)))
+    return list(
+        map(lambda n: float(n.strip()), str.strip().replace(",", ".").split(sep))
+    )
 
 
 def calculate_cumulative_discount(str):
@@ -52,14 +54,16 @@ def validate_cnpj(cnpj: str) -> bool:
 
 
 def format_as_cnpj(text):
-    cpf = "".join(re.findall("\d+", text))
+    cpf = "".join(re.findall(r"\d+", text))
     if len(cpf) == 14:
-        return "".join([cpf[0:2], ".", cpf[2:5], ".", cpf[5:8], "/", cpf[8:12], "-", cpf[12:14]])
+        return "".join(
+            [cpf[0:2], ".", cpf[2:5], ".", cpf[5:8], "/", cpf[8:12], "-", cpf[12:14]]
+        )
     return None
 
 
 def format_as_cpf(text):
-    cpf = "".join(re.findall("\d+", text))
+    cpf = "".join(re.findall(r"\d+", text))
     if len(cpf) == 11:
         return "".join([cpf[0:3], ".", cpf[3:6], ".", cpf[6:9], "-", cpf[9:11]])
     return None

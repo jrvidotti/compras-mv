@@ -18,14 +18,18 @@ from ..data import get_items_produtos_atributos, atributos_produtos, remap_produ
 
 
 @routing.route(
-    consts.produto_list, title=f"Consulta de {consts.produto_plural} | {consts.app_name}", full_width_row=True
+    consts.produto_list,
+    title=f"Consulta de {consts.produto_plural} | {consts.app_name}",
+    full_width_row=True,
 )
 class ListForm(ListFormTemplate):
     def __init__(self, **properties):
         self.items = {"departamentos": []}
         self.get_filters()
         self.data = get_items_produtos_atributos(
-            CodigoGrupo=self.filters["Value"]["CodigoGrupo"] if self.filters["Value"] else None,
+            CodigoGrupo=(
+                self.filters["Value"]["CodigoGrupo"] if self.filters["Value"] else None
+            ),
         )
         self.show_filters = True
         self.init_components(**properties)
@@ -43,15 +47,28 @@ class ListForm(ListFormTemplate):
         return self.filters
 
     def form_show(self, **event_args):
-        for atributo in ["departamentos", "classificacoes", "marcas", "grupos", "modelos", "materiais"]:
+        for atributo in [
+            "departamentos",
+            "classificacoes",
+            "marcas",
+            "grupos",
+            "modelos",
+            "materiais",
+        ]:
             nome = atributos_produtos[atributo]
             getattr(self, f"multiselect_{atributo}").items = self.data[atributo]
-            getattr(self, f"multiselect_{atributo}").selected = self.filters["Value"].get("Codigo" + nome)
+            getattr(self, f"multiselect_{atributo}").selected = self.filters[
+                "Value"
+            ].get("Codigo" + nome)
         self.inp_ref_complemento.text = self.filters["Value"].get("RefComplemento")
-        self.select_max_dias_produto.selected_value = self.filters["Value"].get("MaxDiasProduto")
+        self.select_max_dias_produto.selected_value = self.filters["Value"].get(
+            "MaxDiasProduto"
+        )
 
     def multiselect_grupos_change(self, **event_args):
-        self.data = get_items_produtos_atributos(CodigoGrupo=self.multiselect_grupos.selected)
+        self.data = get_items_produtos_atributos(
+            CodigoGrupo=self.multiselect_grupos.selected
+        )
         empty_option = [("--EM BRANCO--", 0)]
         self.multiselect_modelos.items = empty_option + self.data["modelos"]
         self.multiselect_materiais.items = empty_option + self.data["materiais"]
@@ -121,7 +138,9 @@ class ListForm(ListFormTemplate):
                         return False
                 return True
 
-            self.repeating_panel_produtos.items = [p for p in self.produtos if show_produto(p)]
+            self.repeating_panel_produtos.items = [
+                p for p in self.produtos if show_produto(p)
+            ]
         else:
             self.repeating_panel_produtos.items = self.produtos
         self.refresh_data_bindings()

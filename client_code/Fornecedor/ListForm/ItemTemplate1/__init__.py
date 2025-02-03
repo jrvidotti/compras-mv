@@ -16,4 +16,6 @@ class ItemTemplate1(ItemTemplate1Template):
         self.init_components(**properties)
 
     def title_link_click(self, **event_args):
-        routing.set_url_hash(f"{consts.fornecedor_edit}?id={self.item.get_id()}", load_from_cache=False)
+        routing.set_url_hash(
+            f"{consts.fornecedor_edit}?id={self.item.get_id()}", load_from_cache=False
+        )

@@ -34,7 +34,9 @@ class HomeForm(HomeFormTemplate):
         return [refresh_fn[k](force=True) for k in refresh_fn.keys()]
 
     def button_1_copy_click(self, **event_args):
-        routing.set_url_hash(f"{consts.pedido_edit}?codigo=21807", load_from_cache=False)
+        routing.set_url_hash(
+            f"{consts.pedido_edit}?codigo=21807", load_from_cache=False
+        )
 
     def link_1_show(self, **event_args):
         """This method is called when the Link is shown on the screen"""

@@ -27,7 +27,14 @@ def get_all_produtos_atributos():
     client = TagoneProdutosClient()
     print(f"now: {datetime.now()}")
     cache_prefix = "produtos"
-    atributos = ["departamentos", "classificacoes", "marcas", "tamanho_grupos", "cor_grupos", "grupos"]
+    atributos = [
+        "departamentos",
+        "classificacoes",
+        "marcas",
+        "tamanho_grupos",
+        "cor_grupos",
+        "grupos",
+    ]
     data = {atributo: getattr(client, f"get_{atributo}")() for atributo in atributos}
     return data
 
@@ -52,31 +59,39 @@ def get_produtos(filters: dict, expand_relations=True, expand_produto_estoque=Tr
                 filterStr += f" and {key} in ({str_list})"
             else:
                 filterStr += f" and {key} eq {filters[key]}"
-        
+
     if "RefComplemento" in filters and filters["RefComplemento"]:
-        filterStr += f" and (contains(ReferenciaFabricante,'{filters['RefComplemento']}')"
+        filterStr += (
+            f" and (contains(ReferenciaFabricante,'{filters['RefComplemento']}')"
+        )
         filterStr += f" or Referencias/any(ref: contains(ref/ReferenciaProduto,'{filters['RefComplemento']}'))"
         filterStr += f" or (contains(Complemento,'{filters['RefComplemento']}')))"
-        
-    if "MaxDiasProduto" in filters and filters["MaxDiasProduto"]:
-        max_data = str(datetime.now() - timedelta(days=int(filters["MaxDiasProduto"])))[:10]
-        filterStr += f" and (DataCriacao ge {max_data} or ProdutoCompra/DataUltimaCompra ge {max_data})"
-    print(f'filterStr: {filterStr}')
 
-    expand = ["ProdutoCompra","ProdutoPreco","Referencias","Anexo"] if not expand_relations else None
+    if "MaxDiasProduto" in filters and filters["MaxDiasProduto"]:
+        max_data = str(datetime.now() - timedelta(days=int(filters["MaxDiasProduto"])))[
+            :10
+        ]
+        filterStr += f" and (DataCriacao ge {max_data} or ProdutoCompra/DataUltimaCompra ge {max_data})"
+    print(f"filterStr: {filterStr}")
+
+    expand = (
+        ["ProdutoCompra", "ProdutoPreco", "Referencias", "Anexo"]
+        if not expand_relations
+        else None
+    )
     if expand and expand_produto_estoque:
         expand += ["ProdutoEstoque"]
-        
+
     produtos = client.get_produtos(filters=filterStr, expand=expand)
     for p in produtos:
-        anexos = p.get('Anexo', [])
+        anexos = p.get("Anexo", [])
         if len(anexos):
-            p['AnexoPadrao'] = {'Url': anexos[0]['Url'], 'Thumb': anexos[0]['Thumb']}
+            p["AnexoPadrao"] = {"Url": anexos[0]["Url"], "Thumb": anexos[0]["Thumb"]}
         else:
-            p['AnexoPadrao'] = {'Url': "", 'Thumb': ""}
-        referencias = [r['ReferenciaProduto'] for r in p.get('Referencias', [])]
-        p['ReferenciaProduto'] = ' '.join(referencias)        
-            
+            p["AnexoPadrao"] = {"Url": "", "Thumb": ""}
+        referencias = [r["ReferenciaProduto"] for r in p.get("Referencias", [])]
+        p["ReferenciaProduto"] = " ".join(referencias)
+
     return produtos
 
 
@@ -91,7 +106,7 @@ def get_produto_by_codigo(codigo_produto: int):
 
 @anvil.server.callable
 def upsert_produto(data):
-    print(f'upsert_produto: {data}')
+    print(f"upsert_produto: {data}")
     payload = {
         "CodigoProduto": data.get("CodigoProduto", 0) or 0,
         "CodigoDepartamento": data.get("CodigoDepartamento"),
@@ -122,25 +137,25 @@ def upsert_produto(data):
                 "TabelaPreco": {
                     "NomeTabelaPreco": "PREÇO BASE",
                     "MarkupSugerido": 2.2,
-                    "MarkupMinimo": 1.7
-                }
+                    "MarkupMinimo": 1.7,
+                },
             }
         ],
         "ComissaoProduto": [],
         "DataCriacao": "0001-01-01T00:00:00Z",
         "DataAlteracao": "0001-01-01T00:00:00Z",
         "Situacao": True,
-        "BitSincronia": 0
+        "BitSincronia": 0,
     }
     # TODO: return ValorCusto e ValorVenda - ?$expand=ProdutoCompra,ProdutoPreco
-    resp = tagone_post('/Produto', payload)
-    
-    if resp.get('Tipo') == 'error':
-        raise Exception(resp.get('Message'))
-    
-    if resp.get('CodigoProduto'):
-        del resp['@odata.context']
+    resp = tagone_post("/Produto", payload)
+
+    if resp.get("Tipo") == "error":
+        raise Exception(resp.get("Message"))
+
+    if resp.get("CodigoProduto"):
+        del resp["@odata.context"]
         return resp
     else:
-        print(f'Erro ao gravar: {resp}')
-        raise Exception('Erro ao gravar')
+        print(f"Erro ao gravar: {resp}")
+        raise Exception("Erro ao gravar")

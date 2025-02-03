@@ -18,6 +18,7 @@ DEBUG = False
 def get_client_tasks_merge_produto():
     return app_tables.tasks_merge_produto.client_readable(user=anvil.users.get_user())
 
+
 @anvil.server.callable
 def tagone_merge_produtos(codigo_origem: int, codigo_destino: int):
     # 1) Busca produtos estoque dos produtos de origem e destino.
@@ -26,42 +27,54 @@ def tagone_merge_produtos(codigo_origem: int, codigo_destino: int):
 
     # 2) Verifica se todos existem todos os NomeProdutoEstoque do produto de origem no produto de destino. Mapeia códigos de produto de origem para produto de destino .
     for pe in produtos_estoque:
-        if pe["NomeProdutoEstoque"] not in [pe["NomeProdutoEstoque"] for pe in produtos_estoque_destino]:
-            raise Exception(f"Produto de destino não possui o NomeProdutoEstoque {pe['NomeProdutoEstoque']}")
+        if pe["NomeProdutoEstoque"] not in [
+            pe["NomeProdutoEstoque"] for pe in produtos_estoque_destino
+        ]:
+            raise Exception(
+                f"Produto de destino não possui o NomeProdutoEstoque {pe['NomeProdutoEstoque']}"
+            )
 
     # 3) Lista todos os códigos de barra do produto de origem.
-    codigos_barra = get_codigos_barra([pe["CodigoProdutoEstoque"] for pe in produtos_estoque])
+    codigos_barra = get_codigos_barra(
+        [pe["CodigoProdutoEstoque"] for pe in produtos_estoque]
+    )
 
     task = app_tables.tasks_merge_produto.add_row(
         codigo_origem=codigo_origem,
-        codigo_destino=codigo_destino, 
+        codigo_destino=codigo_destino,
         produtos_estoque=produtos_estoque,
         produtos_estoque_destino=produtos_estoque_destino,
         codigos_barra=codigos_barra,
         user=anvil.users.get_user(),
         data_criacao=datetime.datetime.now(),
-        status="Iniciado",        
+        status="Iniciado",
     )
 
-    anvil.server.launch_background_task('task_merge_produtos', task.get_id(), test_only=DEBUG)
+    anvil.server.launch_background_task(
+        "task_merge_produtos", task.get_id(), test_only=DEBUG
+    )
+
 
 @anvil.server.background_task
 def task_merge_produtos(task_id, test_only=False):
     task = app_tables.tasks_merge_produto.get_by_id(task_id)
     anvil.users.force_login(task["user"], remember=True)
-    
+
     map_origem_destino = {
         pe["CodigoProdutoEstoque"]: [
-            {"codigo_produto_estoque": pe_dest["CodigoProdutoEstoque"], "codigo_produto": pe_dest["CodigoProduto"]}
-            for pe_dest in task['produtos_estoque_destino']
+            {
+                "codigo_produto_estoque": pe_dest["CodigoProdutoEstoque"],
+                "codigo_produto": pe_dest["CodigoProduto"],
+            }
+            for pe_dest in task["produtos_estoque_destino"]
             if pe["NomeProdutoEstoque"] == pe_dest["NomeProdutoEstoque"]
         ][0]
-        for pe in task['produtos_estoque']
+        for pe in task["produtos_estoque"]
     }
 
     http_cmds = []
 
-    for cb in task['codigos_barra']:
+    for cb in task["codigos_barra"]:
         # 4) Remove os códigos de barra do produto de origem
         http_cmds.append(http_del_codigo_barra(cb["CodigoProdutoEstoqueReferencia"]))
 
@@ -69,11 +82,13 @@ def task_merge_produtos(task_id, test_only=False):
         http_cmds.append(
             http_insert_codigo_barra(
                 cb["CodigoProdutoEstoqueReferencia"],
-                map_origem_destino[cb["CodigoProdutoEstoque"]]["codigo_produto_estoque"],
+                map_origem_destino[cb["CodigoProdutoEstoque"]][
+                    "codigo_produto_estoque"
+                ],
             )
         )
 
-    for pe in task['produtos_estoque']:
+    for pe in task["produtos_estoque"]:
         for emp in pe["EstoqueEmpresa"]:
             # 6) Faz saída de estoque do produto de origem.
             # Mesmo que estoque esteja 0, faz o lançamento para constar no histórico de ajuste.
@@ -92,8 +107,12 @@ def task_merge_produtos(task_id, test_only=False):
             # Modelo de obs: "ESTOQUE RECEBIDO DO PRODUTO ESTOQUE <CODIGO_ORIGEM>"
             http_cmds.append(
                 http_insert_ajuste_estoque(
-                    codigo_produto_estoque=map_origem_destino[pe["CodigoProdutoEstoque"]]["codigo_produto_estoque"],
-                    codigo_produto=map_origem_destino[pe["CodigoProdutoEstoque"]]["codigo_produto"],
+                    codigo_produto_estoque=map_origem_destino[
+                        pe["CodigoProdutoEstoque"]
+                    ]["codigo_produto_estoque"],
+                    codigo_produto=map_origem_destino[pe["CodigoProdutoEstoque"]][
+                        "codigo_produto"
+                    ],
                     codigo_empresa=emp["CodigoEmpresa"],
                     quantidade=emp["QuantidadeEstoque"],
                     observacao=f"ESTOQUE RECEBIDO DO PRODUTO ESTOQUE {task['codigo_origem']}",
@@ -101,33 +120,47 @@ def task_merge_produtos(task_id, test_only=False):
             )
 
     # 8) Atualiza o produto de origem para inativo e adiciona observação "PRODUTO MESCLADO COM 143210".
-    http_cmds.append(http_altera_produto(task['codigo_origem'], f"PRODUTO MESCLADO COM {task['codigo_destino']}", False))
-    http_cmds.append(http_altera_produto(task['codigo_destino'], f"PRODUTO DE ORIGEM {task['codigo_origem']} MESCLADO COM ESTE", True))
+    http_cmds.append(
+        http_altera_produto(
+            task["codigo_origem"],
+            f"PRODUTO MESCLADO COM {task['codigo_destino']}",
+            False,
+        )
+    )
+    http_cmds.append(
+        http_altera_produto(
+            task["codigo_destino"],
+            f"PRODUTO DE ORIGEM {task['codigo_origem']} MESCLADO COM ESTE",
+            True,
+        )
+    )
 
-    task['http_commands'] = http_cmds
+    task["http_commands"] = http_cmds
     task.update(http_commands=http_cmds, status="Comandos HTTP gerados")
-    
+
     tagone_url = anvil.secrets.get_secret("TAGONE_BASE_URL")
-    http_cmd_str = ''
+    http_cmd_str = ""
     try:
         for cmd in http_cmds:
             if test_only:
-                http_cmd_str += '###\n'
-                http_cmd_str += f'{cmd[0]} {tagone_url}{cmd[1]}\n'
-                if cmd[0] == 'POST':
-                    http_cmd_str += 'content-type: application/json;charset=UTF-8\n\n'
+                http_cmd_str += "###\n"
+                http_cmd_str += f"{cmd[0]} {tagone_url}{cmd[1]}\n"
+                if cmd[0] == "POST":
+                    http_cmd_str += "content-type: application/json;charset=UTF-8\n\n"
                     http_cmd_str += json.dumps(cmd[2], indent=4)
-                    http_cmd_str += '\n'
-                http_cmd_str += '\n'
+                    http_cmd_str += "\n"
+                http_cmd_str += "\n"
             else:
                 tagone_http(*cmd)
-        
+
         if test_only:
-            task.update(http_cmd_str=http_cmd_str, status="Teste finalizado", sucesso=True)
-        else:            
+            task.update(
+                http_cmd_str=http_cmd_str, status="Teste finalizado", sucesso=True
+            )
+        else:
             task.update(status="Finalizado", sucesso=True)
     except Exception as e:
-        print(f'Ocorreu um erro ao executar o comando HTTP: {cmd}')
+        print(f"Ocorreu um erro ao executar o comando HTTP: {cmd}")
         print(str(e))
         task.update(status=f"Finalizado com erro: {e}", erro=True)
 
@@ -164,9 +197,13 @@ def http_insert_codigo_barra(codigo_barra: str, codigo_produto_estoque: int):
 
 
 def http_insert_ajuste_estoque(
-    codigo_produto_estoque: int, codigo_produto: int, codigo_empresa: int, quantidade: int, observacao: str
+    codigo_produto_estoque: int,
+    codigo_produto: int,
+    codigo_empresa: int,
+    quantidade: int,
+    observacao: str,
 ):
-    iso_date = f'{datetime.datetime.now().isoformat()}Z'
+    iso_date = f"{datetime.datetime.now().isoformat()}Z"
     payload = {
         "CodigoEstoqueAjuste": 0,
         "CodigoEmpresa": codigo_empresa,
@@ -194,6 +231,8 @@ def http_insert_ajuste_estoque(
 def http_altera_produto(codigo_produto: int, inclui_anotacao: str, situacao: bool):
     produto = tagone_get(f"/Produto({codigo_produto})")
     produto["Situacao"] = situacao
-    produto["Anotacao"] = ((produto["Anotacao"] or "") + " " + (inclui_anotacao or "")).strip()
+    produto["Anotacao"] = (
+        (produto["Anotacao"] or "") + " " + (inclui_anotacao or "")
+    ).strip()
     url = f"/Produto"
     return ("POST", url, produto)

@@ -9,6 +9,7 @@ from anvil.tables import app_tables
 import anvil.server
 from anvil_extras import routing
 
+
 @routing.error_form
 class ErrorForm(ErrorFormTemplate):
     def __init__(self, **properties):

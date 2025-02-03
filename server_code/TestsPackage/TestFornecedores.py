@@ -13,7 +13,11 @@ import anvil.server
 
 try:
     # from apps.ComprasMV.client_code.Globals.DataRow import ValidationErrors
-    from apps.ComprasMV.client_code.Globals.Fornecedor import Fornecedor, Contato, Fornecedores
+    from apps.ComprasMV.client_code.Globals.Fornecedor import (
+        Fornecedor,
+        Contato,
+        Fornecedores,
+    )
     from apps.ComprasMV.client_code.Globals.exceptions import NotFoundException
 except:
     # from ..Globals.DataRow import ValidationErrors
@@ -81,12 +85,16 @@ class TestsFornecedor(TestCase):
             self.fail(e)
 
     def test_fornecedor_validate_2(self):
-        f = Fornecedor(nome="Fornecedor inválido 2", cnpj=cnpj_errado, marcas=["Marca 1"])
+        f = Fornecedor(
+            nome="Fornecedor inválido 2", cnpj=cnpj_errado, marcas=["Marca 1"]
+        )
         try:
             f.validate()
             self.fail("Deveria ter dado erro de validação")
         except ValidationErrors as e:
-            self.assertIn(("cnpj", "CNPJ inválido"), [(e.field, e.msg) for e in e.errors])
+            self.assertIn(
+                ("cnpj", "CNPJ inválido"), [(e.field, e.msg) for e in e.errors]
+            )
 
     def test_fornecedor_validate_3(self):
         f = Fornecedor(cnpj=cnpj_ok, marcas=["Marca 1"])
@@ -94,7 +102,9 @@ class TestsFornecedor(TestCase):
             f.validate()
             self.fail("Deveria ter dado erro de validação")
         except ValidationErrors as e:
-            self.assertIn(("nome", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors])
+            self.assertIn(
+                ("nome", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors]
+            )
 
     def test_fornecedor_validate_4(self):
         f = Fornecedor(nome="Fornecedor inválido 3", cnpj=cnpj_ok)
@@ -102,7 +112,9 @@ class TestsFornecedor(TestCase):
             f.validate()
             self.fail("Deveria ter dado erro de validação")
         except ValidationErrors as e:
-            self.assertIn(("marcas", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors])
+            self.assertIn(
+                ("marcas", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors]
+            )
 
     def test_fornecedor_validate_5(self):
         f = Fornecedor(nome="Fornecedor inválido 3", cnpj=cnpj_ok, marcas=[])
@@ -110,23 +122,38 @@ class TestsFornecedor(TestCase):
             f.validate()
             self.fail("Deveria ter dado erro de validação")
         except ValidationErrors as e:
-            self.assertIn(("marcas", "Deve ser informada ao menos uma marca"), [(e.field, e.msg) for e in e.errors])
+            self.assertIn(
+                ("marcas", "Deve ser informada ao menos uma marca"),
+                [(e.field, e.msg) for e in e.errors],
+            )
 
     def test_fornecedor_validate_6(self):
-        f = Fornecedor(nome="Fornecedor inválido 5", cnpj=cnpj_ok, marcas=["Teste"], contatos=[""])
+        f = Fornecedor(
+            nome="Fornecedor inválido 5", cnpj=cnpj_ok, marcas=["Teste"], contatos=[""]
+        )
         try:
             f.validate()
             self.fail("Deveria ter dado erro de validação")
         except ValidationErrors as e:
-            self.assertIn(("contatos", "Tipo inválido"), [(e.field, e.msg) for e in e.errors])
+            self.assertIn(
+                ("contatos", "Tipo inválido"), [(e.field, e.msg) for e in e.errors]
+            )
 
     def test_fornecedor_validate_7(self):
-        f = Fornecedor(nome="Fornecedor inválido 6", cnpj=cnpj_ok, marcas=["Teste"], contatos=[Contato()])
+        f = Fornecedor(
+            nome="Fornecedor inválido 6",
+            cnpj=cnpj_ok,
+            marcas=["Teste"],
+            contatos=[Contato()],
+        )
         try:
             f.validate()
             self.fail("Deveria ter dado erro de validação")
         except ValidationErrors as e:
-            self.assertIn(("contatos.0.nome", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors])
+            self.assertIn(
+                ("contatos.0.nome", "Atributo obrigatório"),
+                [(e.field, e.msg) for e in e.errors],
+            )
 
     def test_fornecedor_validate_8(self):
         f = Fornecedor(cnpj=cnpj_errado, marcas=[], contatos=[Contato()])
@@ -134,10 +161,20 @@ class TestsFornecedor(TestCase):
             f.validate()
             self.fail("Deveria ter dado erro de validação")
         except ValidationErrors as e:
-            self.assertIn(("nome", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors])
-            self.assertIn(("cnpj", "CNPJ inválido"), [(e.field, e.msg) for e in e.errors])
-            self.assertIn(("marcas", "Deve ser informada ao menos uma marca"), [(e.field, e.msg) for e in e.errors])
-            self.assertIn(("contatos.0.nome", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors])
+            self.assertIn(
+                ("nome", "Atributo obrigatório"), [(e.field, e.msg) for e in e.errors]
+            )
+            self.assertIn(
+                ("cnpj", "CNPJ inválido"), [(e.field, e.msg) for e in e.errors]
+            )
+            self.assertIn(
+                ("marcas", "Deve ser informada ao menos uma marca"),
+                [(e.field, e.msg) for e in e.errors],
+            )
+            self.assertIn(
+                ("contatos.0.nome", "Atributo obrigatório"),
+                [(e.field, e.msg) for e in e.errors],
+            )
 
     def test_fornecedor_save_1(self):
         f = Fornecedor(
