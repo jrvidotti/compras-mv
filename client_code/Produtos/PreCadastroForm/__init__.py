@@ -491,7 +491,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         ### table events
         self.tab_search.on(
             "row_selection_changed",
-            lambda data, rows, selected, deselected: self.search_enable_buttons(data),
+            lambda data, rows, selected = None, deselected = None: self.search_enable_buttons(data),
         )
         self.tab_search.on("table_built", lambda: self.tab_search.setLocale("pt-br"))
 
@@ -638,7 +638,7 @@ class PreCadastroForm(PreCadastroFormTemplate):
         ### table events
         self.tab_cart.on(
             "row_selection_changed",
-            lambda data, rows, selected, deselected: self.cart_enable_buttons(data),
+            lambda data, rows, selected = None, deselected = None: self.cart_enable_buttons(data),
         )
         self.tab_cart.on("table_built", lambda: self.tab_cart.setLocale("pt-br"))
         self.tab_cart.on("data_changed", lambda data: self.cart_save_data(data))
