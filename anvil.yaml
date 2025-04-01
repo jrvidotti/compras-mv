@@ -316,7 +316,7 @@ dependencies:
   version: {dev: false}
 name: Compras MV
 native_deps:
-  head_html: "<script src=\"https://unpkg.com/imask\"></script>\n<link href=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.css\" rel=\"stylesheet\">\n<script src=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.js\"></script>\n<script src=\"https://releases.transloadit.com/uppy/locales/v3.0.7/pt_BR.min.js\"></script>\n\n<script>\n    function refreshSession() {\n        location.reload();\n    }    \n</script>"
+  head_html: "<script src=\"https://cdn.jsdelivr.net/npm/imask\"></script>\n<link href=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.css\" rel=\"stylesheet\">\n<script src=\"https://releases.transloadit.com/uppy/v3.14.1/uppy.min.js\"></script>\n<script src=\"https://releases.transloadit.com/uppy/locales/v3.0.7/pt_BR.min.js\"></script>\n\n<script>\n    function refreshSession() {\n        location.reload();\n    }    \n</script>"
 package_name: Compras_MV
 renamed: true
 runtime_options: {client_version: '3', server_spec: null, server_version: python3-full, version: 2}
