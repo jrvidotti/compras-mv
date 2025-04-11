@@ -211,6 +211,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
         write(row + 2, col_total_empresa + 2, consts.produto_vlr_tot, f_title)
 
     pp = pedido["PedidoProduto"]
+
     for marca, marca_classificacoes in pp.items():
         for classificacao, classificacao_departamentos in marca_classificacoes.items():
             for (
@@ -235,12 +236,12 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                     write_rng(row, 7, row, 9, grupo, f_emphasis)
                     row += 2
                     for referencia, produto in grupo_produtos.items():
-                        print(f"referencia, produto: {referencia}, {produto}")
+                        print(f"referencia: {referencia} {produto["ReferenciaFabricante"]} {produto["CorFornecedor"]}")
                         for cor, tamanhos in produto["ProdutoEstoque"].items():
-                            print(f"cor, tamanhos: {cor}, {tamanhos}")
+                            #print(f"cor, tamanhos: {cor}, {tamanhos}")
                             # row += 1
                             write(row, 3, consts.produto_produto, f_title)
-                            write_rng(row, 4, row, 5, referencia, f_emphasis)
+                            write_rng(row, 4, row, 5, produto["ReferenciaFabricante"], f_emphasis)
                             write_rng(
                                 row, 6, row, 7, produto["CorFornecedor"], f_emphasis
                             )

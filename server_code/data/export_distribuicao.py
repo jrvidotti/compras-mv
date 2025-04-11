@@ -66,7 +66,7 @@ def get_pedido_by_codigo(codigo_pedido):
         &$filter=CodigoPedido eq {codigo_pedido}"""
     # print(url)
     pedidos = tagone_get(url=url)
-    print(pedidos)
+    # print(pedidos)
     if len(pedidos) == 0:
         raise Exception(f"Pedido {codigo_pedido} não encontrado")
     return pedidos[0]
@@ -224,7 +224,8 @@ def get_pedido_arvore_produtos(pedido):
         classificacao = item["Produto"]["Classificacao"]["NomeClassificacao"]
         departamento = item["Produto"]["Departamento"]["NomeDepartamento"]
         grupo_modelo_material = get_grupo_modelo_material(item)
-        referencia_fabricante = item["Produto"]["ReferenciaFabricante"]
+        cor_fornecedor = (' ' + item["Produto"]["CorFornecedor"]) if item["Produto"]["CorFornecedor"] else ""
+        referencia_fabricante = item["Produto"]["ReferenciaFabricante"] + cor_fornecedor
         arvore_item = get_arvore_produto(item, empresas)
 
         obs_produto = get_obs_produto(
@@ -236,6 +237,7 @@ def get_pedido_arvore_produtos(pedido):
         arvore_item_atual = arvore[marca][classificacao][departamento][
             grupo_modelo_material
         ][referencia_fabricante]
+        
         if arvore_item_atual:
             arvore_item_atual["Grades"] = (
                 arvore_item_atual["Grades"] + arvore_item["Grades"]
@@ -361,7 +363,6 @@ def get_arvore_produto(item, empresas):
     item["Produto"]["Referencias"] = "; ".join(
         [r["ReferenciaProduto"] for r in item["Produto"]["Referencias"]]
     )
-    item["Produto"]["CorFornecedor"] = item["Produto"]["CorFornecedor"]
     item["Produto"]["ValorProduto"] = item["ValorProduto"]
     item["Produto"]["ValorVenda"] = item["ValorVenda"]
     item["Produto"]["Anexo"] = (
