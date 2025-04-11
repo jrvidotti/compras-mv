@@ -74,7 +74,6 @@ class Fornecedores(list):
             return
 
         lst = None
-        print(f"set_order_by: {value}")
         if isinstance(value, list):
             if isinstance(value[0], str):
                 lst = [{"column_name": field, "ascending": True} for field in value]

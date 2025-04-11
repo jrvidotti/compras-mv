@@ -64,9 +64,8 @@ def get_pedido_by_codigo(codigo_pedido):
         )
         &$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento
         &$filter=CodigoPedido eq {codigo_pedido}"""
-    # print(url)
+
     pedidos = tagone_get(url=url)
-    # print(pedidos)
     if len(pedidos) == 0:
         raise Exception(f"Pedido {codigo_pedido} não encontrado")
     return pedidos[0]

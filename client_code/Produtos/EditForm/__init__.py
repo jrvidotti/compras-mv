@@ -29,8 +29,6 @@ class EditForm(EditFormTemplate):
     def __init__(self, **properties):
         self.changed = False
         self.codigo_produto = self.url_dict["codigo"]
-        # print(get_cache(prod_atrib_prefix, 'departamentos'))
-        # print(get_cache(prod_atrib_prefix, 'classificacoes'))
         self.get_data()
         self.get_select_data()
         self.init_components(**properties)

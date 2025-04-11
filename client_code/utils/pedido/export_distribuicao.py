@@ -236,7 +236,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                     write_rng(row, 7, row, 9, grupo, f_emphasis)
                     row += 2
                     for referencia, produto in grupo_produtos.items():
-                        print(f"referencia: {referencia} {produto["ReferenciaFabricante"]} {produto["CorFornecedor"]}")
+                        # print(f"referencia: {referencia} {produto["ReferenciaFabricante"]} {produto["CorFornecedor"]}")
                         for cor, tamanhos in produto["ProdutoEstoque"].items():
                             #print(f"cor, tamanhos: {cor}, {tamanhos}")
                             # row += 1
@@ -250,8 +250,8 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                 row + 1,
                                 4,
                                 row + 1,
-                                7,
-                                produto["Complemento"] if not produto["Referencias"] else produto["Referencias"] + '  ' + produto["Complemento"],
+                                7,                                
+                                (str(produto["Referencias"] or '') + '  ' + str(produto["Complemento"] or '')).strip(),
                                 f_emphasis,
                             )
                             write(row + 2, 3, consts.produto_codigo, f_title)

@@ -253,8 +253,6 @@ class EditForm(EditFormTemplate):
         for input in self.inputs:
             self.onchange_field(sender=input)
 
-        print("save clicked: " + str(self.item))
-
         # error_count = len(self.validation_errors.keys())
         # if error_count > 0:
         #     print(self.validation_errors)
