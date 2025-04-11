@@ -242,7 +242,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                             write(row, 3, consts.produto_produto, f_title)
                             write_rng(row, 4, row, 5, referencia, f_emphasis)
                             write_rng(
-                                row, 6, row, 7, produto["Referencias"], f_emphasis
+                                row, 6, row, 7, produto["CorFornecedor"], f_emphasis
                             )
                             write(row + 1, 3, consts.produto_complemento, f_title)
                             write_rng(
@@ -250,7 +250,7 @@ def pedido_distribuicao_to_workbook(pedido: dict, workbook: xlsxwriter.Workbook)
                                 4,
                                 row + 1,
                                 7,
-                                produto["Complemento"],
+                                produto["Complemento"] if not produto["Referencias"] else produto["Referencias"] + '  ' + produto["Complemento"],
                                 f_emphasis,
                             )
                             write(row + 2, 3, consts.produto_codigo, f_title)

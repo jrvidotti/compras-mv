@@ -38,10 +38,10 @@ def get_pedido_by_codigo(codigo_pedido):
     url = f"""/Pedido
         ?$expand=Pessoa($select=NomePessoa,CpfCnpj),Comprador($select=NomePessoa)
         ,PedidoProduto(
-            $orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,Produto/ReferenciaFabricante;
+            $orderby=Produto/Marca/NomeMarca,Produto/Classificacao/NomeClassificacao,Produto/Grupo/NomeGrupo,ValorProduto,Produto/ReferenciaFabricante;
             $select=CodigoPedidoProduto,ValorProduto,ValorVenda;
             $expand=Produto(
-                $select=CodigoProduto,ReferenciaFabricante,Complemento,Anotacao;
+                $select=CodigoProduto,ReferenciaFabricante,CorFornecedor,Complemento,Anotacao;
                 $expand=Departamento($select=CodigoDepartamento,NomeDepartamento),
                 Classificacao($select=CodigoClassificacao,NomeClassificacao),
                 Grupo($select=CodigoGrupo,NomeGrupo),
@@ -64,7 +64,7 @@ def get_pedido_by_codigo(codigo_pedido):
         )
         &$select=CodigoPedido,NumeroPedido,CodigoEmpresas,DataPedido,DataPrevisao,Observacao,ObservacaoFinanceira,DescontoProduto,DescontoFinanceiro,Parcelamento
         &$filter=CodigoPedido eq {codigo_pedido}"""
-    print(url)
+    # print(url)
     pedidos = tagone_get(url=url)
     print(pedidos)
     if len(pedidos) == 0:
@@ -361,6 +361,7 @@ def get_arvore_produto(item, empresas):
     item["Produto"]["Referencias"] = "; ".join(
         [r["ReferenciaProduto"] for r in item["Produto"]["Referencias"]]
     )
+    item["Produto"]["CorFornecedor"] = item["Produto"]["CorFornecedor"]
     item["Produto"]["ValorProduto"] = item["ValorProduto"]
     item["Produto"]["ValorVenda"] = item["ValorVenda"]
     item["Produto"]["Anexo"] = (
