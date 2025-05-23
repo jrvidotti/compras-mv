@@ -60,7 +60,7 @@ def remap_produto_list(produto):
         grupo_modelo_material += " " + produto["Modelo"]["NomeModelo"]
     if produto["Material"]:
         grupo_modelo_material += " " + produto["Material"]["NomeMaterial"]
-    refs = produto["ReferenciaFabricante"]
+    refs = produto["ReferenciaFabricante"] if produto["ReferenciaFabricante"] else "(EM BRANCO)"
     if produto["Referencias"] and len(produto["Referencias"]):
         for ref in produto["Referencias"]:
             refs += " " + ref["ReferenciaProduto"]
